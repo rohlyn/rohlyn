@@ -747,7 +747,152 @@
           margin-left: 0;
         }
       }
-    </style>
+    /* ============================================================
+   深色主题 + 苹果官网同款通栏下拉菜单（无箭头 / 图标放大）
+   仅改下拉浮层形态与图标尺寸，其余深色配色沿用原文件
+   ============================================================ */
+
+/* ---- 1. 下拉浮层：通栏深色面板，去掉小尖角 ---- */
+.nav-item {
+  position: static;
+}
+
+.dropdown {
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 40px max(22px, calc((100% - 1024px) / 2)) 44px;
+  background: #1d1d1f;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  transform: translateY(-6px);
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease,
+    transform 0.36s cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+/* 去掉下拉箭头 */
+.dropdown::before {
+  display: none;
+}
+
+.nav-item:hover .dropdown,
+.nav-item:focus-within .dropdown {
+  transform: translateY(0);
+}
+
+.dropdown-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #86868b;
+  margin-bottom: 14px;
+}
+
+.dropdown-list {
+  display: block;
+  max-width: 360px;
+}
+.dropdown-list li {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+.dropdown-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #f5f5f7;
+}
+.dropdown-list a:hover {
+  color: #2997ff;
+}
+.dropdown-list .sub-text {
+  font-size: 12px;
+  margin-top: 0;
+  color: #86868b;
+}
+
+/* ---- 2. 图标放大 ---- */
+.dropdown-list a i,
+.dropdown-featured a i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-size: 20px;
+  width: 24px;
+  height: 24px;
+  color: #f5f5f7;
+  opacity: 0.9;
+}
+.dropdown-list a:hover i,
+.dropdown-featured a:hover i {
+  color: #2997ff;
+  opacity: 1;
+}
+
+.dropdown-divider {
+  background: rgba(255, 255, 255, 0.12);
+  margin: 18px 0 16px;
+  max-width: 1024px;
+}
+
+.dropdown-featured {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  max-width: 1024px;
+}
+.dropdown-featured a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #a1a1a6;
+  padding: 0;
+}
+.dropdown-featured a:hover {
+  color: #2997ff;
+}
+.dropdown-featured a i {
+  font-size: 16px;
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- 3. 长列表自动分栏 ---- */
+.nav-item:nth-child(2) .dropdown-list,
+.nav-item:nth-child(8) .dropdown-list,
+.nav-item:nth-child(9) .dropdown-list {
+  columns: 2;
+  column-gap: 56px;
+  max-width: 760px;
+}
+.nav-item:nth-child(5) .dropdown-list {
+  columns: 3;
+  column-gap: 56px;
+  max-width: 1024px;
+}
+
+@media (max-width: 833px) {
+  .dropdown {
+    display: none;
+  }
+}
+
+    
+/* ---- 4. 修掉原文件 body 200vh 导致的页底大段空白 ---- */
+body {
+  min-height: 100vh;
+}
+</style>
   </head>
   <body>
     <!-- ==================== 全局导航栏 ==================== -->

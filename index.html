@@ -259,18 +259,6 @@
         color: #fff;
       }
 
-      /* Domain 栏：域名拆后缀，不挂图标 */
-      .domain-list a {
-      gap: 0;
-      }
-
-      .domain-list a .tld {
-      font-size: 11.5px;
-      font-weight: 400;
-      color: var(--ink-faint);
-      margin-left: 1px;
-      }
-
       /* ==================== 右侧图标 ==================== */
       .nav-actions {
         display: flex;
@@ -1562,6 +1550,43 @@ html[data-theme="light"] .footer-divider { background: rgba(0, 0, 0, 0.10); }
   .btn, .card, .link-pill, .filter { transition: none; }
 }
 
+/* ===== 下拉列表：按条目数自动分栏 ===== */
+.dropdown-list {
+  max-width: 360px;
+}
+
+.dropdown-list:has(> li:nth-child(9)) {
+  columns: 2;
+  column-gap: 56px;
+  max-width: 760px;
+}
+
+.dropdown-list:has(> li:nth-child(18)) {
+  columns: 3;
+  column-gap: 56px;
+  max-width: 1024px;
+}
+
+.dropdown-list > li {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+/* ===== Domain 栏：拆后缀，不挂图标 ===== */
+.dropdown-list.domain-list a {
+  display: block;
+  padding: 3px 0;
+  line-height: 1.5;
+}
+
+.dropdown-list.domain-list a .tld {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #86868b;
+  margin-left: 1px;
+  letter-spacing: 0;
+}
+      
 </style>
   </head>
   <body>
@@ -1875,7 +1900,18 @@ html[data-theme="light"] .footer-divider { background: rgba(0, 0, 0, 0.10); }
                 <li><a href="#"><i class="fa-solid fa-bacon"></i> L</a></li>
                 <li><a href="#"><i class="fa-solid fa-cookie"></i> Y</a></li>
                 <li><a href="#"><i class="fa-solid fa-drumstick-bite"></i> N</a></li>
-                <li><a href="#"><i class="fa-solid fa-rainbow"></i><i class="fa-solid fa-tree"></i><i class="fa-solid fa-hamburger"></i><i class="fa-solid fa-ice-cream"></i><i class="fa-solid fa-pizza-slice"></i><i class="fa-solid fa-popcorn"></i><i class="fa-solid fa-stroopwafel"></i><i class="fa-solid fa-shrimp"></i><i class="fa-solid fa-wheat-awn"></i><i class="fa-solid fa-bone"></i><i class="fa-solid fa-candy-cane"></i><i class="fa-solid fa-cake-candles"></i> 123</a></li>
+                <li><a href="#"><i class="fa-solid fa-rainbow"></i> 彩虹</a></li>
+                <li><a href="#"><i class="fa-solid fa-tree"></i> 树</a></li>
+                <li><a href="#"><i class="fa-solid fa-hamburger"></i> 汉堡</a></li>
+                <li><a href="#"><i class="fa-solid fa-ice-cream"></i> 冰淇淋</a></li>
+                <li><a href="#"><i class="fa-solid fa-pizza-slice"></i> 披萨</a></li>
+                <li><a href="#"><i class="fa-solid fa-popcorn"></i> 什么</a></li>
+                <li><a href="#"><i class="fa-solid fa-stroopwafel"> 不知</i></a></li>
+                <li><a href="#"><i class="fa-solid fa-shrimp"></i> 啥呀</a></li>
+                <li><a href="#"><i class="fa-solid fa-wheat-awn"></i> 这个</a></li>
+                <li><a href="#"><i class="fa-solid fa-bone"></i> 骨头</a></li>
+                <li><a href="#"><i class="fa-solid fa-candy-cane"></i> 糖</a></li>
+                <li><a href="#"><i class="fa-solid fa-cake-candles"></i> 蛋糕</a></li></a></li>
               </ul>
             </div>
           </li>

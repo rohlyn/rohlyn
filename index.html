@@ -884,19 +884,28 @@
   height: 18px;
 }
 
-/* ---- 3. 长列表自动分栏 ---- */
-.nav-item:nth-child(2) .dropdown-list,
-.nav-item:nth-child(8) .dropdown-list,
-.nav-item:nth-child(9) .dropdown-list {
+/* ===== 下拉列表：按条目数自动分栏 ===== */
+.dropdown-list {
+  max-width: 360px;
+}
+
+.dropdown-list:has(> li:nth-child(9)) {
   columns: 2;
   column-gap: 56px;
   max-width: 760px;
 }
-.nav-item:nth-child(5) .dropdown-list {
+
+.dropdown-list:has(> li:nth-child(18)) {
   columns: 3;
   column-gap: 56px;
   max-width: 1024px;
 }
+
+.dropdown-list > li {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
 
 @media (max-width: 833px) {
   .dropdown {

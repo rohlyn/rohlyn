@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>域名与订阅台账 · Domain Ledger</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.2.8/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.2.10/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.8/index.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F4F1;
+    --surface:#FFFFFF;
+    --surface-2:#FAFAF7;
+    --surface-3:#EFF0EC;
+    --fg:#15181A;
+    --muted:#666C71;
+    --faint:#8D9398;
+    --line:#E1E3DD;
+    --line-strong:#CBCFC6;
+    --accent:#0E6E63;
+    --accent-fg:#FFFFFF;
+    --accent-soft:color-mix(in srgb,#0E6E63 12%,transparent);
+    --accent-line:color-mix(in srgb,#0E6E63 32%,transparent);
+    --ok:#1F7A4E;
+    --ok-soft:color-mix(in srgb,#1F7A4E 13%,transparent);
+    --warn:#9C6202;
+    --warn-soft:color-mix(in srgb,#B87408 15%,transparent);
+    --down:#AC3A2E;
+    --down-soft:color-mix(in srgb,#AC3A2E 12%,transparent);
+    --font-body:'Manrope Variable','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+    --font-display:'Manrope Variable','Noto Sans SC','PingFang SC',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono Variable',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --r-sm:6px;
+    --r-md:10px;
+    --r-lg:14px;
+    --shadow:0 10px 30px rgba(20,24,22,.10);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#121517;
+      --surface:#191D20;
+      --surface-2:#1E2327;
+      --surface-3:#242A2E;
+      --fg:#E8EBEC;
+      --muted:#9BA2A8;
+      --faint:#7B838A;
+      --line:#2A3136;
+      --line-strong:#3A4249;
+      --accent:#3FB79F;
+      --accent-fg:#08211C;
+      --accent-soft:color-mix(in srgb,#3FB79F 16%,transparent);
+      --accent-line:color-mix(in srgb,#3FB79F 38%,transparent);
+      --ok:#4FBF8B;
+      --ok-soft:color-mix(in srgb,#4FBF8B 16%,transparent);
+      --warn:#E0A63C;
+      --warn-soft:color-mix(in srgb,#E0A63C 16%,transparent);
+      --down:#E2796A;
+      --down-soft:color-mix(in srgb,#E2796A 16%,transparent);
+      --shadow:0 12px 34px rgba(0,0,0,.45);
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-body);
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+  p{margin:0}
+  .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    display:flex;flex-direction:column;gap:20px;
+    background:var(--surface-2);
+    border-right:1px solid var(--line);
+    padding:20px 14px 18px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .brand-mark{
+    width:32px;height:32px;border-radius:9px;flex:0 0 auto;
+    display:grid;place-items:center;
+    background:var(--accent);color:var(--accent-fg);
+    font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:-.04em;
+  }
+  .brand-name{font-family:var(--font-display);font-size:14px;font-weight:600;line-height:1.2}
+  .brand-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+  .nav-label{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:0 8px;margin-bottom:6px;
+  }
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav-item{
+    display:flex;align-items:center;gap:9px;width:100%;
+    padding:7px 8px;border:0;background:transparent;border-radius:var(--r-sm);
+    font-size:13px;color:var(--muted);text-align:left;transition:background .15s,color .15s;
+  }
+  .nav-item:hover{background:var(--surface-3);color:var(--fg)}
+  .nav-item svg{flex:0 0 auto;opacity:.75}
+  .nav-item .count{
+    margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--faint);
+    min-width:18px;text-align:right;
+  }
+  .nav-item[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .nav-item[aria-current="true"] svg{opacity:1}
+  .nav-item[aria-current="true"] .count{color:var(--accent)}
+  .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;display:inline-block}
+  .dot.ok{background:var(--ok)}
+  .dot.warn{background:var(--warn)}
+  .dot.down{background:var(--down)}
+  .method-list{display:flex;flex-direction:column;gap:2px}
+  .method-item{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:6px 8px;border:0;background:transparent;border-radius:var(--r-sm);
+    font-size:12.5px;color:var(--muted);text-align:left;transition:background .15s,color .15s;
+  }
+  .method-item:hover{background:var(--surface-3);color:var(--fg)}
+  .method-item[aria-current="true"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .method-item .count{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--faint)}
+  .sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+  .store-note{font-size:11px;line-height:1.5;color:var(--faint);padding:0 8px}
+  .store-note b{color:var(--muted);font-weight:600}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:34px;padding:0 12px;border-radius:var(--r-md);
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);
+    font-size:12.5px;font-weight:500;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s,opacity .15s;
+  }
+  .btn:hover{background:var(--surface-3)}
+  .btn:active{transform:translateY(.5px)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+  .btn-primary:hover{background:color-mix(in srgb,var(--accent) 86%,#000)}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--muted);height:30px;padding:0 8px}
+  .btn-ghost:hover{background:var(--surface-3);color:var(--fg)}
+  .btn-danger{color:var(--down);border-color:color-mix(in srgb,var(--down) 34%,transparent);background:transparent}
+  .btn-danger:hover{background:var(--down-soft)}
+  .btn-sm{height:28px;padding:0 9px;font-size:12px;border-radius:var(--r-sm)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,.nav-item:focus-visible,.method-item:focus-visible,.rec:focus-visible{
+    outline:2px solid var(--accent-line);outline-offset:2px;
+  }
+
+  /* ---------- main ---------- */
+  .main{min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:16px 24px;border-bottom:1px solid var(--line);background:var(--surface);
+  }
+  .page-title{font-family:var(--font-display);font-size:16px;font-weight:600}
+  .page-sub{font-size:12px;color:var(--faint);margin-top:1px}
+  .search{
+    position:relative;margin-left:auto;min-width:220px;flex:1 1 240px;max-width:320px;
+  }
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint)}
+  .search input{
+    width:100%;height:34px;padding:0 10px 0 31px;
+    border:1px solid var(--line);border-radius:var(--r-md);
+    background:var(--surface-2);font-size:13px;outline:none;
+    transition:border-color .15s,background .15s;
+  }
+  .search input:focus{border-color:var(--accent-line);background:var(--surface)}
+  .top-actions{display:flex;align-items:center;gap:8px}
+
+  .board{
+    display:grid;grid-template-columns:minmax(0,1fr) 372px;
+    gap:16px;padding:16px 24px 28px;align-items:start;
+  }
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  }
+
+  /* ---------- filters ---------- */
+  .filters{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:10px 12px;border-bottom:1px solid var(--line);
+  }
+  .chip{
+    height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:12px;
+    display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+  }
+  .chip:hover{background:var(--surface-3);color:var(--fg)}
+  .chip[aria-pressed="true"]{
+    background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-weight:600;
+  }
+  .filters-spacer{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .select{
+    height:26px;padding:0 6px;border-radius:var(--r-sm);
+    border:1px solid var(--line);background:var(--surface-2);font-size:12px;color:var(--muted);outline:none;
+  }
+  .select:focus{border-color:var(--accent-line)}
+  .result-count{font-family:var(--font-mono);font-size:11px;color:var(--faint);padding:0 4px}
+
+  /* ---------- record list ---------- */
+  .list{display:flex;flex-direction:column}
+  .rec{
+    display:grid;grid-template-columns:10px minmax(0,1.5fr) minmax(0,1fr) 96px 16px;
+    align-items:center;gap:12px;
+    width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line);
+    background:transparent;text-align:left;transition:background .13s;
+  }
+  .rec:last-child{border-bottom:0}
+  .rec:hover{background:var(--surface-2)}
+  .rec[aria-selected="true"]{background:var(--accent-soft)}
+  .rec-domain{
+    font-family:var(--font-mono);font-size:12.5px;font-weight:500;
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rec-line{display:flex;align-items:center;gap:6px;min-width:0}
+  .rec-name{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-tags{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+  .tag{
+    display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--r-sm);
+    border:1px solid var(--line);background:var(--surface-2);
+    font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;
+  }
+  .tag.solid{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+  .rec-expire{font-family:var(--font-mono);font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-expire.warn{color:var(--warn)}
+  .chev{color:var(--faint);display:flex}
+  .status-badge{
+    display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;
+    font-size:10.5px;font-weight:600;white-space:nowrap;
+  }
+  .status-badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .status-badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .status-badge.down{background:var(--down-soft);color:var(--down)}
+
+  .empty{padding:44px 20px;text-align:center}
+  .empty h3{font-size:14px;margin-bottom:6px}
+  .empty p{font-size:12.5px;color:var(--faint);max-width:34ch;margin:0 auto 14px}
+
+  /* ---------- inspector ---------- */
+  .inspector{padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
+  .insp-head{display:flex;align-items:flex-start;gap:8px}
+  .insp-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .insp-domain{font-family:var(--font-mono);font-size:14px;font-weight:600;letter-spacing:-.03em;word-break:break-all;margin-top:3px}
+  .insp-name{font-size:12px;color:var(--muted);margin-top:3px}
+  .insp-close{margin-left:auto;flex:0 0 auto}
+
+  .chain{display:flex;flex-direction:column;gap:0;padding:12px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line)}
+  .chain-row{display:flex;align-items:flex-start;gap:9px}
+  .chain-ico{
+    width:22px;height:22px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;
+    background:var(--surface-3);color:var(--muted);
+  }
+  .chain-body{min-width:0;padding-top:1px}
+  .chain-k{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .chain-v{font-size:12px;margin-top:1px;word-break:break-all}
+  .chain-v.mono{font-family:var(--font-mono);font-size:11.5px}
+  .chain-gap{width:1px;height:12px;background:var(--line-strong);margin-left:11px}
+
+  .kv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px 10px;font-size:12.5px}
+  .kv dt{color:var(--faint);font-size:11.5px}
+  .kv dd{margin:0;min-width:0;word-break:break-word}
+  .kv dd.mono{font-family:var(--font-mono);font-size:11.5px}
+
+  .secret{
+    display:flex;gap:6px;align-items:center;
+    padding:8px 10px;border-radius:var(--r-sm);background:var(--surface-2);
+    border:1px dashed var(--line-strong);
+  }
+  .secret-text{flex:1;min-width:0;font-family:var(--font-mono);font-size:11px;word-break:break-all;color:var(--muted);line-height:1.5}
+  .insp-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .note{
+    font-size:12px;color:var(--muted);line-height:1.6;
+    padding:10px 12px;border-radius:var(--r-md);background:var(--surface-2);
+  }
+  .confirm{
+    display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);
+    background:var(--down-soft);color:var(--down);font-size:12px;font-weight:500;
+  }
+  .confirm .spacer{margin-left:auto}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(12,16,15,.42);
+    display:flex;align-items:center;justify-content:center;padding:24px;z-index:40;
+  }
+  .overlay[hidden]{display:none}
+  .sheet{
+    width:100%;max-width:600px;max-height:90vh;overflow-y:auto;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+  }
+  .sheet-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .sheet-head h2{font-size:14.5px}
+  .sheet-body{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:11.5px;color:var(--muted);font-weight:500}
+  .field input,.field select,.field textarea{
+    width:100%;height:34px;padding:0 10px;font-size:13px;
+    border:1px solid var(--line);border-radius:var(--r-md);
+    background:var(--surface-2);outline:none;transition:border-color .15s,background .15s;
+  }
+  .field textarea{height:auto;min-height:60px;padding:8px 10px;resize:vertical;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent-line);background:var(--surface)}
+  .field input.mono{font-family:var(--font-mono);font-size:12px}
+  .field .hint{font-size:10.5px;color:var(--faint)}
+  .form-error{
+    grid-column:1 / -1;font-size:12px;color:var(--down);
+    background:var(--down-soft);padding:8px 10px;border-radius:var(--r-sm);
+  }
+  .form-error[hidden]{display:none}
+  .sheet-foot{
+    display:flex;align-items:center;gap:8px;
+    padding:13px 18px;border-top:1px solid var(--line);background:var(--surface-2);
+    border-radius:0 0 var(--r-lg) var(--r-lg);
+  }
+  .sheet-foot .spacer{margin-left:auto}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
+    background:var(--fg);color:var(--bg);
+    padding:9px 14px;border-radius:999px;font-size:12.5px;font-weight:500;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:60;
+    max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .board{grid-template-columns:minmax(0,1fr)}
+    .inspector{position:static}
+  }
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}
+    .sidebar .nav-label{display:none}
+    .nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+    .nav-item{width:auto;padding:6px 9px}
+    .nav-item .count{margin-left:4px}
+    .method-list{flex-direction:row;flex-wrap:wrap}
+    .sidebar-foot{margin:0;border-top:0;padding-top:0;flex-direction:row;align-items:center;width:100%}
+    .store-note{padding:0}
+    .topbar{padding:14px 16px}
+    .board{padding:14px 16px 24px}
+    .rec{grid-template-columns:10px minmax(0,1fr) 16px;row-gap:6px}
+    .rec-tags,.rec-expire{display:none}
+  }
+  @media (max-width:560px){
+    .sheet-body{grid-template-columns:1fr}
+    .search{max-width:none;order:3;flex:1 1 100%}
+    .top-actions{margin-left:auto}
+    .kv{grid-template-columns:70px minmax(0,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="侧边栏导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">DL</div>
+      <div>
+        <div class="brand-name">域名与订阅台账</div>
+        <div class="brand-sub">Domain Ledger</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-label">状态</div>
+      <nav class="nav" id="navStatus" aria-label="按状态筛选"></nav>
+    </div>
+
+    <div>
+      <div class="nav-label">订阅方式</div>
+      <div class="method-list" id="navMethod" aria-label="按订阅方式筛选"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="store-note" id="storeNote">本地保存在这台设备的浏览器里</div>
+      <button class="btn btn-sm" id="btnExport" type="button">导出 JSON</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">全部记录</h1>
+        <div class="page-sub" id="pageSub">自定义域名与订阅节点的绑定关系</div>
+      </div>
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input id="search" type="search" placeholder="搜索域名、备注或标签" aria-label="搜索记录" autocomplete="off">
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary" id="btnAdd" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          新增记录
+        </button>
+      </div>
+    </header>
+
+    <div class="board">
+      <section class="panel" aria-label="记录列表">
+        <div class="filters">
+          <button class="chip" type="button" data-status="all" aria-pressed="true">全部</button>
+          <button class="chip" type="button" data-status="ok" aria-pressed="false"><span class="dot ok"></span>正常</button>
+          <button class="chip" type="button" data-status="warn" aria-pressed="false"><span class="dot warn"></span>待观察</button>
+          <button class="chip" type="button" data-status="down" aria-pressed="false"><span class="dot down"></span>异常</button>
+          <div class="filters-spacer">
+            <span class="result-count" id="resultCount">0 条</span>
+            <label class="sr-only" for="sort">排序</label>
+            <select class="select" id="sort">
+              <option value="updated">最近更新</option>
+              <option value="expire">到期最近</option>
+              <option value="domain">域名 A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="list" id="list" role="listbox" aria-label="域名记录"></div>
+      </section>
+
+      <aside class="panel inspector" id="inspector" aria-label="记录详情"></aside>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">新增记录</h2>
+      <button class="btn btn-ghost insp-close" id="btnCancelTop" type="button" aria-label="关闭">关闭</button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-error" id="formError" hidden></div>
+      <div class="field">
+        <label for="fName">名称</label>
+        <input id="fName" type="text" placeholder="主力 · 港区直连" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fStatus">状态</label>
+        <select id="fStatus">
+          <option value="ok">正常</option>
+          <option value="warn">待观察</option>
+          <option value="down">异常</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fDomain">自定义域名</label>
+        <input id="fDomain" class="mono" type="text" placeholder="sub.yourdomain.com" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="fDns">记录类型</label>
+        <select id="fDns">
+          <option value="CNAME">CNAME</option>
+          <option value="A">A</option>
+          <option value="AAAA">AAAA</option>
+          <option value="TXT">TXT</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="fTarget">解析目标</label>
+        <input id="fTarget" class="mono" type="text" placeholder="edge.provider-cdn.net" autocomplete="off" spellcheck="false">
+        <span class="hint">指向的 CDN 主机名或回源 IP</span>
+      </div>
+      <div class="field">
+        <label for="fCdn">CDN / 边缘平台</label>
+        <input id="fCdn" type="text" placeholder="Cloudflare" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fMethod">订阅方式</label>
+        <select id="fMethod">
+          <option value="Clash">Clash</option>
+          <option value="Sing-box">Sing-box</option>
+          <option value="Shadowrocket">Shadowrocket</option>
+          <option value="V2RayN">V2RayN</option>
+          <option value="手动">手动</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fProtocol">节点协议</label>
+        <select id="fProtocol">
+          <option value="VLESS + Reality">VLESS + Reality</option>
+          <option value="VLESS + WS + TLS">VLESS + WS + TLS</option>
+          <option value="VMess + WS">VMess + WS</option>
+          <option value="Trojan">Trojan</option>
+          <option value="Hysteria2">Hysteria2</option>
+          <option value="Shadowsocks">Shadowsocks</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fPort">端口</label>
+        <input id="fPort" class="mono" type="text" placeholder="443" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="fExpire">到期日</label>
+        <input id="fExpire" type="date">
+      </div>
+      <div class="field">
+        <label for="fTags">标签</label>
+        <input id="fTags" type="text" placeholder="主力, 手机" autocomplete="off">
+        <span class="hint">用逗号分隔</span>
+      </div>
+      <div class="field full">
+        <label for="fSub">订阅链接</label>
+        <input id="fSub" class="mono" type="text" placeholder="https://sub.yourdomain.com/api/v1/…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field full">
+        <label for="fNote">备注</label>
+        <textarea id="fNote" placeholder="落地线路、限速、支付方式等"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" id="btnCancel" type="button">取消</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="btnSave" type="button">保存记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'domain-ledger.v1';
+  var STATUS = { ok:'正常', warn:'待观察', down:'异常' };
+
+  var SEED = [
+    {
+      id:'s1', name:'主力 · 港区直连', domain:'sub.aetherlink.cc', dns:'CNAME',
+      target:'edge.aetherlink-cdn.net', cdn:'Cloudflare', method:'Clash',
+      protocol:'VLESS + Reality', port:'443', expire:'2027-03-18', status:'ok',
+      sub:'https://sub.aetherlink.cc/api/v1/client/subscribe?token=8f2c41da7b', tags:['主力','手机'],
+      note:'晚高峰稳定在 60ms 上下，到期前 15 天续费。', updated:'2026-12-11', sample:true
+    },
+    {
+      id:'s2', name:'备用 · 日本 IIJ', domain:'jp.aetherlink.cc', dns:'A',
+      target:'45.32.19.204', cdn:'无 CDN', method:'Sing-box',
+      protocol:'Hysteria2', port:'8443', expire:'2026-12-28', status:'warn',
+      sub:'https://jp.aetherlink.cc/sub/hy2?token=1b7d90fe22', tags:['备用','桌面'],
+      note:'仅作故障转移，自动切换时延约 4 秒。月底到期，需确认是否续费。', updated:'2026-12-09', sample:true
+    },
+    {
+      id:'s3', name:'家庭 · 软路由', domain:'sb.homelab-ops.net', dns:'CNAME',
+      target:'home-gw.fly.dev', cdn:'Fly.io', method:'Sing-box',
+      protocol:'VMess + WS', port:'443', expire:'2027-06-01', status:'ok',
+      sub:'https://sb.homelab-ops.net/config/singbox.json', tags:['家庭'],
+      note:'走 Cloudflare 回源，TLS 由边缘终结。', updated:'2026-12-12', sample:true
+    },
+    {
+      id:'s4', name:'测试 · WS over CDN', domain:'ws.tunnellab.moe', dns:'CNAME',
+      target:'tunnel-7c.workers.dev', cdn:'Cloudflare Workers', method:'V2RayN',
+      protocol:'VLESS + WS + TLS', port:'443', expire:'2026-12-20', status:'down',
+      sub:'https://ws.tunnellab.moe/link/v2rayn?token=c4a0d81e55', tags:['测试'],
+      note:'近两周握手失败，疑似边缘节点回源 403，待重新申请证书。', updated:'2026-12-13', sample:true
+    },
+    {
+      id:'s5', name:'旧机场 · 保留订阅', domain:'old.nodedash.io', dns:'CNAME',
+      target:'relay.nodedash.io', cdn:'Bunny.net', method:'Shadowrocket',
+      protocol:'Trojan', port:'443', expire:'2026-12-31', status:'warn',
+      sub:'https://old.nodedash.io/api/sub?token=77be31cc90', tags:['历史'],
+      note:'已停售套餐，仅保留订阅信息备查。', updated:'2026-11-30', sample:true
+    }
+  ];
+
+  var storage = (function(){
+    try {
+      var probe = '__ledger_probe__';
+      window.localStorage.setItem(probe, '1');
+      window.localStorage.removeItem(probe);
+      return window.localStorage;
+    } catch (err) {
+      return null;
+    }
+  })();
+
+  var state = {
+    records: readAll(),
+    status: 'all',
+    method: 'all',
+    q: '',
+    sort: 'updated',
+    selected: null
+  };
+
+  function readAll(){
+    if (!storage) return SEED.slice();
+    try {
+      var raw = storage.getItem(KEY);
+      if (!raw) return SEED.slice();
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : SEED.slice();
+    } catch (err) {
+      return SEED.slice();
+    }
+  }
+
+  function persist(){
+    if (!storage) return;
+    try {
+      storage.setItem(KEY, JSON.stringify(state.records));
+    } catch (err) {
+      noteStore('存储空间不足，本次修改未写入本地');
+    }
+  }
+
+  function noteStore(msg){
+    var el = document.getElementById('storeNote');
+    if (el) el.textContent = msg;
+  }
+
+  function esc(value){
+    return String(value == null ? '' : value)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function uid(){
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  }
+
+  function today(){
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function daysLeft(dateStr){
+    if (!dateStr) return null;
+    var target = new Date(dateStr + 'T00:00:00');
+    if (isNaN(target.getTime())) return null;
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - start) / 86400000);
+  }
+
+  function expireLabel(rec){
+    var d = daysLeft(rec.expire);
+    if (d === null) return '未设置到期';
+    if (d < 0) return '已过期 ' + Math.abs(d) + ' 天';
+    if (d === 0) return '今天到期';
+    if (d <= 30) return d + ' 天后期';
+    return rec.expire;
+  }
+
+  var ICONS = {
+    all:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>',
+    ok:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>',
+    warn:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.2v.1"/></svg>',
+    down:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+    globe:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.6 12h16.8M12 3.5c2.4 2.6 2.4 14.4 0 17M12 3.5c-2.4 2.6-2.4 14.4 0 17"/></svg>',
+    route:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 17.5h4a3.5 3.5 0 0 0 0-7H11a3.5 3.5 0 0 1 0-7h4.5"/></svg>',
+    key:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="m11 11 8 8M16 16l2-2M19 19l2-2"/></svg>',
+    chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+  };
+
+  /* ---------- derived ---------- */
+  function counts(){
+    var c = { all: state.records.length, ok:0, warn:0, down:0 };
+    var byMethod = {};
+    state.records.forEach(function(r){
+      if (STATUS[r.status]) c[r.status] += 1;
+      byMethod[r.method] = (byMethod[r.method] || 0) + 1;
+    });
+    return { status: c, method: byMethod };
+  }
+
+  function methods(){
+    var seen = [];
+    state.records.forEach(function(r){
+      if (r.method && seen.indexOf(r.method) === -1) seen.push(r.method);
+    });
+    return seen.sort();
+  }
+
+  function visible(){
+    var q = state.q.trim().toLowerCase();
+    var out = state.records.filter(function(r){
+      if (state.status !== 'all' && r.status !== state.status) return false;
+      if (state.method !== 'all' && r.method !== state.method) return false;
+      if (!q) return true;
+      var hay = [r.name, r.domain, r.target, r.cdn, r.method, r.protocol, r.note, (r.tags||[]).join(' ')]
+        .join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    out.sort(function(a, b){
+      if (state.sort === 'domain') return String(a.domain).localeCompare(String(b.domain));
+      if (state.sort === 'expire'){
+        var da = daysLeft(a.expire), db = daysLeft(b.expire);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      }
+      return String(b.updated || '').localeCompare(String(a.updated || ''));
+    });
+    return out;
+  }
+
+  /* ---------- render: sidebar ---------- */
+  function renderSidebar(){
+    var c = counts();
+    var navHtml = ['all','ok','warn','down'].map(function(key){
+      var label = key === 'all' ? '全部记录' : STATUS[key];
+      var dot = key === 'all' ? '' : '<span class="dot ' + key + '"></span>';
+      return '<button class="nav-item" type="button" data-nav-status="' + key + '" aria-current="' +
+        (state.status === key) + '">' + (key === 'all' ? ICONS.all : '') + dot +
+        '<span>' + label + '</span><span class="count">' + c.status[key] + '</span></button>';
+    }).join('');
+    document.getElementById('navStatus').innerHTML = navHtml;
+
+    var mHtml = methods().map(function(m){
+      return '<button class="method-item" type="button" data-nav-method="' + esc(m) + '" aria-current="' +
+        (state.method === m) + '"><span>' + esc(m) + '</span><span class="count">' +
+        (c.method[m] || 0) + '</span></button>';
+    }).join('');
+    document.getElementById('navMethod').innerHTML = mHtml ||
+      '<div class="store-note" style="padding:0 8px">还没有记录</div>';
+  }
+
+  /* ---------- render: list ---------- */
+  function renderList(){
+    var rows = visible();
+    var box = document.getElementById('list');
+    document.getElementById('resultCount').textContent = rows.length + ' 条';
+
+    if (!rows.length){
+      box.innerHTML = '<div class="empty"><h3>没有匹配的记录</h3>' +
+        '<p>换个关键词，或把筛选条件切回「全部记录」。</p>' +
+        '<button class="btn btn-sm" type="button" id="resetFilters">重置筛选</button></div>';
+      var reset = document.getElementById('resetFilters');
+      if (reset) reset.addEventListener('click', function(){
+        state.status = 'all'; state.method = 'all'; state.q = ''; state.sort = 'updated';
+        document.getElementById('search').value = '';
+        document.getElementById('sort').value = 'updated';
+        renderAll();
+      });
+      return;
+    }
+
+    box.innerHTML = rows.map(function(r){
+      var d = daysLeft(r.expire);
+      var expCls = (d !== null && d <= 30) ? ' warn' : '';
+      var tags = (r.tags || []).slice(0, 3).map(function(t){
+        return '<span class="tag">' + esc(t) + '</span>';
+      }).join('');
+      if (r.sample) tags += '<span class="tag solid">示例</span>';
+      return '<button class="rec" type="button" role="option" data-id="' + r.id + '" aria-selected="' +
+        (state.selected === r.id) + '">' +
+        '<span class="dot ' + r.status + '" aria-hidden="true"></span>' +
+        '<span style="min-width:0">' +
+          '<span class="rec-line"><span class="rec-domain">' + esc(r.domain) + '</span>' +
+          '<span class="status-badge ' + r.status + '">' + STATUS[r.status] + '</span></span>' +
+          '<span class="rec-name">' + esc(r.name || '未命名') + '</span>' +
+        '</span>' +
+        '<span class="rec-tags">' + tags + '</span>' +
+        '<span class="rec-expire' + expCls + '">' + esc(expireLabel(r)) + '</span>' +
+        '<span class="chev" aria-hidden="true">' + ICONS.chev + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  /* ---------- render: inspector ---------- */
+  function renderInspector(){
+    var box = document.getElementById('inspector');
+    var rec = state.records.filter(function(r){ return r.id === state.selected; })[0];
+
+    if (!rec){
+      box.innerHTML =
+        '<div class="insp-head"><div><div class="insp-kicker">详情</div>' +
+        '<div class="insp-domain">未选择记录</div></div></div>' +
+        '<div class="note">从左侧列表里点一条记录，这里会显示它的解析链路、订阅方式和订阅链接。</div>' +
+        '<div class="insp-actions"><button class="btn btn-primary btn-sm" type="button" id="inspAdd">新增一条记录</button></div>';
+      var add = document.getElementById('inspAdd');
+      if (add) add.addEventListener('click', function(){ openForm(null); });
+      return;
+    }
+
+    var tagHtml = (rec.tags || []).map(function(t){
+      return '<span class="tag">' + esc(t) + '</span>';
+    }).join('') || '<span class="tag">无标签</span>';
+
+    box.innerHTML =
+      '<div class="insp-head">' +
+        '<div style="min-width:0">' +
+          '<div class="insp-kicker">域名记录</div>' +
+          '<div class="insp-domain">' + esc(rec.domain) + '</div>' +
+          '<div class="insp-name">' + esc(rec.name || '未命名') +
+            (rec.sample ? ' · <span style="color:var(--accent)">示例数据</span>' : '') + '</div>' +
+        '</div>' +
+        '<span class="status-badge ' + rec.status + '" style="margin-left:auto">' + STATUS[rec.status] + '</span>' +
+      '</div>' +
+
+      '<div class="chain">' +
+        '<div class="chain-row"><span class="chain-ico">' + ICONS.globe + '</span>' +
+          '<div class="chain-body"><div class="chain-k">自定义域名</div>' +
+          '<div class="chain-v mono">' + esc(rec.domain) + '</div></div></div>' +
+        '<div class="chain-gap"></div>' +
+        '<div class="chain-row"><span class="chain-ico">' + ICONS.route + '</span>' +
+          '<div class="chain-body"><div class="chain-k">' + esc(rec.dns || '解析') + ' → 边缘</div>' +
+          '<div class="chain-v mono">' + esc(rec.target || '未填写目标') + '</div>' +
+          '<div class="chain-v" style="color:var(--muted);font-size:11px">' + esc(rec.cdn || '直连') + '</div></div></div>' +
+        '<div class="chain-gap"></div>' +
+        '<div class="chain-row"><span class="chain-ico">' + ICONS.key + '</span>' +
+          '<div class="chain-body"><div class="chain-k">节点协议</div>' +
+          '<div class="chain-v">' + esc(rec.protocol || '未填写') + ' · <span class="mono">' +
+          esc(rec.port || '—') + '</span> 端口</div>' +
+          '<div class="chain-v" style="color:var(--muted);font-size:11px">订阅方式 ' + esc(rec.method || '未填写') + '</div></div></div>' +
+      '</div>' +
+
+      '<dl class="kv">' +
+        '<dt>到期</dt><dd>' + esc(rec.expire || '未设置') + ' <span style="color:var(--faint);font-size:11px">（' +
+          esc(expireLabel(rec)) + '）</span></dd>' +
+        '<dt>标签</dt><dd style="display:flex;gap:4px;flex-wrap:wrap">' + tagHtml + '</dd>' +
+        '<dt>更新</dt><dd class="mono">' + esc(rec.updated || '—') + '</dd>' +
+      '</dl>' +
+
+      '<div>' +
+        '<div class="insp-kicker" style="margin-bottom:6px">订阅链接</div>' +
+        '<div class="secret"><span class="secret-text" id="secretText">••••••••••••••••</span>' +
+        '<button class="btn btn-sm" type="button" id="btnReveal">显示</button></div>' +
+      '</div>' +
+
+      (rec.note ? '<div class="note">' + esc(rec.note) + '</div>' : '') +
+
+      '<div class="insp-actions">' +
+        '<button class="btn btn-sm" type="button" id="btnCopy">复制订阅</button>' +
+        '<button class="btn btn-sm" type="button" id="btnEdit">编辑</button>' +
+        '<button class="btn btn-sm" type="button" id="btnCycle">切换状态</button>' +
+        '<button class="btn btn-sm btn-danger" type="button" id="btnDelete">删除</button>' +
+      '</div>' +
+      '<div id="deleteConfirm"></div>';
+
+    var revealed = false;
+    var secretText = document.getElementById('secretText');
+    var reveal = document.getElementById('btnReveal');
+    reveal.addEventListener('click', function(){
+      revealed = !revealed;
+      secretText.textContent = revealed ? (rec.sub || '未填写订阅链接') : '••••••••••••••••';
+      reveal.textContent = revealed ? '隐藏' : '显示';
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', function(){
+      if (!rec.sub){ toast('这条记录还没有订阅链接'); return; }
+      copyText(rec.sub);
+    });
+    document.getElementById('btnEdit').addEventListener('click', function(){ openForm(rec); });
+
+    document.getElementById('btnCycle').addEventListener('click', function(){
+      var order = ['ok','warn','down'];
+      var next = order[(order.indexOf(rec.status) + 1) % order.length];
+      rec.status = next;
+      rec.updated = today();
+      persist(); renderAll(); toast('状态已改为「' + STATUS[next] + '」');
+    });
+
+    document.getElementById('btnDelete').addEventListener('click', function(){
+      var holder = document.getElementById('deleteConfirm');
+      holder.innerHTML = '<div class="confirm">删除「' + esc(rec.domain) + '」？' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-sm btn-danger" type="button" id="confirmDel">确认删除</button>' +
+        '<button class="btn btn-sm btn-ghost" type="button" id="cancelDel">取消</button></div>';
+      document.getElementById('confirmDel').addEventListener('click', function(){
+        state.records = state.records.filter(function(r){ return r.id !== rec.id; });
+        state.selected = null;
+        persist(); renderAll(); toast('记录已删除');
+      });
+      document.getElementById('cancelDel').addEventListener('click', function(){
+        holder.innerHTML = '';
+      });
+    });
+  }
+
+  function renderAll(){
+    renderSidebar();
+    renderList();
+    renderInspector();
+    var title = document.querySelector('.page-title');
+    if (title){
+      title.textContent = state.status === 'all'
+        ? (state.method === 'all' ? '全部记录' : state.method + ' 订阅')
+        : STATUS[state.status] + '的记录';
+    }
+    var sub = document.getElementById('pageSub');
+    if (sub){
+      sub.textContent = state.q
+        ? '搜索「' + state.q + '」的结果'
+        : '自定义域名与订阅节点的绑定关系，共 ' + state.records.length + ' 条';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-status]'), function(chip){
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('data-status') === state.status));
+    });
+  }
+
+  /* ---------- clipboard + toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function(){ el.classList.remove('show'); }, 2000);
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast('订阅链接已复制');
+      }, function(){
+        legacyCopy(text);
+      });
+    } else {
+      legacyCopy(text);
+    }
+  }
+
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','readonly');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '订阅链接已复制' : '复制失败，请手动选中链接');
+  }
+
+  /* ---------- form ---------- */
+  var overlay = document.getElementById('overlay');
+  var editingId = null;
+
+  function openForm(rec){
+    editingId = rec ? rec.id : null;
+    document.getElementById('sheetTitle').textContent = rec ? '编辑记录' : '新增记录';
+    var err = document.getElementById('formError');
+    err.hidden = true; err.textContent = '';
+
+    setVal('fName', rec ? rec.name : '');
+    setVal('fStatus', rec ? rec.status : 'ok');
+    setVal('fDomain', rec ? rec.domain : '');
+    setVal('fDns', rec ? rec.dns : 'CNAME');
+    setVal('fTarget', rec ? rec.target : '');
+    setVal('fCdn', rec ? rec.cdn : '');
+    setVal('fMethod', rec ? rec.method : 'Clash');
+    setVal('fProtocol', rec ? rec.protocol : 'VLESS + Reality');
+    setVal('fPort', rec ? rec.port : '443');
+    setVal('fExpire', rec ? rec.expire : '');
+    setVal('fTags', rec ? (rec.tags || []).join(', ') : '');
+    setVal('fSub', rec ? rec.sub : '');
+    setVal('fNote', rec ? rec.note : '');
+
+    overlay.hidden = false;
+    document.getElementById('fName').focus();
+  }
+
+  function setVal(id, value){
+    var el = document.getElementById(id);
+    if (el) el.value = value == null ? '' : value;
+  }
+
+  function getVal(id){
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function closeForm(){
+    overlay.hidden = true;
+    editingId = null;
+  }
+
+  function saveForm(){
+    var name = getVal('fName');
+    var domain = getVal('fDomain').replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();
+    var err = document.getElementById('formError');
+
+    if (!name){ showError('请填写名称，方便在列表里识别。'); return; }
+    if (!domain){ showError('请填写自定义域名。'); return; }
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(domain)){
+      showError('域名格式看起来不对，例如 sub.yourdomain.com。'); return;
+    }
+    var clash = state.records.filter(function(r){
+      return r.domain.toLowerCase() === domain && r.id !== editingId;
+    });
+    if (clash.length){ showError('这条域名已经在台账里了。'); return; }
+
+    var data = {
+      name: name,
+      domain: domain,
+      dns: getVal('fDns'),
+      target: getVal('fTarget'),
+      cdn: getVal('fCdn'),
+      method: getVal('fMethod'),
+      protocol: getVal('fProtocol'),
+      port: getVal('fPort'),
+      expire: getVal('fExpire'),
+      status: getVal('fStatus'),
+      sub: getVal('fSub'),
+      tags: getVal('fTags').split(/[,，]/).map(function(t){ return t.trim(); }).filter(Boolean),
+      note: getVal('fNote'),
+      updated: today()
+    };
+
+    if (editingId){
+      state.records = state.records.map(function(r){
+        if (r.id !== editingId) return r;
+        var merged = Object.assign({}, r, data);
+        delete merged.sample;
+        return merged;
+      });
+      state.selected = editingId;
+      persist(); renderAll(); closeForm(); toast('记录已更新');
+    } else {
+      data.id = uid();
+      state.records = [data].concat(state.records);
+      state.selected = data.id;
+      persist(); renderAll(); closeForm();
+      overlay.hidden = true;
+      toast('记录已添加');
+    }
+  }
+
+  function showError(msg){
+    var err = document.getElementById('formError');
+    err.textContent = msg;
+    err.hidden = false;
+  }
+
+  /* ---------- export ---------- */
+  function exportJson(){
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      count: state.records.length,
+      records: state.records.map(function(r){
+        var copy = Object.assign({}, r);
+        delete copy.sample;
+        return copy;
+      })
+    };
+    var text = JSON.stringify(payload, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'domain-ledger-' + today() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('已导出 ' + state.records.length + ' 条记录');
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById('navStatus').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-nav-status]');
+    if (!btn) return;
+    state.status = btn.getAttribute('data-nav-status');
+    state.method = 'all';
+    renderAll();
+  });
+
+  document.getElementById('navMethod').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-nav-method]');
+    if (!btn) return;
+    var m = btn.getAttribute('data-nav-method');
+    state.method = (state.method === m) ? 'all' : m;
+    state.status = 'all';
+    renderAll();
+  });
+
+  document.getElementById('list').addEventListener('click', function(e){
+    var row = e.target.closest('.rec');
+    if (!row) return;
+    var id = row.getAttribute('data-id');
+    state.selected = (state.selected === id) ? null : id;
+    renderList();
+    renderInspector();
+    if (window.innerWidth <= 1180 && state.selected){
+      var insp = document.getElementById('inspector');
+      if (insp && insp.scrollIntoView) insp.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  });
+
+  document.querySelector('.filters').addEventListener('click', function(e){
+    var chip = e.target.closest('.chip[data-status]');
+    if (!chip) return;
+    state.status = chip.getAttribute('data-status');
+    renderAll();
+  });
+
+  document.getElementById('search').addEventListener('input', function(e){
+    state.q = e.target.value;
+    renderList();
+    var sub = document.getElementById('pageSub');
+    if (sub){
+      sub.textContent = state.q
+        ? '搜索「' + state.q + '」的结果'
+        : '自定义域名与订阅节点的绑定关系，共 ' + state.records.length + ' 条';
+    }
+  });
+
+  document.getElementById('sort').addEventListener('change', function(e){
+    state.sort = e.target.value;
+    renderList();
+  });
+
+  document.getElementById('btnAdd').addEventListener('click', function(){ openForm(null); });
+  document.getElementById('btnCancel').addEventListener('click', closeForm);
+  document.getElementById('btnCancelTop').addEventListener('click', closeForm);
+  document.getElementById('btnSave').addEventListener('click', saveForm);
+  document.getElementById('btnExport').addEventListener('click', exportJson);
+
+  overlay.addEventListener('click', function(e){
+    if (e.target === overlay) closeForm();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !overlay.hidden) closeForm();
+    if (e.key === '/' && overlay.hidden){
+      var active = document.activeElement;
+      var tag = active ? active.tagName : '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT'){
+        e.preventDefault();
+        document.getElementById('search').focus();
+      }
+    }
+    if (e.key === 'Enter' && !overlay.hidden && e.target && e.target.tagName === 'INPUT'){
+      e.preventDefault();
+      saveForm();
+    }
+  });
+
+  if (!storage){
+    noteStore('浏览器禁用了本地存储，本页关闭后修改不会保留');
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

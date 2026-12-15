@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>域名订阅台账</title>
@@ -152,7 +151,7 @@ background-repeat:no-repeat;background-position:right 9px center}
 ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px;border:2px solid transparent;background-clip:content-box}
 </style>
 </head>
-<body>
+<body class="">
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -174,9 +173,9 @@ background-repeat:no-repeat;background-position:right 9px center}
       <div class="btnrow" style="margin-top:6px">
         <button class="btn ghost" id="snapshotBtn">导出 HTML 快照</button>
       </div>
-      <label class="auto"><input type="checkbox" id="autoSave" checked>改动后自动写入文件</label>
+      <label class="auto"><input type="checkbox" id="autoSave" checked="">改动后自动写入文件</label>
       <div class="savestate" id="saveState"><span class="pip"></span><span id="saveText">未关联文件</span></div>
-      <input type="file" id="importInput" accept="application/json,.json" hidden>
+      <input type="file" id="importInput" accept="application/json,.json" hidden="">
     </div>
   </aside>
 
@@ -191,8 +190,8 @@ background-repeat:no-repeat;background-position:right 9px center}
       </div>
       <div class="tools">
         <div class="search">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <input id="search" placeholder="搜索域名、名称、标签、备注  ( / 聚焦 )" autocomplete="off">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"></circle><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          <input id="search" placeholder="搜索域名、名称、标签、备注  ( / 聚焦 )" autocomplete="off" value="">
         </div>
         <select class="ctl" id="sort">
           <option value="updated">最近更新</option>
@@ -202,7 +201,7 @@ background-repeat:no-repeat;background-position:right 9px center}
       </div>
     </div>
     <div class="list" id="listWrap">
-      <div class="count" id="count"></div>
+      <div class="count" id="count">共 13 条</div>
       <div id="recordList"></div>
     </div>
   </main>
@@ -218,13 +217,249 @@ background-repeat:no-repeat;background-position:right 9px center}
 <script id="seed-data" type="application/json">
 {
   "records": [
-    {"id":"r1","name":"主域名 · 博客","domain":"blog.example.com","recordType":"CNAME","target":"blog.pages.example.net","cdn":"Cloudflare","method":"Clash","protocol":"VLESS","port":443,"expiry":"2027-03-18","tags":["博客","主力"],"subUrl":"https://sub.example.com/api/v1/client/subscribe?token=9f2a1c7be4","note":"Cloudflare 代理已开启，SSL 为 Full(strict)。节点走同一域名回落。","status":"ok","updatedAt":"2026-12-10T09:20:00Z","example":true},
-    {"id":"r2","name":"图床 · CDN 分流","domain":"img.example.com","recordType":"CNAME","target":"img.example.cn.cdn.cloudflare.net","cdn":"Cloudflare R2","method":"Sing-box","protocol":"Trojan","port":8443,"expiry":"2026-12-21","tags":["图床","大流量"],"subUrl":"https://sub.example.com/api/v1/client/subscribe?token=4d81ff0ac2","note":"图片走 CDN 不回源，流量包 500G/月。到期前需续费。","status":"watch","updatedAt":"2026-12-13T15:02:00Z","example":true},
-    {"id":"r3","name":"备用入口 · 香港","domain":"hk.example.com","recordType":"A","target":"203.0.113.24","cdn":"无","method":"Shadowrocket","protocol":"Hysteria2","port":2083,"expiry":"2026-12-09","tags":["备用","香港"],"subUrl":"https://sub.example.com/api/v1/client/subscribe?token=77c0ab19de","note":"证书 12 月 9 日过期未续，握手失败，暂不可用。","status":"issue","updatedAt":"2026-12-12T21:40:00Z","example":true},
-    {"id":"r4","name":"落地 · 日本","domain":"jp.example.com","recordType":"CNAME","target":"jp.node.example.net","cdn":"Bunny","method":"Stash","protocol":"VMess","port":443,"expiry":"2027-08-01","tags":["落地","日本"],"subUrl":"https://sub.example.com/api/v1/client/subscribe?token=b3e5941af7","note":"WS + TLS，路径 /ray。延迟约 60ms。","status":"ok","updatedAt":"2026-11-28T11:05:00Z","example":true},
-    {"id":"r5","name":"实验 · 自建面板","domain":"lab.example.com","recordType":"A","target":"198.51.100.7","cdn":"无","method":"V2RayN","protocol":"Shadowsocks","port":8388,"expiry":"2027-01-15","tags":["实验"],"subUrl":"https://sub.example.com/api/v1/client/subscribe?token=e1a72b6c40","note":"临时机器，配置随时可能变。","status":"ok","updatedAt":"2026-12-01T08:30:00Z","example":true}
+    {
+      "id": "rmxp1etyr5nh5",
+      "status": "ok",
+      "updatedAt": "2026-12-15T18:30:53.235Z",
+      "name": "",
+      "domain": "112233.cn",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [],
+      "subUrl": "",
+      "note": ""
+    },
+    {
+      "id": "rmxp1dizv3iic",
+      "status": "ok",
+      "updatedAt": "2026-12-15T18:29:52.363Z",
+      "name": "",
+      "domain": "567.com",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [],
+      "subUrl": "",
+      "note": ""
+    },
+    {
+      "id": "rmxp094mrmmrn",
+      "status": "ok",
+      "updatedAt": "2026-12-15T17:58:27.507Z",
+      "name": "",
+      "domain": "1234.com",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [],
+      "subUrl": "",
+      "note": ""
+    },
+    {
+      "id": "rmxozozhwmuzc",
+      "status": "ok",
+      "updatedAt": "2026-12-15T17:42:47.732Z",
+      "name": "123",
+      "domain": "456.com",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [
+        "789"
+      ],
+      "subUrl": "123",
+      "note": ""
+    },
+    {
+      "id": "rmxovb06g8yah",
+      "status": "ok",
+      "updatedAt": "2026-12-15T15:39:56.968Z",
+      "name": "UOUIN-每半小时更新-三网带测速",
+      "domain": "rll.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "rolyn.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "2036-01-01",
+      "tags": [
+        "UOUIN-每半小时更新-三网带测速"
+      ],
+      "subUrl": "https://rll.ccwu.cc/admin",
+      "note": "UOUIN-每半小时更新-三网带测速"
+    },
+    {
+      "id": "rmxopahjq5yow",
+      "status": "ok",
+      "updatedAt": "2026-12-15T12:51:35.126Z",
+      "name": "QMS",
+      "domain": "0h.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "rolin.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "2036-01-01",
+      "tags": [
+        "QMS"
+      ],
+      "subUrl": "https://0h.ccwu.cc/admin",
+      "note": "QMS秋名山优选(o@ap)"
+    },
+    {
+      "id": "rmxolo5qwzty3",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:11:31.428Z",
+      "name": "CFTEXT",
+      "domain": "leehui.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "cfnext.r13784122.workers.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "2036-01-01",
+      "tags": [
+        "CFTEXT"
+      ],
+      "subUrl": "leehui.ccwu.cc",
+      "note": "CFTEXT(r@gm)"
+    },
+    {
+      "id": "rmxokq2b9wn54",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:12:01.145Z",
+      "name": "EDT导航精选域名",
+      "domain": "oooooooo.de5.net",
+      "recordType": "CNAME",
+      "target": "rolin-96e.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "2036-01-01",
+      "tags": [
+        "EDT导航精选域名"
+      ],
+      "subUrl": "https://oooooooo.de5.net/admin",
+      "note": "EDT导航精选域名(r@gm)"
+    },
+    {
+      "id": "r1",
+      "name": "YGKKK",
+      "domain": "0k.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "r13784122.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": 443,
+      "expiry": "2036-01-01",
+      "tags": [
+        "YGKKK"
+      ],
+      "subUrl": "https://0k.ccwu.cc/admin",
+      "note": "YGKKK(r@gm)",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:11:36.566Z"
+    },
+    {
+      "id": "r2",
+      "name": "VPS789",
+      "domain": "l02.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "l02-ccwu-cc.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": 443,
+      "expiry": "2036-01-01",
+      "tags": [
+        "VPS789"
+      ],
+      "subUrl": "https://l02.ccwu.cc/admin",
+      "note": "https://bestcf.pages.dev/vps789/top100.txt VPS789 7*24小时监测 每半小时更新(o@gm)",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:13:15.965Z"
+    },
+    {
+      "id": "r3",
+      "name": "CF官方列表v4",
+      "domain": "lorraine.de5.net",
+      "recordType": "CNAME",
+      "target": "lorraine-9ar.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": 443,
+      "expiry": "2036-01-01",
+      "tags": [
+        "CF官方列表v4"
+      ],
+      "subUrl": "https://lorraine.de5.net/admin",
+      "note": "CF官方列表v4(o@gm)",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:13:03.814Z"
+    },
+    {
+      "id": "r4",
+      "name": "WeTest",
+      "domain": "r02.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "r02-ccwu.pages.dev",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": 443,
+      "expiry": "2036-01-01",
+      "tags": [
+        "WeTest"
+      ],
+      "subUrl": "https://r02.ccwu.cc/admin",
+      "note": "https://bestcf.pages.dev/wetest/ipv4.txt WeTest-半小时更新-三网(o@gm)",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:13:09.289Z"
+    },
+    {
+      "id": "r5",
+      "name": "CM优选列表v4",
+      "domain": "r0.ccwu.cc",
+      "recordType": "CNAME",
+      "target": "IP",
+      "cdn": "Cloudflare",
+      "method": "V2RayN",
+      "protocol": "VLESS",
+      "port": 443,
+      "expiry": "2036-01-01",
+      "tags": [
+        "CM优选列表v4"
+      ],
+      "subUrl": "https://r0.ccwu.cc/admin",
+      "note": "CM优选列表v4(o@gm)",
+      "status": "ok",
+      "updatedAt": "2026-12-15T11:13:12.558Z"
+    }
   ],
-  "savedAt": null
+  "savedAt": "2026-12-15T18:30:54.140Z"
 }
 </script>
 
@@ -891,5 +1126,7 @@ function download(name,text,mime){
 
 })();
 </script>
-</body>
-</html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;261e52bcbaf04ee88c056ad9a59d50f3&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+</body></html>

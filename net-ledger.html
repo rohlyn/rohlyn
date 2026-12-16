@@ -339,7 +339,7 @@ button.pill:hover { filter: brightness(.96); }
 
 /* browsers view */
 .br-row {
-  display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) 68px;
+  display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2.2fr) minmax(0, 1fr) 68px;
   align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13px;
 }
 .br-row:last-child { border-bottom: none; }
@@ -347,6 +347,7 @@ button.pill:hover { filter: brightness(.96); }
 .br-name { display: flex; flex-direction: column; min-width: 0; }
 .br-name strong { font-weight: 650; }
 .br-note { font-size: 12px; color: var(--ink-3); min-width: 0; overflow-wrap: anywhere; }
+.br-target { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
 
 /* empty states */
 .empty {
@@ -670,10 +671,10 @@ body.modal-open { overflow: hidden; }
       { id: 'dm_demo4', name: 'free-tier.dev', cfId: '', dnsheId: 'dh_demo1', status: 'none', ns: '', expiry: '2026-12-30', note: 'DNSHE 注册，暂未绑定 CF 账号' }
     ],
     browsers: [
-      { id: 'br_demo1', name: '页问', profile: '个人配置', targetType: 'cf', targetId: 'cf_demo1', note: '日常主力' },
-      { id: 'br_demo2', name: 'Thorium', profile: '默认', targetType: 'github', targetId: 'gh_demo1', note: '' },
-      { id: 'br_demo3', name: 'Cent', profile: '默认', targetType: 'none', targetId: '', note: '暂未绑定任何账号' },
-      { id: 'br_demo4', name: 'Zen', profile: '默认', targetType: 'github', targetId: 'gh_demo2', note: '' }
+      { id: 'br_demo1', name: '页问', profile: '个人配置', cfId: 'cf_demo1', dnsheId: 'dh_demo1', tgId: 'tg_demo1', ghId: 'gh_demo1', note: '日常主力' },
+      { id: 'br_demo2', name: 'Thorium', profile: '默认', cfId: '', dnsheId: '', tgId: '', ghId: 'gh_demo1', note: '' },
+      { id: 'br_demo3', name: 'Cent', profile: '默认', cfId: '', dnsheId: '', tgId: '', ghId: '', note: '暂未绑定任何账号' },
+      { id: 'br_demo4', name: 'Zen', profile: '默认', cfId: '', dnsheId: '', tgId: '', ghId: 'gh_demo2', note: '' }
     ]
   };
 
@@ -736,14 +737,23 @@ body.modal-open { overflow: hidden; }
           note: String(x.note || '')
         };
       }),
-      browsers: arr(o.browsers).map(function (x) {
+          browsers: arr(o.browsers).map(function (x) {
         x = x || {};
+        // 迁移旧结构：targetType + targetId -> 四类独立字段
+        var legacyType = ['cf', 'dnshe', 'telegram', 'github'].indexOf(x.targetType) >= 0 ? x.targetType : '';
+        var legacyId = String(x.targetId || '');
+        function pick(field, type) {
+          if (x[field]) return String(x[field]);
+          return legacyType === type ? legacyId : '';
+        }
         return {
           id: String(x.id || uid('br')),
           name: String(x.name || ''),
           profile: String(x.profile || ''),
-          targetType: ['github', 'cf', 'dnshe', 'none'].indexOf(x.targetType) >= 0 ? x.targetType : 'none',
-          targetId: String(x.targetId || ''),
+          cfId: pick('cfId', 'cf'),
+          dnsheId: pick('dnsheId', 'dnshe'),
+          tgId: pick('tgId', 'telegram'),
+          ghId: pick('ghId', 'github'),
           note: String(x.note || '')
         };
       })
@@ -822,12 +832,19 @@ body.modal-open { overflow: hidden; }
     for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
     return null;
   }
-  function resolveTarget(b) {
-    if (b.targetType === 'cf') return findBy(state.cf, b.targetId);
-    if (b.targetType === 'dnshe') return findBy(state.dnshe, b.targetId);
-    if (b.targetType === 'github') return findBy(state.github, b.targetId);
-    if (b.targetType === 'telegram') return findBy(state.telegram, b.targetId);
-    return null;
+    // 返回该浏览器实际有效的绑定：[{ type, id }]，type ∈ cf/dnshe/telegram/github
+  function browserBindings(b) {
+    var out = [];
+    if (b.cfId && findBy(state.cf, b.cfId)) out.push({ type: 'cf', id: b.cfId });
+    if (b.dnsheId && findBy(state.dnshe, b.dnsheId)) out.push({ type: 'dnshe', id: b.dnsheId });
+    if (b.tgId && findBy(state.telegram, b.tgId)) out.push({ type: 'telegram', id: b.tgId });
+    if (b.ghId && findBy(state.github, b.ghId)) out.push({ type: 'github', id: b.ghId });
+    return out;
+  }
+  function browserChips(b) {
+    var bnd = browserBindings(b);
+    if (!bnd.length) return '<span class="chip chip-off">未绑定</span>';
+    return bnd.map(function (x) { return targetChip(x.type, x.id); }).join('');
   }
   function targetChip(type, id) {
     if (!type || type === 'none') return '<span class="chip chip-off">未绑定</span>';
@@ -841,22 +858,29 @@ body.modal-open { overflow: hidden; }
     if (a) name = (type === 'github' || type === 'telegram') ? '@' + (a.username || '未命名') : (a.label || a.email || '未命名');
     return '<span class="chip chip-' + type + '"><b>' + tag + '</b><span>' + esc(name) + '</span></span>';
   }
-  function targetText(b) {
-    if (!b.targetType || b.targetType === 'none') return '未绑定';
-    var a = resolveTarget(b);
-    if (!a) return '账号已删除';
-    if (b.targetType === 'github') return 'GitHub @' + (a.username || '未命名');
-    if (b.targetType === 'cf') return 'Cloudflare ' + (a.label || a.email || '未命名');
-    if (b.targetType === 'telegram') return 'Telegram @' + (a.username || '未命名');
-    return 'DNSHE ' + (a.label || a.email || '未命名');
+  function resolveTarget(b) {
+    return browserBindings(b).length > 0;
   }
-
+  function targetText(b) {
+    var bnd = browserBindings(b);
+    if (!bnd.length) return '未绑定';
+    return bnd.map(function (x) {
+      var a = x.type === 'cf' ? findBy(state.cf, x.id)
+            : x.type === 'dnshe' ? findBy(state.dnshe, x.id)
+            : x.type === 'telegram' ? findBy(state.telegram, x.id)
+            : findBy(state.github, x.id);
+      if (x.type === 'github') return 'GitHub @' + (a.username || '未命名');
+      if (x.type === 'telegram') return 'Telegram @' + (a.username || '未命名');
+      if (x.type === 'cf') return 'Cloudflare ' + (a.label || a.email || '未命名');
+      return 'DNSHE ' + (a.label || a.email || '未命名');
+    }).join('；');
+  }
   function counts() {
     var total = state.domains.length;
     var deployed = 0, pending = 0;
     state.domains.forEach(function (d) { if (d.status === 'deployed') deployed++; else if (d.status === 'pending') pending++; });
     var emails = state.github.reduce(function (n, g) { return n + g.emails.length; }, 0);
-    var bound = state.browsers.filter(function (b) { return b.targetType !== 'none' && resolveTarget(b); }).length;
+    var bound = state.browsers.filter(function (b) { return browserBindings(b).length > 0; }).length;
     var boundDoms = state.domains.filter(function (d) { return findBy(state.cf, d.cfId); }).length;
     var dhDomains = state.domains.filter(function (d) { return findBy(state.dnshe, d.dnsheId); }).length;
     return { total: total, deployed: deployed, pending: pending, none: total - deployed - pending, emails: emails, bound: bound, boundDoms: boundDoms, dhDomains: dhDomains };
@@ -964,7 +988,7 @@ body.modal-open { overflow: hidden; }
           return '<div class="chain-row"><div class="chain-src"><strong>' + esc(b.name || '未命名浏览器') + '</strong>' +
             (b.profile ? '<span class="muted">' + esc(b.profile) + '</span>' : '') + '</div>' +
             '<span class="chain-arrow">→</span>' +
-            '<div class="chain-dst">' + targetChip(b.targetType, b.targetId) +
+            '<div class="chain-dst">' + browserChips(b) +
             (b.note ? '<span class="muted">' + esc(b.note) + '</span>' : '') + '</div></div>';
         }).join('')
       : '<p class="muted" style="margin:8px 16px">还没有记录浏览器。</p>';
@@ -1176,7 +1200,7 @@ body.modal-open { overflow: hidden; }
     }).map(function (b) {
       return '<div class="br-row">' +
         '<div class="br-name"><strong>' + esc(b.name || '未命名浏览器') + '</strong>' + (b.profile ? '<span class="muted">' + esc(b.profile) + '</span>' : '') + '</div>' +
-        '<div class="br-target">' + targetChip(b.targetType, b.targetId) + '</div>' +
+        '<div class="br-target">' + browserChips(b) + '</div>' +
         '<div class="br-note">' + (b.note ? esc(b.note) : '') + '</div>' +
         '<div class="cell-actions">' +
           '<button type="button" class="icon-btn" data-action="edit-browser" data-id="' + esc(b.id) + '" title="编辑" aria-label="编辑浏览器">' + icon('pencil') + '</button>' +
@@ -1184,7 +1208,8 @@ body.modal-open { overflow: hidden; }
         '</div></div>';
     }).join('');
     var body = rows ? '<div class="panel">' +
-      '<div class="dom-head" style="grid-template-columns:minmax(120px,1fr) minmax(0,1.3fr) minmax(0,1fr) 68px"><span>浏览器</span><span>当前绑定的账号</span><span>备注</span><span></span></div>' +
+      '<div class="dom-head" style="grid-template-columns:minmax(120px,1fr) minmax(0,2.2fr) minmax(0,1fr) 68px"><span>浏览器</span><span>当前绑定的账号</span><span>备注</span><span></span></div>' +
+
       rows + '</div>' :
       emptyBox('没有匹配的结果', '换个关键词试试，或清空搜索框。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
     return head + body;
@@ -1285,18 +1310,18 @@ body.modal-open { overflow: hidden; }
     });
   }
 
-  function deleteCf(id) {
+    function deleteCf(id) {
     var a = findBy(state.cf, id);
     if (!a) return;
     var doms = state.domains.filter(function (d) { return d.cfId === id; });
-    var brs = state.browsers.filter(function (b) { return b.targetType === 'cf' && b.targetId === id; });
+    var brs = state.browsers.filter(function (b) { return b.cfId === id; });
     var msg = '删除 CF 账号「' + (a.label || a.email) + '」？';
     if (doms.length) msg += '\n它的 ' + doms.length + ' 个域名会变成「未绑定 CF 账号」，记录不会被删除。';
     if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
     if (!window.confirm(msg)) return;
     state.cf = state.cf.filter(function (x) { return x.id !== id; });
     doms.forEach(function (d) { d.cfId = ''; });
-    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    brs.forEach(function (b) { b.cfId = ''; });
     commit();
     toast('已删除 CF 账号');
   }
@@ -1371,15 +1396,18 @@ body.modal-open { overflow: hidden; }
       }
     });
   }
-  function deleteDnshe(id) {
+    function deleteDnshe(id) {
     var a = findBy(state.dnshe, id);
     if (!a) return;
     var doms = state.domains.filter(function (d) { return d.dnsheId === id; });
+    var brs = state.browsers.filter(function (b) { return b.dnsheId === id; });
     var msg = '删除 DNSHE 账号「' + (a.label || a.email) + '」？';
     if (doms.length) msg += '\n它的 ' + doms.length + ' 个域名会解除和这个 DNSHE 账号的关联，域名记录本身保留。';
+    if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
     if (!window.confirm(msg)) return;
     state.dnshe = state.dnshe.filter(function (x) { return x.id !== id; });
     doms.forEach(function (d) { d.dnsheId = ''; });
+    brs.forEach(function (b) { b.dnsheId = ''; });
     commit();
     toast('已删除 DNSHE 账号');
   }
@@ -1408,15 +1436,15 @@ body.modal-open { overflow: hidden; }
       }
     });
   }
-  function deleteGithub(id) {
+    function deleteGithub(id) {
     var g = findBy(state.github, id);
     if (!g) return;
-    var brs = state.browsers.filter(function (b) { return b.targetType === 'github' && b.targetId === id; });
+    var brs = state.browsers.filter(function (b) { return b.ghId === id; });
     var msg = '删除 GitHub 账号 @' + g.username + '？';
     if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
     if (!window.confirm(msg)) return;
     state.github = state.github.filter(function (x) { return x.id !== id; });
-    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    brs.forEach(function (b) { b.ghId = ''; });
     commit();
     toast('已删除 GitHub 账号');
   }
@@ -1443,54 +1471,59 @@ body.modal-open { overflow: hidden; }
       }
     });
   }
-  function deleteTelegram(id) {
+    function deleteTelegram(id) {
     var t = findBy(state.telegram, id);
     if (!t) return;
     var used = state.dnshe.filter(function (d) { return d.tgId === id; });
+    var brs = state.browsers.filter(function (b) { return b.tgId === id; });
     var msg = '删除 Telegram 账号「' + (t.label || t.username) + '」？';
     if (used.length) msg += '\n有 ' + used.length + ' 个 DNSHE 账号绑定到它，将变为未绑定。';
-    var brs = state.browsers.filter(function (b) { return b.targetType === 'telegram' && b.targetId === id; });
     if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
     if (!window.confirm(msg)) return;
     state.telegram = state.telegram.filter(function (x) { return x.id !== id; });
     used.forEach(function (d) { d.tgId = ''; });
-    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    brs.forEach(function (b) { b.tgId = ''; });
     commit();
     toast('已删除 Telegram 账号');
   }
 
   /* ---------- CRUD: browsers ---------- */
-  function editBrowser(id) {
+    function editBrowser(id) {
     var b = id ? findBy(state.browsers, id) : null;
-    var cur = b || { name: '', profile: '', targetType: 'none', targetId: '', note: '' };
-    var val = cur.targetType === 'none' ? '' : cur.targetType + '|' + cur.targetId;
-    var groups = [
-      ['GitHub', state.github.map(function (a) { return { v: 'github|' + a.id, l: '@' + (a.username || '未命名') + (a.emails[0] ? ' · ' + a.emails[0] : '') }; })],
-      ['Cloudflare', state.cf.map(function (a) { return { v: 'cf|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })],
-      ['DNSHE', state.dnshe.map(function (a) { return { v: 'dnshe|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })],
-      ['Telegram', state.telegram.map(function (a) { return { v: 'telegram|' + a.id, l: '@' + (a.username || a.label || '未命名') }; })]
-    ];
-    var sel = '<label class="field"><span>当前绑定的账号</span><select name="target"><option value="">未绑定任何账号</option>' +
-      groups.map(function (gr) {
-        if (!gr[1].length) return '';
-        return '<optgroup label="' + gr[0] + '">' + gr[1].map(function (o) {
-          return '<option value="' + esc(o.v) + '"' + (o.v === val ? ' selected' : '') + '>' + esc(o.l) + '</option>';
-        }).join('') + '</optgroup>';
-      }).join('') + '</select></label>';
+    var cur = b || { name: '', profile: '', cfId: '', dnsheId: '', tgId: '', ghId: '', note: '' };
+    var none = '<option value="">未绑定任何账号</option>';
+    function group(label, list, field, fmt) {
+      var opts = list.map(function (a) {
+        return '<option value="' + esc(a.id) + '"' + (cur[field] === a.id ? ' selected' : '') + '>' + esc(fmt(a)) + '</option>';
+      }).join('');
+      return '<label class="field"><span>' + label + '</span><select name="' + field + '">' + none + opts + '</select></label>';
+    }
+    var fields = [
+      group('Cloudflare 账号', state.cf, 'cfId', function (a) { return (a.label || '未命名') + (a.email ? ' · ' + a.email : ''); }),
+      group('DNSHE 账号', state.dnshe, 'dnsheId', function (a) { return (a.label || '未命名') + (a.email ? ' · ' + a.email : ''); }),
+      group('Telegram 账号', state.telegram, 'tgId', function (a) { return (a.label || a.username || '未命名') + (a.username ? ' · @' + a.username : ''); }),
+      group('GitHub 账号', state.github, 'ghId', function (a) { return '@' + (a.username || '未命名') + (a.emails[0] ? ' · ' + a.emails[0] : ''); })
+    ].join('');
     openForm({
       title: b ? '编辑浏览器' : '新增浏览器',
-      sub: '同一个浏览器可以用多条记录表示不同配置文件，各自绑定的账号分开记。',
+      sub: '同一个浏览器可以用多条记录表示不同配置文件，每类账号各绑一个，互不冲突。',
       submitLabel: b ? '保存修改' : '添加浏览器',
       body: '<div class="field-row">' + fInput('浏览器名称', 'name', cur.name, '页问 / Thorium / Cent / Zen', true) + fInput('配置文件（可选）', 'profile', cur.profile, '例如：默认 / 工作') + '</div>' +
-        sel + fTextarea('备注', 'note', cur.note, '账号用途、登录方式、注意事项'),
+        fields + fTextarea('备注', 'note', cur.note, '账号用途、登录方式、注意事项'),
       onSubmit: function (d) {
-        var tt = 'none', ti = '';
-        if (d.target) {
-          var parts = d.target.split('|');
-          tt = parts[0]; ti = parts[1] || '';
+        var rec = {
+          name: d.name, profile: d.profile, note: d.note,
+          cfId: d.cfId || '', dnsheId: d.dnsheId || '', tgId: d.tgId || '', ghId: d.ghId || ''
+        };
+        if (b) {
+          b.name = rec.name; b.profile = rec.profile; b.note = rec.note;
+          b.cfId = rec.cfId; b.dnsheId = rec.dnsheId; b.tgId = rec.tgId; b.ghId = rec.ghId;
+          toast('已更新浏览器');
+        } else {
+          rec.id = uid('br');
+          state.browsers.push(rec);
+          toast('已添加浏览器');
         }
-        if (b) { b.name = d.name; b.profile = d.profile; b.targetType = tt; b.targetId = ti; b.note = d.note; toast('已更新浏览器'); }
-        else { state.browsers.push({ id: uid('br'), name: d.name, profile: d.profile, targetType: tt, targetId: ti, note: d.note }); toast('已添加浏览器'); }
       }
     });
   }
@@ -2035,7 +2068,7 @@ body.modal-open { overflow: hidden; }
         return !state.domains.some(function (d) { return d.cfId === a.id; });
       }).length;
       if (idleCf) checks.push(['还没有域名的 CF 账号', idleCf, 'cf', 'all']);
-      var unbound = state.browsers.filter(function (b) { return b.targetType === 'none' || !resolveTarget(b); }).length;
+      var unbound = state.browsers.filter(function (b) { return !browserBindings(b).length; }).length;
       if (unbound) checks.push(['未绑定账号的浏览器', unbound, 'browsers', 'all']);
       var noMail = state.github.filter(function (g) { return !g.emails.length; }).length;
       if (noMail) checks.push(['还没登记邮箱的 GitHub 账号', noMail, 'github', 'all']);

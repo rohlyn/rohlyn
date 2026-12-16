@@ -43,6 +43,7 @@
   --cf-badge: #c2491b;
   --gh-badge: #24292f;
   --dh-badge: #2f6b4a;
+  --tg-badge: #2b7fa8;
   --topbar-fade: rgba(243, 240, 232, .97);
   color-scheme: light;
 }
@@ -77,6 +78,7 @@ html[data-theme="dark"] {
   --cf-badge: #c2491b;
   --gh-badge: #3c434d;
   --dh-badge: #357a55;
+  --tg-badge: #3f97c0;
   --topbar-fade: rgba(20, 18, 14, .97);
   --shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 26px -18px rgba(0, 0, 0, .9);
 }
@@ -240,6 +242,7 @@ svg { flex: none; }
 .chip-cf b { background: var(--cf-badge); }
 .chip-github b { background: var(--gh-badge); }
 .chip-dnshe b { background: var(--dh-badge); }
+.chip-telegram b { background: var(--tg-badge); }
 .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-off { border-style: dashed; background: transparent; color: var(--ink-3); }
 
@@ -286,6 +289,7 @@ button.pill:hover { filter: brightness(.96); }
 .avatar.neutral { background: var(--seg-bg); color: var(--ink-2); }
 .avatar.gh { background: var(--gh-bg); color: var(--ink); }
 .avatar.dh { background: var(--dh-bg); color: var(--ok-ink); }
+.avatar.tg { background: var(--accent-soft); color: var(--accent-ink); }
 .acct-id { flex: 1; min-width: 0; }
 .acct-name { font-size: 15px; font-weight: 650; letter-spacing: -.005em; }
 .acct-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
@@ -296,7 +300,7 @@ button.pill:hover { filter: brightness(.96); }
 
 /* domain table */
 .dom-head, .dom-row {
-  display: grid; grid-template-columns: minmax(0, 1.5fr) 104px minmax(0, 1.05fr) minmax(0, 1fr) 68px;
+  display: grid; grid-template-columns: minmax(0, 1.4fr) 100px minmax(0, 1fr) minmax(0, 1fr) 104px 68px;
   align-items: center; gap: 10px; padding: 9px 16px;
 }
 .dom-head { background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
@@ -310,6 +314,9 @@ button.pill:hover { filter: brightness(.96); }
 .cell-dnshe { font-size: 12.5px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
 .cell-ns { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
 .cell-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.cell-expiry { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+.cell-expiry.warn { color: var(--warn-ink); }
+.cell-expiry.over { color: var(--danger); font-weight: 600; }
 .src-tag {
   display: inline-block; margin-right: 5px; padding: 1px 4px; border: 1px solid var(--line-strong);
   border-radius: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-2);
@@ -321,6 +328,7 @@ button.pill:hover { filter: brightness(.96); }
 .reg-row:last-child { border-bottom: none; }
 .reg-row:hover { background: var(--row-hover); }
 .reg-name { flex: 1; min-width: 150px; font-family: var(--font-mono); font-weight: 500; overflow-wrap: anywhere; }
+.rail-item .days { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
 .mail-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
 .mail-row:last-child { border-bottom: none; }
 .mail-row .mono { overflow-wrap: anywhere; }
@@ -450,7 +458,7 @@ body.modal-open { overflow: hidden; }
   .dom-head { display: none; }
   .dom-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 12px 14px; }
   .cell-status { justify-self: end; }
-  .cell-dnshe, .cell-ns, .cell-actions { grid-column: 1 / -1; }
+  .cell-dnshe, .cell-ns, .cell-expiry, .cell-actions { grid-column: 1 / -1; }
   .cell-actions { justify-content: flex-start; }
   .acct-head { flex-wrap: wrap; }
   .acct-actions { margin-left: auto; }
@@ -475,6 +483,9 @@ body.modal-open { overflow: hidden; }
 }
 .file-state .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--ok-dot); }
+.file-dot.busy { background: var(--warn-dot); }
+.file-dot.err { background: var(--danger); }
+.file-state.bad { border-color: var(--danger); color: var(--danger); }
 .file-card {
   display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 12px;
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; font-size: 13px;
@@ -519,6 +530,11 @@ body.modal-open { overflow: hidden; }
         <span>GitHub</span>
         <span class="nav-count" data-count="github"></span>
       </button>
+      <button type="button" class="nav-item" data-action="nav" data-view="telegram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        <span>Telegram</span>
+        <span class="nav-count" data-count="telegram"></span>
+      </button>
       <button type="button" class="nav-item" data-action="nav" data-view="browsers">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>
         <span>浏览器</span>
@@ -552,6 +568,10 @@ body.modal-open { overflow: hidden; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
           导出 Markdown
         </button>
+        <button type="button" class="btn" data-action="export-html" title="导出一份自带数据的网页快照，双击即可离线打开，导入后仍可继续编辑">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          导出 HTML 快照
+        </button>
         <button type="button" class="btn icon-only" id="themeBtn" data-action="toggle-theme" aria-label="切换深浅色"></button>
       </div>
     </header>
@@ -569,6 +589,8 @@ body.modal-open { overflow: hidden; }
 </div>
 
 <div id="modalRoot" hidden></div>
+
+<script id="ledger-data" type="application/json">{}</script>
 
 <script>
 (function () {
@@ -604,7 +626,9 @@ body.modal-open { overflow: hidden; }
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
-    chevron: '<path d="m9 18 6-6-6-6"/>'
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -625,18 +649,22 @@ body.modal-open { overflow: hidden; }
       { id: 'cf_demo2', label: 'CF 备用号', email: 'backup@example.com', accountId: 'f0e1d2c3b4a5968778695a4b3c2d1e0f', note: '备用 / 测试' }
     ],
     dnshe: [
-      { id: 'dh_demo1', label: 'DNSHE 主号', email: 'main@example.com', note: '免费域名主要来源' },
-      { id: 'dh_demo2', label: 'DNSHE 小号', email: 'alt@example.com', note: '只注册了少量域名' }
+      { id: 'dh_demo1', label: 'DNSHE 主号', email: 'main@example.com', tgId: 'tg_demo1', note: '免费域名主要来源' },
+      { id: 'dh_demo2', label: 'DNSHE 小号', email: 'alt@example.com', tgId: '', note: '只注册了少量域名' }
     ],
     github: [
       { id: 'gh_demo1', username: 'demo-main', emails: ['main@example.com', 'commits@example.com'], note: '主要提交身份' },
       { id: 'gh_demo2', username: 'demo-alt', emails: ['alt@example.com'], note: '小号' }
     ],
+    telegram: [
+      { id: 'tg_demo1', label: 'Telegram 主号', username: 'demo_main', phone: '+1 555 0100', email: 'main@example.com', note: '注册域名时常用的账号' },
+      { id: 'tg_demo2', label: 'Telegram 小号', username: 'demo_alt', phone: '', email: 'alt@example.com', note: '' }
+    ],
     domains: [
-      { id: 'dm_demo1', name: 'example.com', cfId: 'cf_demo1', dnsheId: 'dh_demo1', status: 'deployed', ns: 'ns1.example.net · ns2.example.net', note: '' },
+      { id: 'dm_demo1', name: 'example.com', cfId: 'cf_demo1', dnsheId: 'dh_demo1', status: 'deployed', ns: 'ns1.example.net · ns2.example.net', expiry: '2027-03-15', note: '' },
       { id: 'dm_demo2', name: 'demo-site.org', cfId: 'cf_demo1', dnsheId: 'dh_demo2', status: 'pending', ns: '', note: 'NS 已提交，等待生效' },
       { id: 'dm_demo3', name: 'lab-pages.net', cfId: 'cf_demo2', dnsheId: '', status: 'none', ns: '', note: '还没接入 CF' },
-      { id: 'dm_demo4', name: 'free-tier.dev', cfId: '', dnsheId: 'dh_demo1', status: 'none', ns: '', note: 'DNSHE 注册，暂未绑定 CF 账号' }
+      { id: 'dm_demo4', name: 'free-tier.dev', cfId: '', dnsheId: 'dh_demo1', status: 'none', ns: '', expiry: '2026-12-30', note: 'DNSHE 注册，暂未绑定 CF 账号' }
     ],
     browsers: [
       { id: 'br_demo1', name: '页问', profile: '个人配置', targetType: 'cf', targetId: 'cf_demo1', note: '日常主力' },
@@ -670,7 +698,18 @@ body.modal-open { overflow: hidden; }
       }),
       dnshe: arr(o.dnshe).map(function (x) {
         x = x || {};
-        return { id: String(x.id || uid('dh')), label: String(x.label || ''), email: String(x.email || ''), note: String(x.note || '') };
+        return { id: String(x.id || uid('dh')), label: String(x.label || ''), email: String(x.email || ''), tgId: String(x.tgId || ''), note: String(x.note || '') };
+      }),
+      telegram: arr(o.telegram).map(function (x) {
+        x = x || {};
+        return {
+          id: String(x.id || uid('tg')),
+          label: String(x.label || ''),
+          username: String(x.username || '').replace(/^@/, ''),
+          phone: String(x.phone || ''),
+          email: String(x.email || ''),
+          note: String(x.note || '')
+        };
       }),
       github: arr(o.github).map(function (x) {
         x = x || {};
@@ -690,6 +729,7 @@ body.modal-open { overflow: hidden; }
           dnsheId: String(x.dnsheId || ''),
           status: STATUS[x.status] ? x.status : 'none',
           ns: String(x.ns || ''),
+          expiry: String(x.expiry || ''),
           note: String(x.note || '')
         };
       }),
@@ -707,13 +747,48 @@ body.modal-open { overflow: hidden; }
     };
   }
 
+  function readEmbedded() {
+    var el = document.getElementById('ledger-data');
+    if (!el) return null;
+    var txt = (el.textContent || '').trim();
+    if (!txt || txt === '{}') return null;
+    var o;
+    try { o = JSON.parse(txt); } catch (err) { return null; }
+    if (!o || typeof o !== 'object' || Object.prototype.toString.call(o) === '[object Array]') return null;
+    var has = arr(o.cf).length + arr(o.domains).length + arr(o.dnshe).length + arr(o.github).length + arr(o.browsers).length + arr(o.telegram).length;
+    return has ? o : null;
+  }
+
+  var EMB_KEY = 'net-ledger:embedded';
+  function sigOfString(t) {
+    var h = 0;
+    for (var i = 0; i < t.length; i++) { h = (h * 31 + t.charCodeAt(i)) | 0; }
+    return t.length + ':' + h;
+  }
+  function embeddedSig(o) { return sigOfString(JSON.stringify(o)); }
+  function markSeen(sig) {
+    try { if (safeStorage) safeStorage.setItem(EMB_KEY, sig); } catch (err) { /* ignore */ }
+  }
+  function seenSig() {
+    try { return safeStorage ? safeStorage.getItem(EMB_KEY) : null; } catch (err) { return null; }
+  }
+
   function loadState() {
+    var emb = readEmbedded();
+    if (emb) {
+      var sig = embeddedSig(emb);
+      if (seenSig() !== sig) {
+        markSeen(sig);
+        return normalize(emb);
+      }
+    }
     if (safeStorage) {
       try {
         var raw = safeStorage.getItem(KEY);
         if (raw) return normalize(JSON.parse(raw));
       } catch (err) { /* fall through to seed */ }
     }
+    if (emb) return normalize(emb);
     return normalize(JSON.parse(JSON.stringify(SEED)));
   }
 
@@ -724,7 +799,7 @@ body.modal-open { overflow: hidden; }
     if (!safeStorage) return;
     try { safeStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* storage full or blocked */ }
   }
-  function commit() { persist(); scheduleAutoWrite(); render(); }
+  function commit() { persist(); markDirty(); scheduleAutoWrite(); render(); }
 
   var toastTimer = null;
   function toast(msg) {
@@ -748,6 +823,7 @@ body.modal-open { overflow: hidden; }
     if (b.targetType === 'cf') return findBy(state.cf, b.targetId);
     if (b.targetType === 'dnshe') return findBy(state.dnshe, b.targetId);
     if (b.targetType === 'github') return findBy(state.github, b.targetId);
+    if (b.targetType === 'telegram') return findBy(state.telegram, b.targetId);
     return null;
   }
   function targetChip(type, id) {
@@ -756,9 +832,10 @@ body.modal-open { overflow: hidden; }
     if (type === 'cf') a = findBy(state.cf, id);
     else if (type === 'dnshe') a = findBy(state.dnshe, id);
     else if (type === 'github') a = findBy(state.github, id);
-    var tag = type === 'cf' ? 'CF' : type === 'github' ? 'GitHub' : 'DNSHE';
+    else if (type === 'telegram') a = findBy(state.telegram, id);
+    var tag = type === 'cf' ? 'CF' : type === 'github' ? 'GitHub' : type === 'telegram' ? 'TG' : 'DNSHE';
     var name = '账号已删除';
-    if (a) name = type === 'github' ? '@' + (a.username || '未命名') : (a.label || a.email || '未命名');
+    if (a) name = (type === 'github' || type === 'telegram') ? '@' + (a.username || '未命名') : (a.label || a.email || '未命名');
     return '<span class="chip chip-' + type + '"><b>' + tag + '</b><span>' + esc(name) + '</span></span>';
   }
   function targetText(b) {
@@ -767,6 +844,7 @@ body.modal-open { overflow: hidden; }
     if (!a) return '账号已删除';
     if (b.targetType === 'github') return 'GitHub @' + (a.username || '未命名');
     if (b.targetType === 'cf') return 'Cloudflare ' + (a.label || a.email || '未命名');
+    if (b.targetType === 'telegram') return 'Telegram @' + (a.username || '未命名');
     return 'DNSHE ' + (a.label || a.email || '未命名');
   }
 
@@ -797,6 +875,22 @@ body.modal-open { overflow: hidden; }
       '<span class="spacer"></span>' + (opts.primary || '') + '</div>';
   }
 
+  function daysTo(txt) {
+    if (!txt) return null;
+    var t = Date.parse(txt + 'T00:00:00');
+    if (isNaN(t)) return null;
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((t - now.getTime()) / 86400000);
+  }
+  function expiryCell(d) {
+    var n = daysTo(d.expiry);
+    if (n == null) return '<div class="cell-expiry"><span class="muted">—</span></div>';
+    var cls = n < 0 ? ' over' : n <= 30 ? ' warn' : '';
+    var label = n < 0 ? '已过期 ' + (-n) + ' 天' : n === 0 ? '今天到期' : '剩 ' + n + ' 天';
+    return '<div class="cell-expiry' + cls + '" title="到期日 ' + esc(d.expiry) + '">' + esc(d.expiry) + '<br>' + esc(label) + '</div>';
+  }
+
   function domRow(d) {
     var st = STATUS[d.status] || STATUS.none;
     var dh = findBy(state.dnshe, d.dnsheId);
@@ -806,6 +900,7 @@ body.modal-open { overflow: hidden; }
       '<div class="cell-status"><button type="button" class="pill ' + st.cls + '" data-action="cycle-status" data-id="' + esc(d.id) + '" title="点击切换：未部署 → 部署中 → 已部署"><i class="dot"></i>' + st.label + '</button></div>' +
       '<div class="cell-dnshe">' + (dh ? '<span class="src-tag">DNSHE</span>' + esc(dh.label || dh.email) : '<span class="muted">—</span>') + '</div>' +
       '<div class="cell-ns">' + (d.ns ? esc(d.ns) : '<span class="muted">未填写 NS</span>') + '</div>' +
+      expiryCell(d) +
       '<div class="cell-actions">' +
         '<button type="button" class="icon-btn" data-action="edit-domain" data-id="' + esc(d.id) + '" title="编辑域名" aria-label="编辑域名">' + icon('pencil') + '</button>' +
         '<button type="button" class="icon-btn danger" data-action="del-domain" data-id="' + esc(d.id) + '" title="删除域名" aria-label="删除域名">' + icon('trash') + '</button>' +
@@ -820,7 +915,7 @@ body.modal-open { overflow: hidden; }
   /* ---------- views ---------- */
   function renderOverview() {
     var c = counts();
-    if (!state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length) {
+    if (!state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length && !state.telegram.length) {
       return emptyBox('台账还是空的', '从新增一个 Cloudflare 账号或 GitHub 账号开始，再为它添加域名、邮箱和浏览器绑定。也可以先载入示例数据看看结构。',
         '<button type="button" class="btn primary" data-action="add-cf">' + icon('plus') + '新增 CF 账号</button>' +
         '<button type="button" class="btn" data-action="add-github">' + icon('plus') + '新增 GitHub 账号</button>' +
@@ -906,7 +1001,7 @@ body.modal-open { overflow: hidden; }
       var dep = all.filter(function (d) { return d.status === 'deployed'; }).length;
       var initial = (a.label || a.email || '?').trim().charAt(0).toUpperCase();
       var rows = shown.length ? shown.map(domRow).join('') : '';
-      var tableHead = all.length ? '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span></span></div>' : '';
+      var tableHead = all.length ? '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span>到期日</span><span></span></div>' : '';
       var footer;
       if (!all.length) {
         footer = '<div class="acct-empty"><span>还没有绑定域名</span><button type="button" class="btn sm" data-action="add-domain" data-cf="' + esc(a.id) + '">' + icon('plus') + '添加域名</button></div>';
@@ -935,7 +1030,7 @@ body.modal-open { overflow: hidden; }
     if (orphans.length) {
       orphanHTML = '<article class="acct"><div class="acct-head"><span class="avatar neutral">?</span>' +
         '<div class="acct-id"><div class="acct-name">未绑定 CF 账号的域名</div><div class="acct-meta"><span>这些域名还没有关联到任何 CF 账号</span></div></div></div>' +
-        '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span></span></div>' +
+        '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span>到期日</span><span></span></div>' +
         orphans.map(domRow).join('') + '</article>';
     }
 
@@ -959,7 +1054,8 @@ body.modal-open { overflow: hidden; }
     var cards = [];
     state.dnshe.forEach(function (a) {
       var doms = state.domains.filter(function (d) { return d.dnsheId === a.id; });
-      var acctMatch = hit([a.label, a.email, a.note]);
+      var tg = findBy(state.telegram, a.tgId);
+      var acctMatch = hit([a.label, a.email, a.note, tg ? (tg.label || tg.username) : '']);
       var shown = doms.filter(function (d) { return hit([d.name, d.ns, d.note]); });
       if (!acctMatch && !shown.length) return;
       var initial = (a.label || a.email || '?').trim().charAt(0).toUpperCase();
@@ -972,7 +1068,9 @@ body.modal-open { overflow: hidden; }
       }).join('') : '<div class="acct-empty"><span>这个账号下还没有登记域名</span></div>';
       cards.push('<article class="acct"><div class="acct-head"><span class="avatar dh">' + esc(initial) + '</span>' +
         '<div class="acct-id"><div class="acct-name">' + esc(a.label || '未命名 DNSHE 账号') + '</div>' +
-        '<div class="acct-meta">' + (a.email ? '<span class="mono">' + esc(a.email) + '</span>' : '') + (a.note ? '<span>' + esc(a.note) + '</span>' : '') + '</div></div>' +
+        '<div class="acct-meta">' + (a.email ? '<span class="mono">' + esc(a.email) + '</span>' : '') +
+          (tg ? '<span class="chip chip-telegram"><b>TG</b><span>' + esc(tg.label || tg.username || '未命名') + '</span></span>' : '') +
+          (a.note ? '<span>' + esc(a.note) + '</span>' : '') + '</div></div>' +
         '<div class="acct-stat"><b>' + doms.length + '</b><div>注册域名</div></div>' +
         '<div class="acct-actions">' +
           '<button type="button" class="icon-btn" data-action="edit-dnshe" data-id="' + esc(a.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
@@ -1020,6 +1118,44 @@ body.modal-open { overflow: hidden; }
     return head + body;
   }
 
+  function renderTelegram() {
+    var q = ui.q.trim().toLowerCase();
+    function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
+    var head = toolbar({
+      placeholder: '搜索 Telegram 账号、用户名、手机号或邮箱',
+      status: false,
+      primary: '<button type="button" class="btn primary" data-action="add-telegram">' + icon('plus') + '新增 Telegram 账号</button>'
+    });
+    if (!state.telegram.length) {
+      return head + emptyBox('还没有 Telegram 账号', '记录每次注册时用到的 Telegram 账号：用户名、绑定手机号、邮箱，之后在 DNSHE 里就能直接选它。',
+        '<button type="button" class="btn primary" data-action="add-telegram">' + icon('plus') + '新增 Telegram 账号</button>');
+    }
+    var cards = [];
+    state.telegram.forEach(function (t) {
+      if (!hit([t.label, t.username, t.phone, t.email, t.note])) return;
+      var initial = (t.label || t.username || '?').trim().charAt(0).toUpperCase();
+      var used = state.dnshe.filter(function (d) { return d.tgId === t.id; });
+      var info = '<div class="acct-meta">' +
+        (t.username ? '<span class="mono">@' + esc(t.username) + '</span>' : '') +
+        (t.phone ? '<span class="mono">' + esc(t.phone) + '</span>' : '') +
+        (t.email ? '<span class="mono">' + esc(t.email) + '</span>' : '') +
+        (t.note ? '<span>' + esc(t.note) + '</span>' : '') +
+        '</div>';
+      cards.push('<article class="acct"><div class="acct-head"><span class="avatar tg">' + esc(initial) + '</span>' +
+        '<div class="acct-id"><div class="acct-name">' + esc(t.label || '未命名 Telegram 账号') + '</div>' + info + '</div>' +
+        '<div class="acct-stat"><b>' + used.length + '</b><div>关联 DNSHE</div></div>' +
+        '<div class="acct-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit-telegram" data-id="' + esc(t.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-telegram" data-id="' + esc(t.id) + '" title="删除账号" aria-label="删除账号">' + icon('trash') + '</button>' +
+        '</div></div>' +
+        (used.length ? used.map(function (d) { return '<div class="reg-row"><span class="reg-name">' + esc(d.label || d.email || '未命名') + '</span><span class="muted">DNSHE 账号</span></div>'; }).join('') : '<div class="acct-empty"><span>还没有 DNSHE 账号绑定到它</span></div>') +
+        '</article>');
+    });
+    var body = cards.length ? cards.join('') :
+      emptyBox('没有匹配的结果', '换个关键词试试，或清空搜索框。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
+    return head + body;
+  }
+
   function renderBrowsers() {
     var q = ui.q.trim().toLowerCase();
     function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
@@ -1056,6 +1192,7 @@ body.modal-open { overflow: hidden; }
     cf: { title: 'Cloudflare', sub: '每个 CF 账号下绑定的域名，以及 DNS 是否已经部署', render: renderCf },
     dnshe: { title: 'DNSHE', sub: 'DNSHE 账号，以及通过它注册的域名', render: renderDnshe },
     github: { title: 'GitHub', sub: '每个 GitHub 账号绑定的邮箱', render: renderGithub },
+    telegram: { title: 'Telegram', sub: '每个 Telegram 账号的注册信息（用户名、手机号、邮箱）', render: renderTelegram },
     browsers: { title: '浏览器', sub: '每个浏览器当前登录、绑定的是哪个账号', render: renderBrowsers }
   };
 
@@ -1165,7 +1302,7 @@ body.modal-open { overflow: hidden; }
   function editDomain(id, preset) {
     preset = preset || {};
     var d = id ? findBy(state.domains, id) : null;
-    var cur = d || { name: '', cfId: preset.cfId || '', dnsheId: preset.dnsheId || '', status: 'none', ns: '', note: '' };
+    var cur = d || { name: '', cfId: preset.cfId || '', dnsheId: preset.dnsheId || '', status: 'none', ns: '', expiry: '', note: '' };
     var cfOpts = [{ v: '', l: '未绑定 CF 账号' }].concat(state.cf.map(function (a) { return { v: a.id, l: a.label || a.email || '未命名' }; }));
     var dhOpts = [{ v: '', l: '不是 DNSHE 注册' }].concat(state.dnshe.map(function (a) { return { v: a.id, l: a.label || a.email || '未命名' }; }));
     var stOpts = [{ v: 'deployed', l: '已部署' }, { v: 'pending', l: '部署中' }, { v: 'none', l: '未部署' }];
@@ -1176,14 +1313,17 @@ body.modal-open { overflow: hidden; }
       body: fInput('域名', 'name', cur.name, 'example.com', true) +
         '<div class="field-row">' + fSelect('所属 CF 账号', 'cfId', cur.cfId, cfOpts) + fSelect('部署状态', 'status', cur.status, stOpts) + '</div>' +
         '<div class="field-row">' + fSelect('DNSHE 注册账号', 'dnsheId', cur.dnsheId, dhOpts) + fInput('Nameservers（可选）', 'ns', cur.ns, 'ns1.example.net · ns2.example.net') + '</div>' +
+        '<label class="field"><span>到期日（可选）</span><input name="expiry" type="date" value="' + esc(cur.expiry || '') + '"><span class="hint">填写后会在域名列表和右侧栏显示剩余天数。</span></label>' +
         fTextarea('备注', 'note', cur.note, '部署进度、待办、迁移计划等'),
       onSubmit: function (dd) {
         var nm = dd.name.toLowerCase();
         var dup = null;
         state.domains.forEach(function (x) { if (x.id !== id && x.name.toLowerCase() === nm) dup = x; });
         if (dup) { formError('已有一条同名域名记录「' + dup.name + '」，请直接编辑它。'); return false; }
-        var rec = { name: dd.name, cfId: dd.cfId, dnsheId: dd.dnsheId, status: dd.status, ns: dd.ns, note: dd.note };
-        if (d) { d.name = rec.name; d.cfId = rec.cfId; d.dnsheId = rec.dnsheId; d.status = rec.status; d.ns = rec.ns; d.note = rec.note; toast('已更新域名'); }
+        var exp = (dd.expiry || '').trim();
+        if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { formError('到期日请使用 YYYY-MM-DD 格式。'); return false; }
+        var rec = { name: dd.name, cfId: dd.cfId, dnsheId: dd.dnsheId, status: dd.status, ns: dd.ns, expiry: exp, note: dd.note };
+        if (d) { d.name = rec.name; d.cfId = rec.cfId; d.dnsheId = rec.dnsheId; d.status = rec.status; d.ns = rec.ns; d.expiry = rec.expiry; d.note = rec.note; toast('已更新域名'); }
         else { rec.id = uid('dm'); state.domains.push(rec); toast('已添加域名'); }
       }
     });
@@ -1213,15 +1353,18 @@ body.modal-open { overflow: hidden; }
   /* ---------- CRUD: DNSHE ---------- */
   function editDnshe(id) {
     var a = id ? findBy(state.dnshe, id) : null;
+    var tgOpts = [{ v: '', l: state.telegram.length ? '未绑定 Telegram' : '还没有 Telegram 记录' }]
+      .concat(state.telegram.map(function (t) { return { v: t.id, l: (t.label || t.username || '未命名') + (t.username ? ' · @' + t.username : '') }; }));
     openForm({
       title: a ? '编辑 DNSHE 账号' : '新增 DNSHE 账号',
       submitLabel: a ? '保存修改' : '添加账号',
       body: fInput('账号名称', 'label', a ? a.label : '', '例如：DNSHE 主号', true) +
         fInput('登录邮箱', 'email', a ? a.email : '', 'name@example.com') +
+        fSelect('绑定的 Telegram 账号（可选）', 'tgId', a ? a.tgId : '', tgOpts) +
         fTextarea('备注', 'note', a ? a.note : '', '用途、域名数量限制等'),
       onSubmit: function (d) {
-        if (a) { a.label = d.label; a.email = d.email; a.note = d.note; toast('已更新 DNSHE 账号'); }
-        else { state.dnshe.push({ id: uid('dh'), label: d.label, email: d.email, note: d.note }); toast('已添加 DNSHE 账号'); }
+        if (a) { a.label = d.label; a.email = d.email; a.tgId = d.tgId; a.note = d.note; toast('已更新 DNSHE 账号'); }
+        else { state.dnshe.push({ id: uid('dh'), label: d.label, email: d.email, tgId: d.tgId, note: d.note }); toast('已添加 DNSHE 账号'); }
       }
     });
   }
@@ -1275,6 +1418,44 @@ body.modal-open { overflow: hidden; }
     toast('已删除 GitHub 账号');
   }
 
+  /* ---------- CRUD: Telegram ---------- */
+  function editTelegram(id) {
+    var t = id ? findBy(state.telegram, id) : null;
+    openForm({
+      title: t ? '编辑 Telegram 账号' : '新增 Telegram 账号',
+      submitLabel: t ? '保存修改' : '添加账号',
+      body: fInput('账号名称', 'label', t ? t.label : '', '例如：Telegram 主号', true) +
+        fInput('用户名（可选）', 'username', t ? t.username : '', '不含 @，例如 ooleehuioo') +
+        '<div class="field-row">' + fInput('绑定手机号（可选）', 'phone', t ? t.phone : '', '+86 138xxxx') + fInput('绑定邮箱（可选）', 'email', t ? t.email : '', 'name@example.com') + '</div>' +
+        fTextarea('备注', 'note', t ? t.note : '', '注册了哪些域名、用途等'),
+      onSubmit: function (d) {
+        var uname = (d.username || '').replace(/^@/, '');
+        if (uname) {
+          var dup = null;
+          state.telegram.forEach(function (x) { if (x.id !== id && x.username.toLowerCase() === uname.toLowerCase()) dup = x; });
+          if (dup) { formError('用户名 @' + dup.username + ' 已经存在。'); return false; }
+        }
+        if (t) { t.label = d.label; t.username = uname; t.phone = d.phone; t.email = d.email; t.note = d.note; toast('已更新 Telegram 账号'); }
+        else { state.telegram.push({ id: uid('tg'), label: d.label, username: uname, phone: d.phone, email: d.email, note: d.note }); toast('已添加 Telegram 账号'); }
+      }
+    });
+  }
+  function deleteTelegram(id) {
+    var t = findBy(state.telegram, id);
+    if (!t) return;
+    var used = state.dnshe.filter(function (d) { return d.tgId === id; });
+    var msg = '删除 Telegram 账号「' + (t.label || t.username) + '」？';
+    if (used.length) msg += '\n有 ' + used.length + ' 个 DNSHE 账号绑定到它，将变为未绑定。';
+    var brs = state.browsers.filter(function (b) { return b.targetType === 'telegram' && b.targetId === id; });
+    if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
+    if (!window.confirm(msg)) return;
+    state.telegram = state.telegram.filter(function (x) { return x.id !== id; });
+    used.forEach(function (d) { d.tgId = ''; });
+    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    commit();
+    toast('已删除 Telegram 账号');
+  }
+
   /* ---------- CRUD: browsers ---------- */
   function editBrowser(id) {
     var b = id ? findBy(state.browsers, id) : null;
@@ -1283,7 +1464,8 @@ body.modal-open { overflow: hidden; }
     var groups = [
       ['GitHub', state.github.map(function (a) { return { v: 'github|' + a.id, l: '@' + (a.username || '未命名') + (a.emails[0] ? ' · ' + a.emails[0] : '') }; })],
       ['Cloudflare', state.cf.map(function (a) { return { v: 'cf|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })],
-      ['DNSHE', state.dnshe.map(function (a) { return { v: 'dnshe|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })]
+      ['DNSHE', state.dnshe.map(function (a) { return { v: 'dnshe|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })],
+      ['Telegram', state.telegram.map(function (a) { return { v: 'telegram|' + a.id, l: '@' + (a.username || a.label || '未命名') }; })]
     ];
     var sel = '<label class="field"><span>当前绑定的账号</span><select name="target"><option value="">未绑定任何账号</option>' +
       groups.map(function (gr) {
@@ -1325,7 +1507,7 @@ body.modal-open { overflow: hidden; }
     L.push('# 网络资产台账');
     L.push('');
     L.push('导出日期：' + today());
-    L.push('域名 ' + c.total + ' 个（已部署 ' + c.deployed + '，部署中 ' + c.pending + '，未部署 ' + c.none + '）；CF 账号 ' + state.cf.length + ' 个；DNSHE 账号 ' + state.dnshe.length + ' 个；GitHub 账号 ' + state.github.length + ' 个；浏览器 ' + state.browsers.length + ' 个。');
+    L.push('域名 ' + c.total + ' 个（已部署 ' + c.deployed + '，部署中 ' + c.pending + '，未部署 ' + c.none + '）；CF 账号 ' + state.cf.length + ' 个；DNSHE 账号 ' + state.dnshe.length + ' 个；GitHub 账号 ' + state.github.length + ' 个；Telegram 账号 ' + state.telegram.length + ' 个；浏览器 ' + state.browsers.length + ' 个。');
     L.push('');
     L.push('## Cloudflare 账号与域名');
     if (!state.cf.length) L.push('_暂无记录_');
@@ -1341,6 +1523,7 @@ body.modal-open { overflow: hidden; }
         var line = '  - `' + d.name + '` — ' + STATUS[d.status].label;
         if (dh) line += ' · DNSHE：' + (dh.label || dh.email);
         if (d.ns) line += ' · NS：' + d.ns;
+        if (d.expiry) line += ' · 到期：' + d.expiry;
         if (d.note) line += ' · ' + d.note;
         L.push(line);
       });
@@ -1357,6 +1540,8 @@ body.modal-open { overflow: hidden; }
     state.dnshe.forEach(function (a) {
       L.push('');
       L.push('### ' + (a.label || '未命名') + (a.email ? '（' + a.email + '）' : ''));
+      var tgm = findBy(state.telegram, a.tgId);
+      if (tgm) L.push('- 绑定 Telegram：' + (tgm.label || tgm.username) + (tgm.username ? '（@' + tgm.username + '）' : ''));
       if (a.note) L.push('- 备注：' + a.note);
       var ds = state.domains.filter(function (d) { return d.dnsheId === a.id; });
       if (!ds.length) L.push('- 注册域名：无');
@@ -1375,6 +1560,16 @@ body.modal-open { overflow: hidden; }
       if (g.note) L.push('- 备注：' + g.note);
     });
     L.push('');
+    L.push('## Telegram 账号');
+    if (!state.telegram.length) L.push('_暂无记录_');
+    state.telegram.forEach(function (t) {
+      L.push('');
+      L.push('### ' + (t.label || '未命名') + (t.username ? '（@' + t.username + '）' : ''));
+      if (t.phone) L.push('- 手机号：`' + t.phone + '`');
+      if (t.email) L.push('- 邮箱：`' + t.email + '`');
+      if (t.note) L.push('- 备注：' + t.note);
+    });
+    L.push('');
     L.push('## 浏览器与绑定账号');
     if (!state.browsers.length) L.push('_暂无记录_');
     state.browsers.forEach(function (b) {
@@ -1382,6 +1577,56 @@ body.modal-open { overflow: hidden; }
     });
     L.push('');
     return L.join('\n');
+  }
+
+  /* ---------- HTML 快照 ---------- */
+  function buildSnapshotHtml() {
+    var clone = document.documentElement.cloneNode(true);
+    var modal = clone.querySelector('#modalRoot');
+    if (modal) { modal.innerHTML = ''; modal.setAttribute('hidden', ''); }
+    var view = clone.querySelector('#view');
+    if (view) view.innerHTML = '';
+    var railEl = clone.querySelector('#rail');
+    if (railEl) railEl.innerHTML = '';
+    var fs = clone.querySelector('#fileState');
+    if (fs) { fs.innerHTML = ''; fs.setAttribute('hidden', ''); fs.removeAttribute('title'); fs.removeAttribute('class'); fs.setAttribute('class', 'file-state'); }
+    var bodyEl = clone.querySelector('body');
+    if (bodyEl) bodyEl.classList.remove('modal-open');
+    var dataEl = clone.querySelector('#ledger-data');
+    if (dataEl) dataEl.textContent = JSON.stringify(state).replace(/</g, "\\u003c");
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  }
+
+  function extractLedgerData(txt) {
+    var key = 'id="ledger-data"';
+    var i = txt.indexOf(key);
+    if (i < 0) return null;
+    var a = txt.indexOf('>', i);
+    var b = txt.indexOf('<', a + 1);
+    if (a < 0 || b < 0) return null;
+    var raw = txt.slice(a + 1, b).trim();
+    if (!raw || raw === '{}') return null;
+    try { return JSON.parse(raw); } catch (err) { return null; }
+  }
+
+  function downloadHtmlSnapshot() {
+    var name = 'net-ledger-' + today() + '-snapshot.html';
+    var html = buildSnapshotHtml();
+    var url = null;
+    var a = document.createElement('a');
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      url = URL.createObjectURL(blob);
+      a.href = url;
+    } catch (err) {
+      a.href = 'data:application/octet-stream;charset=utf-8,' + encodeURIComponent(html);
+    }
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast('已导出 HTML 快照，双击即可离线打开');
   }
 
   function exportPanel(kind) {
@@ -1449,7 +1694,7 @@ body.modal-open { overflow: hidden; }
     if (!parsed || typeof parsed !== 'object' || Object.prototype.toString.call(parsed) === '[object Array]') { formError('JSON 顶层应该是一个对象，例如导出文件里的内容。'); return; }
     var next = normalize(parsed);
     next.isSample = false;
-    if (!next.cf.length && !next.domains.length && !next.dnshe.length && !next.github.length && !next.browsers.length) { formError('这份 JSON 里没有任何记录。'); return; }
+    if (!next.cf.length && !next.domains.length && !next.dnshe.length && !next.github.length && !next.browsers.length && !next.telegram.length) { formError('这份 JSON 里没有任何记录。'); return; }
     state = next;
     closeModal();
     commit();
@@ -1458,7 +1703,7 @@ body.modal-open { overflow: hidden; }
 
   function clearSample() {
     if (!state.isSample) return;
-    var n = state.cf.length + state.dnshe.length + state.github.length + state.domains.length + state.browsers.length;
+    var n = state.cf.length + state.dnshe.length + state.github.length + state.domains.length + state.browsers.length + state.telegram.length;
     if (!window.confirm('清空 ' + n + ' 条示例记录？清空后页面会变成空白台账，方便录入你自己的信息。')) return;
     state = normalize({});
     state.isSample = false;
@@ -1499,7 +1744,13 @@ body.modal-open { overflow: hidden; }
 
   /* ---------- 本地文件绑定（File System Access API） ---------- */
   var supportsFs = (typeof window.showSaveFilePicker === 'function') && (typeof window.showOpenFilePicker === 'function');
-  var fileSync = { handle: null, name: '', lastWrite: '', auto: true };
+  var fileSync = { handle: null, name: '', kind: 'json', lastWrite: '', auto: true, dirty: false, writing: false, lastErr: '' };
+  function fileKind(name) { return /\.html?$/i.test(name || '') ? 'html' : 'json'; }
+  function markDirty() {
+    if (!fileSync.handle) return;
+    fileSync.dirty = true;
+    updateFileUI();
+  }
   var autoTimer = null;
 
   function idbOp(mode, key, val, done) {
@@ -1538,27 +1789,57 @@ body.modal-open { overflow: hidden; }
       el.hidden = true;
       el.innerHTML = '';
       el.removeAttribute('title');
+      el.classList.remove('bad');
       return;
     }
     el.hidden = false;
-    el.title = '修改会自动写入这个本地文件';
-    el.innerHTML = '<i class="file-dot"></i><span class="mono">' + esc(fileSync.name) + '</span>' +
-      (fileSync.lastWrite ? '<span class="muted">' + esc(fileSync.lastWrite) + '</span>' : '');
+    var dot = 'file-dot';
+    var status = '';
+    if (fileSync.writing) { dot += ' busy'; status = '正在写入…'; }
+    else if (fileSync.lastErr) { dot += ' err'; status = '写入失败'; }
+    else if (fileSync.dirty) { dot += ' busy'; status = '有改动待写入'; }
+    else if (fileSync.lastWrite) { status = '已保存 ' + fileSync.lastWrite; }
+    else { status = '已关联，等待写入'; }
+    el.classList.toggle('bad', !!fileSync.lastErr && !fileSync.writing);
+    el.title = (fileSync.kind === 'html' ? 'HTML 快照文件' : 'JSON 数据文件') + ' · ' +
+      (fileSync.lastErr ? ('上次写入失败：' + fileSync.lastErr) : '修改会自动写入') + ' · ' + status;
+    el.innerHTML = '<i class="' + dot + '"></i><span class="mono">' + esc(fileSync.name) + '</span>' +
+      '<span class="muted">' + esc(status) + '</span>';
   }
 
   function writeToFile(silent) {
     if (!fileSync.handle) return;
     var h = fileSync.handle;
+    var kind = fileSync.kind || fileKind(h.name);
+    var mine = JSON.stringify(state);
+    var payload = kind === 'html' ? buildSnapshotHtml() : JSON.stringify(state, null, 2);
+    fileSync.writing = true;
+    fileSync.lastErr = '';
+    updateFileUI();
     Promise.resolve().then(function () { return h.createWritable(); }).then(function (w) {
-      return w.write(JSON.stringify(state, null, 2)).then(function () { return w.close(); });
+      return w.write(payload).then(function () { return w.close(); });
     }).then(function () {
+      return h.getFile().then(function (f) { return f.text(); });
+    }).then(function (txt) {
+      var back = kind === 'html' ? extractLedgerData(txt) : (function () { try { return JSON.parse(txt); } catch (err) { return null; } })();
+      var okv = false;
+      if (back) { try { okv = JSON.stringify(normalize(back)) === mine; } catch (err) { okv = false; } }
+      if (!okv) throw new Error('回读内容和当前数据不一致');
       var d = new Date();
-      fileSync.lastWrite = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' 已写入';
+      fileSync.lastWrite = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+      fileSync.writing = false;
+      fileSync.lastErr = '';
+      fileSync.dirty = JSON.stringify(state) !== mine;
+      if (kind === 'html') markSeen(sigOfString(mine));
       updateFileUI();
-      if (!silent) toast('已写入 ' + fileSync.name);
-    }).catch(function () {
-      toast('写入失败：' + fileSync.name + '，可能需要重新授权');
+      if (fileSync.dirty) { scheduleAutoWrite(); return; }
+      if (!silent) toast('已写入并校验通过：' + fileSync.name);
+    }).catch(function (err) {
+      fileSync.writing = false;
+      fileSync.dirty = true;
+      fileSync.lastErr = (err && err.message) ? err.message : '写入或校验失败';
       updateFileUI();
+      toast('写入失败或校验未通过：' + fileSync.name + '（' + fileSync.lastErr + '）');
     });
   }
 
@@ -1584,7 +1865,10 @@ body.modal-open { overflow: hidden; }
       if (!h || !h.name) return;
       fileSync.handle = h;
       fileSync.name = h.name;
+      fileSync.kind = fileKind(h.name);
       fileSync.lastWrite = '';
+      fileSync.dirty = false;
+      fileSync.lastErr = '';
       updateFileUI();
     });
   }
@@ -1597,10 +1881,11 @@ body.modal-open { overflow: hidden; }
       rows = '<p class="modal-sub">这个浏览器不支持把数据直接写入本地文件（需要 Chrome、Edge 等支持文件系统访问的浏览器）。可以继续用「导出 JSON」下载备份、用「导入」还原。</p>';
     } else {
       if (bound) {
-        rows += '<div class="file-card"><i class="file-dot"></i><div style="min-width:0"><strong class="mono">' + esc(fileSync.name) + '</strong>' +
-          '<div class="muted">' + (fileSync.lastWrite ? '上次写入 ' + esc(fileSync.lastWrite.replace(' 已写入', '')) : '已绑定，等待第一次写入') + '</div></div></div>';
+        rows += '<div class="file-card"><i class="file-dot' + (fileSync.lastErr ? ' err' : fileSync.dirty ? ' busy' : '') + '"></i><div style="min-width:0"><strong class="mono">' + esc(fileSync.name) + '</strong>' +
+          '<div class="muted">' + (fileSync.kind === 'html' ? 'HTML 快照文件' : 'JSON 数据文件') + ' · ' +
+          (fileSync.lastErr ? '上次写入失败：' + esc(fileSync.lastErr) : fileSync.dirty ? '有改动尚未写入' : fileSync.lastWrite ? '上次写入 ' + esc(fileSync.lastWrite) : '已绑定，等待第一次写入') + '</div></div></div>';
       } else {
-        rows += '<p class="modal-sub">把这个台账绑定到本地一个 JSON 文件：之后每次增删改都会自动写入，清理浏览器数据或换浏览器也能接着用。</p>';
+        rows += '<p class="modal-sub">把这个台账绑定到本地文件（JSON 或 HTML 快照都行）：之后每次增删改都会自动写入，清理浏览器数据或换浏览器也能接着用。写入后会立刻回读文件校验，写错或写失败会在右上角标出来。</p>';
       }
       rows += '<label class="check"><input type="checkbox" id="autoWrite"' + (fileSync.auto ? ' checked' : '') + '><span>修改后自动写入文件</span></label>';
     }
@@ -1626,11 +1911,17 @@ body.modal-open { overflow: hidden; }
     if (!supportsFs) return;
     window.showSaveFilePicker({
       suggestedName: 'net-ledger.json',
-      types: [{ description: 'JSON 台账文件', accept: { 'application/json': ['.json'] } }]
+      types: [
+        { description: 'JSON 数据文件（仅数据，可再导入）', accept: { 'application/json': ['.json'] } },
+        { description: 'HTML 网页快照（双击即可离线查看，仍可继续编辑）', accept: { 'text/html': ['.html'] } }
+      ]
     }).then(function (h) {
       fileSync.handle = h;
       fileSync.name = h.name;
+      fileSync.kind = fileKind(h.name);
       fileSync.lastWrite = '';
+      fileSync.lastErr = '';
+      fileSync.dirty = true;
       idbOp('readwrite', 'fileHandle', h, function () {});
       closeModal();
       updateFileUI();
@@ -1643,24 +1934,30 @@ body.modal-open { overflow: hidden; }
     if (!supportsFs) return;
     window.showOpenFilePicker({
       multiple: false,
-      types: [{ description: 'JSON 台账文件', accept: { 'application/json': ['.json'] } }]
+      types: [{ description: '台账文件（JSON 或 HTML 快照）', accept: { 'application/json': ['.json'], 'text/html': ['.html'] } }]
     }).then(function (hs) {
       var h = hs && hs[0];
       if (!h) return null;
       return h.getFile().then(function (f) { return f.text(); }).then(function (txt) { return { h: h, txt: txt }; });
     }).then(function (res) {
       if (!res) return;
-      var parsed;
-      try { parsed = JSON.parse(res.txt); } catch (err) { formError('这个文件不是有效的 JSON 台账。'); return; }
+      var parsed = null;
+      try { parsed = JSON.parse(res.txt); } catch (err) { parsed = extractLedgerData(res.txt); }
+      if (!parsed) parsed = extractLedgerData(res.txt);
       if (!parsed || typeof parsed !== 'object' || Object.prototype.toString.call(parsed) === '[object Array]') {
-        formError('这个文件的内容不像导出的台账 JSON。');
+        formError('这个文件既不是台账 JSON，也不是带数据的 HTML 快照。');
         return;
       }
-      state = normalize(parsed);
-      state.isSample = false;
+      var resumed = normalize(parsed);
+      resumed.isSample = false;
+      if (fileKind(res.h.name) === 'html') markSeen(embeddedSig(parsed));
+      state = resumed;
       fileSync.handle = res.h;
       fileSync.name = res.h.name;
+      fileSync.kind = fileKind(res.h.name);
       fileSync.lastWrite = '';
+      fileSync.dirty = false;
+      fileSync.lastErr = '';
       idbOp('readwrite', 'fileHandle', res.h, function () {});
       closeModal();
       persist();
@@ -1687,7 +1984,11 @@ body.modal-open { overflow: hidden; }
   function fileUnbind() {
     fileSync.handle = null;
     fileSync.name = '';
+    fileSync.kind = 'json';
     fileSync.lastWrite = '';
+    fileSync.dirty = false;
+    fileSync.writing = false;
+    fileSync.lastErr = '';
     idbOp('delete', 'fileHandle', null, function () {});
     closeModal();
     updateFileUI();
@@ -1697,7 +1998,7 @@ body.modal-open { overflow: hidden; }
   /* ---------- right rail ---------- */
   function renderRail() {
     var c = counts();
-    var emptyAll = !state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length;
+    var emptyAll = !state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length && !state.telegram.length;
     var html = '<div class="rail-head"><span>速览</span><span>随记录实时更新</span></div>';
 
     if (emptyAll) {
@@ -1735,6 +2036,9 @@ body.modal-open { overflow: hidden; }
       if (unbound) checks.push(['未绑定账号的浏览器', unbound, 'browsers', 'all']);
       var noMail = state.github.filter(function (g) { return !g.emails.length; }).length;
       if (noMail) checks.push(['还没登记邮箱的 GitHub 账号', noMail, 'github', 'all']);
+      var expSoon = state.domains.filter(function (d) { var n = daysTo(d.expiry); return n != null && n <= 30; })
+        .sort(function (a, b) { return String(a.expiry).localeCompare(String(b.expiry)); });
+      if (expSoon.length) checks.push(['30 天内到期 / 已过期的域名', expSoon.length, 'cf', 'all']);
 
       html += '<div class="rail-card"><div class="rail-title"><span>待核对</span>' +
         (checks.length ? '<span class="rail-badge">' + checks.length + '</span>' : '') + '</div>' +
@@ -1743,6 +2047,17 @@ body.modal-open { overflow: hidden; }
               return '<button type="button" class="rail-item" data-action="goto" data-view="' + it[2] + '" data-status="' + it[3] + '" title="点击跳到对应列表"><span>' + esc(it[0]) + '</span><b>' + it[1] + '</b>' + icon('chevron') + '</button>';
             }).join('') + '</div>'
           : '<div class="rail-ok">' + icon('check') + '<span>每一项都已核对，没有待处理项。</span></div>') +
+        '</div>';
+
+      html += '<div class="rail-card"><div class="rail-title"><span>到期提醒</span>' +
+        (expSoon.length ? '<span class="rail-badge">' + expSoon.length + '</span>' : '') + '</div>' +
+        (expSoon.length
+          ? '<div class="rail-list">' + expSoon.map(function (d) {
+              var n = daysTo(d.expiry);
+              var txt = n < 0 ? '已过期 ' + (-n) + ' 天' : n === 0 ? '今天到期' : n + ' 天后';
+              return '<button type="button" class="rail-item" data-action="edit-domain" data-id="' + esc(d.id) + '" title="到期日 ' + esc(d.expiry) + ' · 点击编辑"><span>' + esc(d.name) + '</span><span class="days">' + txt + '</span>' + icon('chevron') + '</button>';
+            }).join('') + '</div>'
+          : '<div class="rail-ok">' + icon('check') + '<span>30 天内没有要续期的域名。</span></div>') +
         '</div>';
 
       html += '<div class="rail-card"><div class="rail-title">来源与绑定</div><div class="rail-rows">' +
@@ -1774,7 +2089,7 @@ body.modal-open { overflow: hidden; }
     $('#viewSub').textContent = V.sub;
     $('#view').innerHTML = V.render();
     $('#rail').innerHTML = renderRail();
-    var navC = { cf: state.cf.length, dnshe: state.dnshe.length, github: state.github.length, browsers: state.browsers.length };
+    var navC = { cf: state.cf.length, dnshe: state.dnshe.length, github: state.github.length, telegram: state.telegram.length, browsers: state.browsers.length };
     $$('[data-count]').forEach(function (n) {
       var k = n.dataset.count;
       n.textContent = navC[k] == null ? '' : String(navC[k]);
@@ -1814,11 +2129,15 @@ body.modal-open { overflow: hidden; }
       case 'add-github': editGithub(null); break;
       case 'edit-github': editGithub(id); break;
       case 'del-github': deleteGithub(id); break;
+      case 'add-telegram': editTelegram(null); break;
+      case 'edit-telegram': editTelegram(id); break;
+      case 'del-telegram': deleteTelegram(id); break;
       case 'add-browser': editBrowser(null); break;
       case 'edit-browser': editBrowser(id); break;
       case 'del-browser': deleteBrowser(id); break;
       case 'export-json': exportPanel('json'); break;
       case 'export-md': exportPanel('md'); break;
+      case 'export-html': downloadHtmlSnapshot(); break;
       case 'copy-export': copyExport(); break;
       case 'download-export': downloadExport(el); break;
       case 'import-open': importPanel(); break;

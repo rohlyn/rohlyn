@@ -165,7 +165,7 @@ background-repeat:no-repeat;background-position:right 9px center}
       <div id="methodFilters"></div>
     </div>
     <div class="sfoot">
-      <button class="btn primary wide" id="saveFileBtn">保存到文件</button>
+      <button class="btn primary wide" id="saveFileBtn" title="保存时可选择 HTML 快照或 JSON 数据文件，按扩展名决定写入格式">保存到文件</button>
       <div class="btnrow" style="margin-top:6px">
         <button class="btn ghost" id="exportJsonBtn">导出 JSON</button>
         <button class="btn ghost" id="importJsonBtn">导入 JSON</button>
@@ -201,7 +201,7 @@ background-repeat:no-repeat;background-position:right 9px center}
       </div>
     </div>
     <div class="list" id="listWrap">
-      <div class="count" id="count">共 13 条</div>
+      <div class="count" id="count">共 14 条</div>
       <div id="recordList"></div>
     </div>
   </main>
@@ -217,6 +217,23 @@ background-repeat:no-repeat;background-position:right 9px center}
 <script id="seed-data" type="application/json">
 {
   "records": [
+    {
+      "id": "rmxp1lrvgmg3e",
+      "status": "ok",
+      "updatedAt": "2026-12-15T18:36:17.116Z",
+      "name": "整理到Mia",
+      "domain": "111.com",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [],
+      "subUrl": "",
+      "note": ""
+    },
     {
       "id": "rmxp1etyr5nh5",
       "status": "ok",
@@ -327,8 +344,8 @@ background-repeat:no-repeat;background-position:right 9px center}
     },
     {
       "id": "rmxolo5qwzty3",
-      "status": "ok",
-      "updatedAt": "2026-12-15T11:11:31.428Z",
+      "status": "watch",
+      "updatedAt": "2026-12-16T11:34:02.697Z",
       "name": "CFTEXT",
       "domain": "leehui.ccwu.cc",
       "recordType": "CNAME",
@@ -459,7 +476,7 @@ background-repeat:no-repeat;background-position:right 9px center}
       "updatedAt": "2026-12-15T11:13:12.558Z"
     }
   ],
-  "savedAt": "2026-12-15T18:30:54.140Z"
+  "savedAt": "2026-12-16T11:34:03.621Z"
 }
 </script>
 
@@ -774,11 +791,17 @@ async function ensurePerm(h,interactive){
   return st==='granted';
 }
 
+function fileKind(h){
+  return /\.json$/i.test((h&&h.name)||'')?'json':'html';
+}
 async function pickFile(){
   if(!hasFSA) throw new Error('当前浏览器不支持文件直接写入');
   var h=await window.showSaveFilePicker({
-    suggestedName:'domain-subscription-ledger.html',
-    types:[{description:'HTML 文件',accept:{'text/html':['.html','.htm']}}]
+    suggestedName:'domain-subscription-ledger.'+(fileHandle&&fileKind(fileHandle)==='json'?'json':'html'),
+    types:[
+      {description:'HTML 网页快照（双击即可离线打开）',accept:{'text/html':['.html','.htm']}},
+      {description:'JSON 数据文件（只存数据，需要再用本页面打开）',accept:{'application/json':['.json']}}
+    ]
   });
   try{ await saveHandle(h); }catch(e){}
   return h;
@@ -793,18 +816,29 @@ async function writeToFile(){
   saving=true; refreshSaveUI();
   try{
     var stamp=nowISO();
-    var src=buildSource(state.records,stamp);
+    var kind=fileKind(fileHandle);
+    var src=kind==='json'
+      ? JSON.stringify({records:state.records,updatedAt:stamp,savedAt:stamp},null,2)
+      : buildSource(state.records,stamp);
     var w=await fileHandle.createWritable();
     await w.write(src);
     await w.close();
     var f=await fileHandle.getFile();
     var txt=await f.text();
-    var TAG='scr'+'ipt';
-    var re=new RegExp('<'+TAG+' id="seed-data"[^>]*>([\\s\\S]*?)<\\/'+TAG+'>');
-    var m=txt.match(re);
-    if(!m) throw new Error('写入校验失败：数据块缺失');
-    var back=JSON.parse(m[1]);
-    if(!back.records||back.records.length!==state.records.length) throw new Error('写入校验失败：记录数不一致');
+    if(kind==='json'){
+      var jb=null;
+      try{ jb=JSON.parse(txt); }catch(e){ throw new Error('写入校验失败：读回来的不是有效 JSON'); }
+      if(!jb||!Array.isArray(jb.records)) throw new Error('写入校验失败：缺少 records');
+      if(jb.records.length!==state.records.length) throw new Error('写入校验失败：记录数不一致');
+      if(JSON.stringify(jb.records)!==JSON.stringify(state.records)) throw new Error('写入校验失败：内容和当前数据不一致');
+    }else{
+      var TAG='scr'+'ipt';
+      var re=new RegExp('<'+TAG+' id="seed-data"[^>]*>([\\s\\S]*?)<\\/'+TAG+'>');
+      var m=txt.match(re);
+      if(!m) throw new Error('写入校验失败：数据块缺失');
+      var back=JSON.parse(m[1]);
+      if(!back.records||back.records.length!==state.records.length) throw new Error('写入校验失败：记录数不一致');
+    }
     lastSavedAt=stamp; dirtySinceSave=false; persist();
     setSaveState('on','已保存到 '+fileHandle.name+' · '+fmtClock(stamp));
     return true;
@@ -1049,7 +1083,7 @@ document.addEventListener('keydown',function(e){
 $('saveFileBtn').addEventListener('click',async function(){
   try{
     var ok=await writeToFile();
-    if(ok) toast('已写入文件：'+fileHandle.name);
+    if(ok) toast('已写入 '+(fileKind(fileHandle)==='json'?'JSON':'HTML')+'：'+fileHandle.name);
   }catch(e){
     if(e&&e.name==='AbortError'){ toast('已取消'); return; }
     toast('写入失败：'+(e&&e.message?e.message:e));
@@ -1117,7 +1151,7 @@ function download(name,text,mime){
       if(h){
         fileHandle=h;
         var p=await ensurePerm(h,false);
-        if(p){ setSaveState('on','已关联 '+h.name+' · 待写入'); }
+        if(p){ setSaveState('on','已关联 '+(fileKind(h)==='json'?'JSON':'HTML')+' '+h.name+' · 待写入'); }
         else{ setSaveState('warn','已关联 '+h.name+' · 需点「保存到文件」授权'); }
       }
     }catch(e){}
@@ -1128,5 +1162,7 @@ function download(name,text,mime){
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;261e52bcbaf04ee88c056ad9a59d50f3&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;261e52bcbaf04ee88c056ad9a59d50f3&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
 </body></html>

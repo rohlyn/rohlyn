@@ -13,8 +13,15 @@
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 --r8:8px;--r10:10px;--r14:14px;--r18:18px;
 }
+html[data-theme="dark"]{
+--accent:#F0A24A;--accent-soft:rgba(240,162,74,.14);
+--bg:#1C1D20;--panel:#232427;--card:#28292D;
+--text:rgba(255,255,255,.9);--text2:rgba(255,255,255,.56);--text3:rgba(255,255,255,.36);
+--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--fill:rgba(255,255,255,.04);--fill2:rgba(255,255,255,.07);
+--ok:#4FC08D;--warn:#E8B44A;--bad:#EA6259;
+}
 @media (prefers-color-scheme:dark){
-:root{
+html:not([data-theme="light"]){
 --accent:#F0A24A;--accent-soft:rgba(240,162,74,.14);
 --bg:#1C1D20;--panel:#232427;--card:#28292D;
 --text:rgba(255,255,255,.9);--text2:rgba(255,255,255,.56);--text3:rgba(255,255,255,.36);
@@ -35,6 +42,12 @@ button{cursor:pointer;border:0;background:none}
 .brand{padding:18px 16px 14px;border-bottom:.5px solid var(--line)}
 .brand h1{margin:0;font-size:14px;font-weight:600;letter-spacing:.2px}
 .brand p{margin:4px 0 0;font-size:11px;color:var(--text3)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brandrow h1{margin:0;font-size:14px;font-weight:600;letter-spacing:.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.js-theme-btn{width:26px;height:26px;padding:0;border-radius:8px;flex:0 0 auto}
+.js-theme-btn svg{width:14px;height:14px}
+.only-mobile{display:none}
+@media (max-width:820px){ .only-mobile{display:inline-flex} }
 .snav{flex:1;overflow:auto;padding:12px 8px}
 .navlabel{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:8px 8px 6px}
 .nav{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;border-radius:var(--r8);font-size:12.5px;color:var(--text2);text-align:left;transition:background .13s,color .13s}
@@ -51,6 +64,7 @@ button{cursor:pointer;border:0;background:none}
 .btn.primary:hover{filter:brightness(1.06)}
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--fill2)}
+#themeBtn{width:34px;padding:0}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.wide{width:100%}
 .btnrow{display:flex;gap:6px}
@@ -150,12 +164,23 @@ background-repeat:no-repeat;background-position:right 9px center}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px;border:2px solid transparent;background-clip:content-box}
 </style>
+<script>
+(function(){try{
+  var t=localStorage.getItem('dsl.theme.v1');
+  if(t!=='light'&&t!=='dark'){ t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'; }
+  document.documentElement.setAttribute('data-theme',t);
+  document.documentElement.style.colorScheme=t;
+}catch(e){}})();
+</script>
 </head>
 <body class="">
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <h1>域名订阅台账</h1>
+      <div class="brandrow">
+        <h1>域名订阅台账</h1>
+        <button class="btn ghost js-theme-btn" id="themeBtn" type="button" title="切换到深色模式" aria-label="切换到深色模式" aria-pressed="false"></button>
+      </div>
       <p>自定义域名 · 解析 · 订阅方式</p>
     </div>
     <div class="snav">
@@ -198,10 +223,11 @@ background-repeat:no-repeat;background-position:right 9px center}
           <option value="expiry">到期最近</option>
           <option value="domain">域名 A–Z</option>
         </select>
+        <button class="btn ghost js-theme-btn only-mobile" id="themeBtnMobile" type="button" title="切换到深色模式" aria-label="切换到深色模式" aria-pressed="false"></button>
       </div>
     </div>
     <div class="list" id="listWrap">
-      <div class="count" id="count">共 14 条</div>
+      <div class="count" id="count">共 15 条</div>
       <div id="recordList"></div>
     </div>
   </main>
@@ -217,6 +243,23 @@ background-repeat:no-repeat;background-position:right 9px center}
 <script id="seed-data" type="application/json">
 {
   "records": [
+    {
+      "id": "rmxq4e7o72pxc",
+      "status": "ok",
+      "updatedAt": "2026-12-16T12:42:09.367Z",
+      "name": "123123123",
+      "domain": "123.com",
+      "recordType": "CNAME",
+      "target": "",
+      "cdn": "Cloudflare",
+      "method": "Clash",
+      "protocol": "VLESS",
+      "port": null,
+      "expiry": "",
+      "tags": [],
+      "subUrl": "",
+      "note": ""
+    },
     {
       "id": "rmxp1lrvgmg3e",
       "status": "ok",
@@ -344,8 +387,8 @@ background-repeat:no-repeat;background-position:right 9px center}
     },
     {
       "id": "rmxolo5qwzty3",
-      "status": "watch",
-      "updatedAt": "2026-12-16T11:34:02.697Z",
+      "status": "issue",
+      "updatedAt": "2026-12-16T11:34:03.782Z",
       "name": "CFTEXT",
       "domain": "leehui.ccwu.cc",
       "recordType": "CNAME",
@@ -476,7 +519,7 @@ background-repeat:no-repeat;background-position:right 9px center}
       "updatedAt": "2026-12-15T11:13:12.558Z"
     }
   ],
-  "savedAt": "2026-12-16T11:34:03.621Z"
+  "savedAt": "2026-12-16T12:42:10.281Z"
 }
 </script>
 
@@ -734,6 +777,7 @@ function refreshSaveUI(){
 var DYNAMIC_IDS=['statusFilters','methodFilters','recordList','detailPane','modalRoot','toastRoot'];
 function buildSource(records,savedAt){
   var clone=document.documentElement.cloneNode(true);
+  clone.removeAttribute('data-theme'); clone.removeAttribute('style');
   DYNAMIC_IDS.forEach(function(id){
     var n=clone.querySelector('#'+id);
     if(n) n.innerHTML='';
@@ -1100,6 +1144,42 @@ $('exportJsonBtn').addEventListener('click',function(){
   download('domain-subscription-ledger.json',JSON.stringify({records:state.records,exportedAt:nowISO()},null,2),'application/json');
   toast('已导出 JSON');
 });
+/* ---------- theme ---------- */
+var THEME_KEY='dsl.theme.v1';
+var SUN_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+var MOON_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
+function themeInit(){
+  var t=null;
+  try{ t=localStorage.getItem(THEME_KEY); }catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{ t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'; }catch(e){ t='light'; }
+  }
+  return t;
+}
+var THEME=themeInit();
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',THEME);
+  document.documentElement.style.colorScheme=THEME;
+  var isDark=THEME==='dark';
+  var btns=document.querySelectorAll('.js-theme-btn');
+  for(var i=0;i<btns.length;i++){
+    var b=btns[i];
+    b.innerHTML=(isDark?SUN_SVG:MOON_SVG);
+    b.title=isDark?'切换到浅色模式':'切换到深色模式';
+    b.setAttribute('aria-label',b.title);
+    b.setAttribute('aria-pressed',isDark?'true':'false');
+  }
+}
+function toggleTheme(){
+  THEME=(THEME==='dark')?'light':'dark';
+  try{ localStorage.setItem(THEME_KEY,THEME); }catch(e){}
+  applyTheme();
+  toast(THEME==='dark'?'已切换到深色模式':'已切换到浅色模式');
+}
+var themeBtns=document.querySelectorAll('.js-theme-btn');
+for(var ti=0;ti<themeBtns.length;ti++) themeBtns[ti].addEventListener('click',toggleTheme);
+applyTheme();
+
 $('importJsonBtn').addEventListener('click',function(){ $('importInput').click(); });
 $('importInput').addEventListener('change',function(e){
   var f=e.target.files&&e.target.files[0]; if(!f) return;
@@ -1139,6 +1219,7 @@ function download(name,text,mime){
 
 /* ---------- boot ---------- */
 (async function boot_(){
+  applyTheme();
   hydrate();
   state.selected=state.records.length?state.records[0].id:null;
   renderAll();

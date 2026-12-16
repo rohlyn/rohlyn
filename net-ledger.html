@@ -113,6 +113,8 @@ svg { flex: none; }
   border-right: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+.brand-theme { margin-left: auto; flex: none; padding: 6px 7px; border-color: var(--line); background: transparent; }
+.brand-theme:hover { background: var(--hover); }
 .brand-mark { transition: background-color .2s ease, color .2s ease; }
 .brand-mark {
   width: 30px; height: 30px; flex: none; border-radius: 7px;
@@ -447,6 +449,7 @@ body.modal-open { overflow: hidden; }
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-right: none; border-bottom: 1px solid var(--line); }
   .brand { padding: 0 10px 0 2px; }
+  .brand-theme { margin-left: 0; padding: 5px 6px; }
   .brand small { display: none; }
   .nav { flex-direction: row; flex: 1; min-width: 0; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
   .nav-item { width: auto; padding: 6px 10px; white-space: nowrap; }
@@ -509,6 +512,7 @@ body.modal-open { overflow: hidden; }
         <strong>网络资产台账</strong>
         <small>net ledger</small>
       </div>
+      <button type="button" class="btn icon-only brand-theme" id="themeBtn" data-action="toggle-theme" aria-label="切换深浅色" title="切换深浅色"></button>
     </div>
     <nav class="nav" id="nav">
       <button type="button" class="nav-item active" data-action="nav" data-view="overview">
@@ -572,7 +576,6 @@ body.modal-open { overflow: hidden; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
           导出 HTML 快照
         </button>
-        <button type="button" class="btn icon-only" id="themeBtn" data-action="toggle-theme" aria-label="切换深浅色"></button>
       </div>
     </header>
 

@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络资产台账 · CF / DNSHE / GitHub / 浏览器</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.2.10/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.2.10/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.8/index.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f0e8;
+  --surface: #fffdf7;
+  --surface-2: #faf7ef;
+  --ink: #1c1b18;
+  --ink-2: #5f5b52;
+  --ink-3: #928d82;
+  --line: #e3ddd0;
+  --line-strong: #cbc3b2;
+  --accent: #c2491b;
+  --accent-ink: #98360f;
+  --accent-soft: #f6e2d6;
+  --ok-ink: #2c5f3e; --ok-bg: #dcebdc; --ok-dot: #3d8a57;
+  --warn-ink: #7f5c18; --warn-bg: #f5e6c2; --warn-dot: #c08a1e;
+  --off-ink: #5c574d; --off-bg: #e9e5da; --off-dot: #a39c8d;
+  --danger: #a8331f;
+  --radius-sm: 5px; --radius-md: 8px; --radius-lg: 12px;
+  --font-body: "Space Grotesk Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "SFMono-Regular", Menlo, Consolas, monospace;
+  --shadow: 0 1px 0 rgba(28, 27, 24, .04), 0 8px 22px -18px rgba(28, 27, 24, .45);
+  --on-accent: #fff9f4;
+  --on-ink: #f8f4ea;
+  --badge-ink: #fbf7ed;
+  --hover: #ece7da;
+  --row-hover: #fbf8f0;
+  --seg-bg: #e9e4d8;
+  --input-bg: #fffdf8;
+  --dot-color: rgba(28, 27, 24, .07);
+  --danger-soft: #f7dfd8;
+  --gh-bg: #e4e4e1;
+  --dh-bg: #dcebe0;
+  --cf-badge: #c2491b;
+  --gh-badge: #24292f;
+  --dh-badge: #2f6b4a;
+  --topbar-fade: rgba(243, 240, 232, .97);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14120e;
+  --surface: #1e1b15;
+  --surface-2: #191712;
+  --ink: #efe9da;
+  --ink-2: #b3ab99;
+  --ink-3: #8a8271;
+  --line: #2e2a22;
+  --line-strong: #474135;
+  --accent: #e07a44;
+  --accent-ink: #f2a67c;
+  --accent-soft: #3b2819;
+  --on-accent: #1b1206;
+  --on-ink: #17140f;
+  --hover: #27241d;
+  --row-hover: #232019;
+  --seg-bg: #23201a;
+  --input-bg: #17150f;
+  --dot-color: rgba(239, 233, 218, .06);
+  --ok-ink: #a5dab8; --ok-bg: #1d3327; --ok-dot: #57b47a;
+  --warn-ink: #e8c684; --warn-bg: #392f1e; --warn-dot: #d8a53e;
+  --off-ink: #b3ab99; --off-bg: #2a2720; --off-dot: #8f8878;
+  --danger: #f0917c;
+  --danger-soft: #3c2019;
+  --gh-bg: #2c2c29;
+  --dh-bg: #1f3329;
+  --cf-badge: #c2491b;
+  --gh-badge: #3c434d;
+  --dh-badge: #357a55;
+  --topbar-fade: rgba(20, 18, 14, .97);
+  --shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 26px -18px rgba(0, 0, 0, .9);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+button, input, select, textarea { font-family: inherit; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--ink-3); font-size: 12px; }
+svg { flex: none; }
+
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr) 272px; min-height: 100vh; }
+
+/* sidebar */
+.side {
+  position: sticky; top: 0; align-self: start;
+  height: 100vh; display: flex; flex-direction: column; gap: 4px;
+  padding: 18px 12px 14px; background: var(--surface-2);
+  border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+.brand-mark { transition: background-color .2s ease, color .2s ease; }
+.brand-mark {
+  width: 30px; height: 30px; flex: none; border-radius: 7px;
+  background: var(--ink); color: var(--on-ink); display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+}
+.brand strong { display: block; font-size: 14px; font-weight: 650; letter-spacing: .01em; }
+.brand small { display: block; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; font-size: 13.5px; color: var(--ink-2); text-align: left;
+  background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.nav-item svg { width: 16px; height: 16px; }
+.nav-item:hover { background: var(--hover); color: var(--ink); }
+.nav-item.active { background: var(--surface); border-color: var(--line-strong); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.nav-count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.nav-item.active .nav-count { color: var(--accent-ink); }
+.side-foot { margin-top: auto; padding: 12px 6px 0; border-top: 1px dashed var(--line-strong); font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+
+/* main */
+.main { min-width: 0; width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 clamp(16px, 3.6vw, 44px) 72px; }
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+  padding: 22px 0 14px; margin-bottom: 0;
+  background: linear-gradient(180deg, var(--topbar-fade) 72%, transparent);
+}
+.ttl { flex: 1; min-width: 220px; }
+.ttl h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.ttl p { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-2); text-wrap: pretty; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px;
+  cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.btn:hover { background: var(--hover); }
+.btn svg { width: 14px; height: 14px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.ghost:hover { background: var(--hover); color: var(--ink); }
+.btn.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+.btn.sm svg { width: 12px; height: 12px; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  color: var(--ink-3); cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); color: var(--ink); }
+.icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+.icon-btn svg { width: 15px; height: 15px; }
+
+/* banner */
+.banner {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 4px; padding: 10px 14px; font-size: 12.5px; color: var(--accent-ink);
+  background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 9px;
+}
+.banner strong { font-weight: 650; }
+.banner .btn { margin-left: auto; }
+
+/* kpis */
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1px; margin-top: 18px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+.kpi { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; background: var(--surface); }
+.kpi-label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.kpi-value { font-family: var(--font-mono); font-size: 27px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi-value small { font-size: 14px; font-weight: 500; color: var(--ink-3); }
+.kpi-sub { font-size: 11.5px; color: var(--ink-2); }
+.meter { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 2px; }
+.meter i { display: block; height: 100%; background: var(--ok-dot); }
+
+/* sections */
+.section { margin-top: 28px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.sec-head h2 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: .01em; }
+.sec-head .hint { font-size: 12px; color: var(--ink-3); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.panel-pad { padding: 14px 16px; }
+
+/* stacked bar */
+.stack { display: flex; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar-seg { display: block; height: 100%; }
+.bar-seg.ok { background: var(--ok-dot); }
+.bar-seg.warn { background: var(--warn-dot); }
+.bar-seg.off { background: var(--off-dot); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.legend b { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+
+/* generic list rows */
+.list-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.list-row:last-child { border-bottom: none; }
+.list-row .grow { flex: 1; min-width: 140px; }
+
+/* chain (browsers on overview) */
+.chain-row {
+  display: grid; grid-template-columns: minmax(110px, 1fr) 26px minmax(0, 1.7fr);
+  align-items: center; gap: 10px; padding: 10px 16px;
+  border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.chain-row:last-child { border-bottom: none; }
+.chain-src { display: flex; flex-direction: column; min-width: 0; }
+.chain-src strong { font-weight: 600; }
+.chain-arrow { color: var(--ink-3); text-align: center; }
+.chain-dst { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+
+/* chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 3px 9px; font-size: 12.5px; border-radius: 7px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+}
+.chip b { flex: none; padding: 1px 5px; border-radius: 4px; background: var(--ink); color: var(--badge-ink); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.chip-cf b { background: var(--cf-badge); }
+.chip-github b { background: var(--gh-badge); }
+.chip-dnshe b { background: var(--dh-badge); }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-off { border-style: dashed; background: transparent; color: var(--ink-3); }
+
+/* status pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent; border-radius: 99px;
+}
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.pill.ok .dot { background: var(--ok-dot); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.pill.warn .dot { background: var(--warn-dot); }
+.pill.off { background: var(--off-bg); color: var(--off-ink); }
+.pill.off .dot { background: var(--off-dot); }
+button.pill { cursor: pointer; }
+button.pill:hover { filter: brightness(.96); }
+
+/* toolbar */
+.tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 14px; }
+.search {
+  display: flex; align-items: center; gap: 7px; flex: 1; min-width: 200px; max-width: 340px;
+  height: 34px; padding: 0 10px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.search svg { width: 15px; height: 15px; color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; border: none; outline: none; background: none; font-size: 13px; color: var(--ink); }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 73, 27, .13); }
+.segmented { display: inline-flex; gap: 2px; padding: 2px; background: var(--seg-bg); border-radius: 8px; }
+.seg-btn { padding: 5px 10px; font-size: 12.5px; color: var(--ink-2); background: none; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(28, 27, 24, .12); }
+.tools .spacer { flex: 1; }
+
+/* account cards */
+.acct { margin-bottom: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; box-shadow: var(--shadow); }
+.acct-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.avatar {
+  width: 30px; height: 30px; flex: none; display: grid; place-items: center;
+  border-radius: 7px; background: var(--accent-soft); color: var(--accent-ink);
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+}
+.avatar.neutral { background: var(--seg-bg); color: var(--ink-2); }
+.avatar.gh { background: var(--gh-bg); color: var(--ink); }
+.avatar.dh { background: var(--dh-bg); color: var(--ok-ink); }
+.acct-id { flex: 1; min-width: 0; }
+.acct-name { font-size: 15px; font-weight: 650; letter-spacing: -.005em; }
+.acct-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+.acct-meta .mono { font-size: 12px; }
+.acct-stat { flex: none; text-align: right; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+.acct-stat b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.acct-actions { display: flex; gap: 2px; flex: none; }
+
+/* domain table */
+.dom-head, .dom-row {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) 104px minmax(0, 1.05fr) minmax(0, 1fr) 68px;
+  align-items: center; gap: 10px; padding: 9px 16px;
+}
+.dom-head { background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.dom-row { border-bottom: 1px solid var(--line); font-size: 13px; }
+.dom-row:last-child { border-bottom: none; }
+.dom-row:hover { background: var(--row-hover); }
+.dom-name { display: flex; flex-direction: column; min-width: 0; }
+.dom-name .mono { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.dom-note { font-size: 11.5px; color: var(--ink-3); }
+.cell-status { justify-self: start; }
+.cell-dnshe { font-size: 12.5px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.cell-ns { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.cell-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.src-tag {
+  display: inline-block; margin-right: 5px; padding: 1px 4px; border: 1px solid var(--line-strong);
+  border-radius: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-2);
+}
+.acct-empty { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; font-size: 12.5px; color: var(--ink-3); }
+
+/* dnshe / github bits */
+.reg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.reg-row:last-child { border-bottom: none; }
+.reg-row:hover { background: var(--row-hover); }
+.reg-name { flex: 1; min-width: 150px; font-family: var(--font-mono); font-weight: 500; overflow-wrap: anywhere; }
+.mail-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.mail-row:last-child { border-bottom: none; }
+.mail-row .mono { overflow-wrap: anywhere; }
+.tag { padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-ink); font-size: 10.5px; font-weight: 600; letter-spacing: .03em; }
+.card-body { padding: 10px 0 4px; }
+
+/* browsers view */
+.br-row {
+  display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) 68px;
+  align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.br-row:last-child { border-bottom: none; }
+.br-row:hover { background: var(--row-hover); }
+.br-name { display: flex; flex-direction: column; min-width: 0; }
+.br-name strong { font-weight: 650; }
+.br-note { font-size: 12px; color: var(--ink-3); min-width: 0; overflow-wrap: anywhere; }
+
+/* empty states */
+.empty {
+  margin-top: 20px; padding: 32px 24px; text-align: center;
+  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 11px; color: var(--ink-2);
+}
+.empty h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; color: var(--ink); }
+.empty p { margin: 0 auto 16px; max-width: 44ch; font-size: 13px; }
+.empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.acct .empty { margin: 14px 16px; }
+
+/* modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(28, 27, 24, .46); }
+.modal {
+  position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 28px)); max-height: calc(100vh - 36px); overflow: auto;
+  padding: 18px 20px 16px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 13px;
+  box-shadow: 0 30px 70px -32px rgba(20, 18, 12, .6);
+}
+.modal.wide { width: min(720px, calc(100vw - 28px)); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.modal-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); text-wrap: pretty; }
+.form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.field > span { font-weight: 600; color: var(--ink); }
+.field .hint { font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 8px 10px; font-size: 13.5px; color: var(--ink);
+  background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 7px; outline: none;
+}
+.field textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 73, 27, .14); }
+.field input[type="file"] { padding: 6px; font-size: 12.5px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-error { display: none; padding: 7px 10px; font-size: 12.5px; color: var(--danger); background: var(--danger-soft); border-radius: 6px; }
+.form-error.show { display: block; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.panel-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.export-area {
+  width: 100%; height: 260px; margin-top: 12px; padding: 10px;
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--ink);
+  background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 8px; resize: vertical;
+}
+body.modal-open { overflow: hidden; }
+
+.toast {
+  position: fixed; z-index: 60; left: 50%; bottom: 26px; transform: translateX(-50%);
+  padding: 9px 16px; font-size: 13px; color: var(--on-ink); background: var(--ink);
+  border-radius: 99px; box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .6);
+  animation: rise .18s ease;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* responsive */
+
+/* right rail */
+.rail {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 22px 16px 28px; border-left: 1px solid var(--line);
+}
+.rail-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+}
+.rail-head span:last-child { letter-spacing: 0; text-transform: none; font-weight: 500; font-size: 11px; }
+.rail-card { padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.rail-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: 650; color: var(--ink); }
+.rail-badge { padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+.rail-big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.rail-big .mono { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.rail-rows { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; font-size: 12.5px; color: var(--ink-2); }
+.rail-rows > div { display: flex; align-items: center; gap: 8px; }
+.rail-rows i { width: 8px; height: 8px; flex: none; border-radius: 2px; }
+.rail-rows b { margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+.rail-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -4px; }
+.rail-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 6px;
+  font-size: 12.5px; color: var(--ink-2); text-align: left;
+  background: none; border: none; border-radius: 6px; cursor: pointer;
+}
+.rail-item:hover { background: var(--hover); color: var(--ink); }
+.rail-item span { flex: 1; min-width: 0; }
+.rail-item b { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+.rail-item svg { width: 12px; height: 12px; color: var(--ink-3); }
+.rail-item:hover svg { color: var(--accent-ink); }
+.rail-ok { display: flex; align-items: center; gap: 8px; padding: 2px; font-size: 12.5px; color: var(--ink-2); }
+.rail-ok svg { width: 15px; height: 15px; color: var(--ok-dot); }
+.rail-tips ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rail-tips li { position: relative; padding-left: 14px; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.rail-tips li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+@media (max-width: 1320px) {
+  .app { grid-template-columns: 232px minmax(0, 1fr); }
+  .rail { display: none; }
+}
+@media (max-width: 920px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { padding: 0 10px 0 2px; }
+  .brand small { display: none; }
+  .nav { flex-direction: row; flex: 1; min-width: 0; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+  .nav-item { width: auto; padding: 6px 10px; white-space: nowrap; }
+  .nav-item svg { width: 15px; height: 15px; }
+  .side-foot { display: none; }
+  .topbar { padding: 14px 0 12px; }
+  .ttl h1 { font-size: 20px; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .dom-head { display: none; }
+  .dom-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 12px 14px; }
+  .cell-status { justify-self: end; }
+  .cell-dnshe, .cell-ns, .cell-actions { grid-column: 1 / -1; }
+  .cell-actions { justify-content: flex-start; }
+  .acct-head { flex-wrap: wrap; }
+  .acct-actions { margin-left: auto; }
+  .chain-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .chain-arrow { display: none; }
+  .br-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+  .br-row .br-target, .br-row .br-note, .br-row .cell-actions { grid-column: 1 / -1; }
+  .br-row .cell-actions { justify-content: flex-start; }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .tools { gap: 8px; }
+  .search { max-width: none; flex-basis: 100%; }
+  .segmented { flex-wrap: wrap; }
+}
+
+/* theme + file binding additions */
+.btn.icon-only { padding: 7px 8px; }
+.btn.icon-only svg { width: 15px; height: 15px; }
+.file-state {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 230px;
+  padding: 6px 10px; font-size: 12px; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px;
+}
+.file-state .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--ok-dot); }
+.file-card {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 12px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; font-size: 13px;
+}
+.file-card .mono { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink); cursor: pointer; }
+.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+@media (max-width: 920px) { .file-state { max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="主导航">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">NL</span>
+      <div>
+        <strong>网络资产台账</strong>
+        <small>net ledger</small>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button type="button" class="nav-item active" data-action="nav" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span>总览</span>
+      </button>
+      <button type="button" class="nav-item" data-action="nav" data-view="cf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        <span>Cloudflare</span>
+        <span class="nav-count" data-count="cf"></span>
+      </button>
+      <button type="button" class="nav-item" data-action="nav" data-view="dnshe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>
+        <span>DNSHE</span>
+        <span class="nav-count" data-count="dnshe"></span>
+      </button>
+      <button type="button" class="nav-item" data-action="nav" data-view="github">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+        <span>GitHub</span>
+        <span class="nav-count" data-count="github"></span>
+      </button>
+      <button type="button" class="nav-item" data-action="nav" data-view="browsers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>
+        <span>浏览器</span>
+        <span class="nav-count" data-count="browsers"></span>
+      </button>
+    </nav>
+    <div class="side-foot">数据默认存在当前浏览器的本地存储里，不会上传到任何服务器。点顶部「保存文件」把它绑定到本地一个 JSON 文件后，每次修改都会自动写入；右上角的图标可以切换浅色 / 深色主题。</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="ttl">
+        <h1 id="viewTitle">总览</h1>
+        <p id="viewSub">账号、域名部署状态与浏览器绑定的当前快照</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="file-state" id="fileState" hidden></span>
+        <button type="button" class="btn primary" data-action="file-panel" title="绑定本地文件，修改自动写入文件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+          保存文件
+        </button>
+        <button type="button" class="btn" data-action="import-open" title="从 JSON 备份导入，会替换当前全部记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+          导入
+        </button>
+        <button type="button" class="btn" data-action="export-json" title="导出可再次导入的完整备份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          导出 JSON
+        </button>
+        <button type="button" class="btn" data-action="export-md" title="导出纯文本台账，方便贴进笔记">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          导出 Markdown
+        </button>
+        <button type="button" class="btn icon-only" id="themeBtn" data-action="toggle-theme" aria-label="切换深浅色"></button>
+      </div>
+    </header>
+
+    <div class="banner" id="sampleBanner" hidden>
+      <strong>当前是示例数据</strong>
+      <span>仅用于演示结构与交互，账号、域名、邮箱都是虚构的。确认可以上手后清空示例，再录入你自己的信息。</span>
+      <button type="button" class="btn sm" data-action="clear-sample">清空示例数据</button>
+    </div>
+
+    <section id="view" aria-live="polite"></section>
+  </main>
+
+  <aside class="rail" id="rail" aria-label="侧边速览"></aside>
+</div>
+
+<div id="modalRoot" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'net-ledger:v1';
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid(p) { return p + '_' + Math.random().toString(36).slice(2, 7); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  var ICONS = {
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+    branch: '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+    compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+    save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>'
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  var STATUS = {
+    deployed: { label: '已部署', cls: 'ok' },
+    pending: { label: '部署中', cls: 'warn' },
+    none: { label: '未部署', cls: 'off' }
+  };
+  var NEXT_STATUS = { none: 'pending', pending: 'deployed', deployed: 'none' };
+
+  var SEED = {
+    version: 1,
+    isSample: true,
+    cf: [
+      { id: 'cf_demo1', label: 'CF 主号', email: 'main@example.com', accountId: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', note: '日常主用，新域名默认放这里' },
+      { id: 'cf_demo2', label: 'CF 备用号', email: 'backup@example.com', accountId: 'f0e1d2c3b4a5968778695a4b3c2d1e0f', note: '备用 / 测试' }
+    ],
+    dnshe: [
+      { id: 'dh_demo1', label: 'DNSHE 主号', email: 'main@example.com', note: '免费域名主要来源' },
+      { id: 'dh_demo2', label: 'DNSHE 小号', email: 'alt@example.com', note: '只注册了少量域名' }
+    ],
+    github: [
+      { id: 'gh_demo1', username: 'demo-main', emails: ['main@example.com', 'commits@example.com'], note: '主要提交身份' },
+      { id: 'gh_demo2', username: 'demo-alt', emails: ['alt@example.com'], note: '小号' }
+    ],
+    domains: [
+      { id: 'dm_demo1', name: 'example.com', cfId: 'cf_demo1', dnsheId: 'dh_demo1', status: 'deployed', ns: 'ns1.example.net · ns2.example.net', note: '' },
+      { id: 'dm_demo2', name: 'demo-site.org', cfId: 'cf_demo1', dnsheId: 'dh_demo2', status: 'pending', ns: '', note: 'NS 已提交，等待生效' },
+      { id: 'dm_demo3', name: 'lab-pages.net', cfId: 'cf_demo2', dnsheId: '', status: 'none', ns: '', note: '还没接入 CF' },
+      { id: 'dm_demo4', name: 'free-tier.dev', cfId: '', dnsheId: 'dh_demo1', status: 'none', ns: '', note: 'DNSHE 注册，暂未绑定 CF 账号' }
+    ],
+    browsers: [
+      { id: 'br_demo1', name: '页问', profile: '个人配置', targetType: 'cf', targetId: 'cf_demo1', note: '日常主力' },
+      { id: 'br_demo2', name: 'Thorium', profile: '默认', targetType: 'github', targetId: 'gh_demo1', note: '' },
+      { id: 'br_demo3', name: 'Cent', profile: '默认', targetType: 'none', targetId: '', note: '暂未绑定任何账号' },
+      { id: 'br_demo4', name: 'Zen', profile: '默认', targetType: 'github', targetId: 'gh_demo2', note: '' }
+    ]
+  };
+
+  var safeStorage = (function () {
+    try {
+      var k = '__net_ledger_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return window.localStorage;
+    } catch (err) {
+      return null;
+    }
+  })();
+
+  function arr(v) { return Array.isArray(v) ? v : []; }
+
+  function normalize(d) {
+    var o = (d && typeof d === 'object') ? d : {};
+    return {
+      version: 1,
+      isSample: !!o.isSample,
+      cf: arr(o.cf).map(function (x) {
+        x = x || {};
+        return { id: String(x.id || uid('cf')), label: String(x.label || ''), email: String(x.email || ''), accountId: String(x.accountId || ''), note: String(x.note || '') };
+      }),
+      dnshe: arr(o.dnshe).map(function (x) {
+        x = x || {};
+        return { id: String(x.id || uid('dh')), label: String(x.label || ''), email: String(x.email || ''), note: String(x.note || '') };
+      }),
+      github: arr(o.github).map(function (x) {
+        x = x || {};
+        return {
+          id: String(x.id || uid('gh')),
+          username: String(x.username || ''),
+          emails: arr(x.emails).map(function (e) { return typeof e === 'string' ? e : String((e && e.value) || ''); }).filter(Boolean),
+          note: String(x.note || '')
+        };
+      }),
+      domains: arr(o.domains).map(function (x) {
+        x = x || {};
+        return {
+          id: String(x.id || uid('dm')),
+          name: String(x.name || ''),
+          cfId: String(x.cfId || ''),
+          dnsheId: String(x.dnsheId || ''),
+          status: STATUS[x.status] ? x.status : 'none',
+          ns: String(x.ns || ''),
+          note: String(x.note || '')
+        };
+      }),
+      browsers: arr(o.browsers).map(function (x) {
+        x = x || {};
+        return {
+          id: String(x.id || uid('br')),
+          name: String(x.name || ''),
+          profile: String(x.profile || ''),
+          targetType: ['github', 'cf', 'dnshe', 'none'].indexOf(x.targetType) >= 0 ? x.targetType : 'none',
+          targetId: String(x.targetId || ''),
+          note: String(x.note || '')
+        };
+      })
+    };
+  }
+
+  function loadState() {
+    if (safeStorage) {
+      try {
+        var raw = safeStorage.getItem(KEY);
+        if (raw) return normalize(JSON.parse(raw));
+      } catch (err) { /* fall through to seed */ }
+    }
+    return normalize(JSON.parse(JSON.stringify(SEED)));
+  }
+
+  var state = loadState();
+  var ui = { view: 'overview', q: '', status: 'all', keepFocus: false };
+
+  function persist() {
+    if (!safeStorage) return;
+    try { safeStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* storage full or blocked */ }
+  }
+  function commit() { persist(); scheduleAutoWrite(); render(); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var old = $('.toast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
+  }
+
+  /* ---------- lookups ---------- */
+  function findBy(list, id) {
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+    return null;
+  }
+  function resolveTarget(b) {
+    if (b.targetType === 'cf') return findBy(state.cf, b.targetId);
+    if (b.targetType === 'dnshe') return findBy(state.dnshe, b.targetId);
+    if (b.targetType === 'github') return findBy(state.github, b.targetId);
+    return null;
+  }
+  function targetChip(type, id) {
+    if (!type || type === 'none') return '<span class="chip chip-off">未绑定</span>';
+    var a = null;
+    if (type === 'cf') a = findBy(state.cf, id);
+    else if (type === 'dnshe') a = findBy(state.dnshe, id);
+    else if (type === 'github') a = findBy(state.github, id);
+    var tag = type === 'cf' ? 'CF' : type === 'github' ? 'GitHub' : 'DNSHE';
+    var name = '账号已删除';
+    if (a) name = type === 'github' ? '@' + (a.username || '未命名') : (a.label || a.email || '未命名');
+    return '<span class="chip chip-' + type + '"><b>' + tag + '</b><span>' + esc(name) + '</span></span>';
+  }
+  function targetText(b) {
+    if (!b.targetType || b.targetType === 'none') return '未绑定';
+    var a = resolveTarget(b);
+    if (!a) return '账号已删除';
+    if (b.targetType === 'github') return 'GitHub @' + (a.username || '未命名');
+    if (b.targetType === 'cf') return 'Cloudflare ' + (a.label || a.email || '未命名');
+    return 'DNSHE ' + (a.label || a.email || '未命名');
+  }
+
+  function counts() {
+    var total = state.domains.length;
+    var deployed = 0, pending = 0;
+    state.domains.forEach(function (d) { if (d.status === 'deployed') deployed++; else if (d.status === 'pending') pending++; });
+    var emails = state.github.reduce(function (n, g) { return n + g.emails.length; }, 0);
+    var bound = state.browsers.filter(function (b) { return b.targetType !== 'none' && resolveTarget(b); }).length;
+    var boundDoms = state.domains.filter(function (d) { return findBy(state.cf, d.cfId); }).length;
+    var dhDomains = state.domains.filter(function (d) { return findBy(state.dnshe, d.dnsheId); }).length;
+    return { total: total, deployed: deployed, pending: pending, none: total - deployed - pending, emails: emails, bound: bound, boundDoms: boundDoms, dhDomains: dhDomains };
+  }
+
+  /* ---------- shared pieces ---------- */
+  function toolbar(opts) {
+    var seg = '';
+    if (opts.status) {
+      seg = '<div class="segmented" role="group" aria-label="按部署状态筛选">' +
+        [['all', '全部'], ['deployed', '已部署'], ['pending', '部署中'], ['none', '未部署']].map(function (p) {
+          return '<button type="button" class="seg-btn' + (ui.status === p[0] ? ' active' : '') + '" data-action="set-status" data-status="' + p[0] + '">' + p[1] + '</button>';
+        }).join('') + '</div>';
+    }
+    return '<div class="tools">' +
+      '<label class="search">' + icon('search') +
+      '<input id="searchInput" type="text" value="' + esc(ui.q) + '" placeholder="' + esc(opts.placeholder) + '" aria-label="搜索" autocomplete="off" spellcheck="false">' +
+      '</label>' + seg +
+      '<span class="spacer"></span>' + (opts.primary || '') + '</div>';
+  }
+
+  function domRow(d) {
+    var st = STATUS[d.status] || STATUS.none;
+    var dh = findBy(state.dnshe, d.dnsheId);
+    return '<div class="dom-row">' +
+      '<div class="dom-name"><span class="mono">' + esc(d.name || '未命名域名') + '</span>' +
+        (d.note ? '<span class="dom-note">' + esc(d.note) + '</span>' : '') + '</div>' +
+      '<div class="cell-status"><button type="button" class="pill ' + st.cls + '" data-action="cycle-status" data-id="' + esc(d.id) + '" title="点击切换：未部署 → 部署中 → 已部署"><i class="dot"></i>' + st.label + '</button></div>' +
+      '<div class="cell-dnshe">' + (dh ? '<span class="src-tag">DNSHE</span>' + esc(dh.label || dh.email) : '<span class="muted">—</span>') + '</div>' +
+      '<div class="cell-ns">' + (d.ns ? esc(d.ns) : '<span class="muted">未填写 NS</span>') + '</div>' +
+      '<div class="cell-actions">' +
+        '<button type="button" class="icon-btn" data-action="edit-domain" data-id="' + esc(d.id) + '" title="编辑域名" aria-label="编辑域名">' + icon('pencil') + '</button>' +
+        '<button type="button" class="icon-btn danger" data-action="del-domain" data-id="' + esc(d.id) + '" title="删除域名" aria-label="删除域名">' + icon('trash') + '</button>' +
+      '</div></div>';
+  }
+
+  function emptyBox(title, text, actions) {
+    return '<div class="empty"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+      (actions ? '<div class="empty-actions">' + actions + '</div>' : '') + '</div>';
+  }
+
+  /* ---------- views ---------- */
+  function renderOverview() {
+    var c = counts();
+    if (!state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length) {
+      return emptyBox('台账还是空的', '从新增一个 Cloudflare 账号或 GitHub 账号开始，再为它添加域名、邮箱和浏览器绑定。也可以先载入示例数据看看结构。',
+        '<button type="button" class="btn primary" data-action="add-cf">' + icon('plus') + '新增 CF 账号</button>' +
+        '<button type="button" class="btn" data-action="add-github">' + icon('plus') + '新增 GitHub 账号</button>' +
+        '<button type="button" class="btn" data-action="add-browser">' + icon('plus') + '新增浏览器</button>' +
+        '<button type="button" class="btn ghost" data-action="load-sample">载入示例数据</button>');
+    }
+    var pct = c.total ? Math.round(c.deployed / c.total * 100) : 0;
+    var w = function (n) { return c.total ? ((n / c.total) * 100).toFixed(2) + '%' : '0%'; };
+    var kpis = '<div class="kpis">' +
+      '<div class="kpi"><span class="kpi-label">CF 账号</span><span class="kpi-value">' + state.cf.length + '</span><span class="kpi-sub">已绑定域名 ' + c.boundDoms + ' 个</span></div>' +
+      '<div class="kpi"><span class="kpi-label">域名 · 已部署</span><span class="kpi-value">' + c.deployed + '<small> / ' + c.total + '</small></span><span class="kpi-sub">部署覆盖率 ' + pct + '%</span><span class="meter"><i style="width:' + pct + '%"></i></span></div>' +
+      '<div class="kpi"><span class="kpi-label">DNSHE</span><span class="kpi-value">' + state.dnshe.length + '</span><span class="kpi-sub">注册域名 ' + c.dhDomains + ' 个</span></div>' +
+      '<div class="kpi"><span class="kpi-label">GitHub</span><span class="kpi-value">' + state.github.length + '</span><span class="kpi-sub">绑定邮箱 ' + c.emails + ' 个</span></div>' +
+      '<div class="kpi"><span class="kpi-label">浏览器</span><span class="kpi-value">' + c.bound + '<small> / ' + state.browsers.length + '</small></span><span class="kpi-sub">已绑定账号</span></div>' +
+      '</div>';
+
+    var stack = c.total
+      ? '<div class="stack" role="img" aria-label="域名部署状态分布">' +
+        (c.deployed ? '<i class="bar-seg ok" style="width:' + w(c.deployed) + '"></i>' : '') +
+        (c.pending ? '<i class="bar-seg warn" style="width:' + w(c.pending) + '"></i>' : '') +
+        (c.none ? '<i class="bar-seg off" style="width:' + w(c.none) + '"></i>' : '') + '</div>'
+      : '<p class="muted">还没有域名记录。</p>';
+    var legend = '<div class="legend">' +
+      '<span><i style="background:var(--ok-dot)"></i>已部署 <b>' + c.deployed + '</b></span>' +
+      '<span><i style="background:var(--warn-dot)"></i>部署中 <b>' + c.pending + '</b></span>' +
+      '<span><i style="background:var(--off-dot)"></i>未部署 <b>' + c.none + '</b></span>' +
+      '</div>';
+
+    var pend = state.domains.filter(function (d) { return d.status !== 'deployed'; });
+    var pendHTML = pend.length
+      ? pend.map(function (d) {
+          var cf = findBy(state.cf, d.cfId);
+          var st = STATUS[d.status] || STATUS.none;
+          return '<div class="list-row"><span class="mono grow">' + esc(d.name) + '</span>' +
+            '<span class="muted">' + (cf ? esc(cf.label || cf.email) : '未绑定 CF') + '</span>' +
+            '<span class="pill ' + st.cls + '"><i class="dot"></i>' + st.label + '</span>' +
+            '<button type="button" class="btn sm" data-action="mark-deployed" data-id="' + esc(d.id) + '">标为已部署</button></div>';
+        }).join('')
+      : '<p class="muted" style="margin:8px 16px">所有已记录的域名都处于已部署状态。</p>';
+
+    var chainHTML = state.browsers.length
+      ? state.browsers.map(function (b) {
+          return '<div class="chain-row"><div class="chain-src"><strong>' + esc(b.name || '未命名浏览器') + '</strong>' +
+            (b.profile ? '<span class="muted">' + esc(b.profile) + '</span>' : '') + '</div>' +
+            '<span class="chain-arrow">→</span>' +
+            '<div class="chain-dst">' + targetChip(b.targetType, b.targetId) +
+            (b.note ? '<span class="muted">' + esc(b.note) + '</span>' : '') + '</div></div>';
+        }).join('')
+      : '<p class="muted" style="margin:8px 16px">还没有记录浏览器。</p>';
+
+    return kpis +
+      '<div class="section"><div class="sec-head"><h2>部署状态分布</h2><span class="hint">数据来自下方各账号的域名记录</span></div>' +
+        '<div class="panel panel-pad">' + stack + legend + '</div></div>' +
+      '<div class="section"><div class="sec-head"><h2>浏览器绑定速览</h2><span class="hint">' + c.bound + ' / ' + state.browsers.length + ' 已绑定</span></div>' +
+        '<div class="panel">' + chainHTML + '</div></div>' +
+      '<div class="section"><div class="sec-head"><h2>待部署域名</h2><span class="hint">' + pend.length + ' 个未完成</span></div>' +
+        '<div class="panel">' + pendHTML + '</div></div>';
+  }
+
+  function renderCf() {
+    var q = ui.q.trim().toLowerCase();
+    var st = ui.status;
+    function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
+    function filterDom(d) { return hit([d.name, d.ns, d.note]) && (st === 'all' || d.status === st); }
+
+    var head = toolbar({
+      placeholder: '搜索账号、邮箱、域名或 NS',
+      status: true,
+      primary: '<button type="button" class="btn primary" data-action="add-cf">' + icon('plus') + '新增 CF 账号</button>'
+    });
+
+    if (!state.cf.length && !state.domains.length) {
+      return head + emptyBox('还没有 CF 账号', '先新增一个 Cloudflare 账号，再往里添加它绑定的域名并标记部署状态。',
+        '<button type="button" class="btn primary" data-action="add-cf">' + icon('plus') + '新增 CF 账号</button>');
+    }
+
+    var cards = [];
+    state.cf.forEach(function (a) {
+      var all = state.domains.filter(function (d) { return d.cfId === a.id; });
+      var shown = all.filter(filterDom);
+      var acctMatch = hit([a.label, a.email, a.accountId, a.note]);
+      if (!acctMatch && !shown.length) return;
+      var dep = all.filter(function (d) { return d.status === 'deployed'; }).length;
+      var initial = (a.label || a.email || '?').trim().charAt(0).toUpperCase();
+      var rows = shown.length ? shown.map(domRow).join('') : '';
+      var tableHead = all.length ? '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span></span></div>' : '';
+      var footer;
+      if (!all.length) {
+        footer = '<div class="acct-empty"><span>还没有绑定域名</span><button type="button" class="btn sm" data-action="add-domain" data-cf="' + esc(a.id) + '">' + icon('plus') + '添加域名</button></div>';
+      } else if (!shown.length) {
+        footer = '<div class="acct-empty"><span>这个账号下没有符合当前筛选的域名</span><button type="button" class="btn sm" data-action="add-domain" data-cf="' + esc(a.id) + '">' + icon('plus') + '添加域名</button></div>';
+      } else {
+        footer = '<div class="acct-empty"><span>共 ' + all.length + ' 个域名 · 已部署 ' + dep + ' 个</span><button type="button" class="btn sm" data-action="add-domain" data-cf="' + esc(a.id) + '">' + icon('plus') + '添加域名</button></div>';
+      }
+      cards.push('<article class="acct">' +
+        '<div class="acct-head"><span class="avatar">' + esc(initial) + '</span>' +
+        '<div class="acct-id"><div class="acct-name">' + esc(a.label || '未命名 CF 账号') + '</div>' +
+        '<div class="acct-meta">' +
+          (a.email ? '<span class="mono">' + esc(a.email) + '</span>' : '') +
+          (a.accountId ? '<span>ID <span class="mono">' + esc(a.accountId) + '</span></span>' : '') +
+          (a.note ? '<span>' + esc(a.note) + '</span>' : '') +
+        '</div></div>' +
+        '<div class="acct-stat"><b>' + dep + '</b> / ' + all.length + '<div>已部署</div></div>' +
+        '<div class="acct-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit-cf" data-id="' + esc(a.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-cf" data-id="' + esc(a.id) + '" title="删除账号" aria-label="删除账号">' + icon('trash') + '</button>' +
+        '</div></div>' + tableHead + rows + footer + '</article>');
+    });
+
+    var orphans = state.domains.filter(function (d) { return !findBy(state.cf, d.cfId); }).filter(filterDom);
+    var orphanHTML = '';
+    if (orphans.length) {
+      orphanHTML = '<article class="acct"><div class="acct-head"><span class="avatar neutral">?</span>' +
+        '<div class="acct-id"><div class="acct-name">未绑定 CF 账号的域名</div><div class="acct-meta"><span>这些域名还没有关联到任何 CF 账号</span></div></div></div>' +
+        '<div class="dom-head"><span>域名</span><span>部署状态</span><span>注册来源</span><span>Nameservers</span><span></span></div>' +
+        orphans.map(domRow).join('') + '</article>';
+    }
+
+    var body = cards.length ? cards.join('') :
+      emptyBox('没有匹配的结果', '换个关键词，或把状态筛选切回「全部」。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
+    return head + body + orphanHTML;
+  }
+
+  function renderDnshe() {
+    var q = ui.q.trim().toLowerCase();
+    function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
+    var head = toolbar({
+      placeholder: '搜索 DNSHE 账号、邮箱或域名',
+      status: false,
+      primary: '<button type="button" class="btn primary" data-action="add-dnshe">' + icon('plus') + '新增 DNSHE 账号</button>'
+    });
+    if (!state.dnshe.length) {
+      return head + emptyBox('还没有 DNSHE 账号', '记录每个 DNSHE 账号及其注册的域名，再在域名里关联它对应的 CF 账号。',
+        '<button type="button" class="btn primary" data-action="add-dnshe">' + icon('plus') + '新增 DNSHE 账号</button>');
+    }
+    var cards = [];
+    state.dnshe.forEach(function (a) {
+      var doms = state.domains.filter(function (d) { return d.dnsheId === a.id; });
+      var acctMatch = hit([a.label, a.email, a.note]);
+      var shown = doms.filter(function (d) { return hit([d.name, d.ns, d.note]); });
+      if (!acctMatch && !shown.length) return;
+      var initial = (a.label || a.email || '?').trim().charAt(0).toUpperCase();
+      var rows = shown.length ? shown.map(function (d) {
+        var cf = findBy(state.cf, d.cfId);
+        return '<div class="reg-row"><span class="reg-name">' + esc(d.name) + '</span>' +
+          (cf ? '<span class="muted">→ CF：' + esc(cf.label || cf.email) + '</span>' : '<span class="muted">未绑定 CF 账号</span>') +
+          '<span class="pill ' + (STATUS[d.status] || STATUS.none).cls + '"><i class="dot"></i>' + (STATUS[d.status] || STATUS.none).label + '</span>' +
+          '<button type="button" class="icon-btn" data-action="edit-domain" data-id="' + esc(d.id) + '" title="编辑域名" aria-label="编辑域名">' + icon('pencil') + '</button></div>';
+      }).join('') : '<div class="acct-empty"><span>这个账号下还没有登记域名</span></div>';
+      cards.push('<article class="acct"><div class="acct-head"><span class="avatar dh">' + esc(initial) + '</span>' +
+        '<div class="acct-id"><div class="acct-name">' + esc(a.label || '未命名 DNSHE 账号') + '</div>' +
+        '<div class="acct-meta">' + (a.email ? '<span class="mono">' + esc(a.email) + '</span>' : '') + (a.note ? '<span>' + esc(a.note) + '</span>' : '') + '</div></div>' +
+        '<div class="acct-stat"><b>' + doms.length + '</b><div>注册域名</div></div>' +
+        '<div class="acct-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit-dnshe" data-id="' + esc(a.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-dnshe" data-id="' + esc(a.id) + '" title="删除账号" aria-label="删除账号">' + icon('trash') + '</button>' +
+        '</div></div>' +
+        rows +
+        '<div class="acct-empty"><span>共 ' + doms.length + ' 个注册域名</span><button type="button" class="btn sm" data-action="add-domain" data-dnshe="' + esc(a.id) + '">' + icon('plus') + '登记域名</button></div>' +
+        '</article>');
+    });
+    var body = cards.length ? cards.join('') :
+      emptyBox('没有匹配的结果', '换个关键词试试，或清空搜索框。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
+    return head + body;
+  }
+
+  function renderGithub() {
+    var q = ui.q.trim().toLowerCase();
+    function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
+    var head = toolbar({
+      placeholder: '搜索用户名、邮箱或备注',
+      status: false,
+      primary: '<button type="button" class="btn primary" data-action="add-github">' + icon('plus') + '新增 GitHub 账号</button>'
+    });
+    if (!state.github.length) {
+      return head + emptyBox('还没有 GitHub 账号', '记录每个 GitHub 账号以及绑定在它上面的邮箱（主邮箱、提交邮箱、备用邮箱）。',
+        '<button type="button" class="btn primary" data-action="add-github">' + icon('plus') + '新增 GitHub 账号</button>');
+    }
+    var cards = [];
+    state.github.forEach(function (g) {
+      if (!hit([g.username, g.note].concat(g.emails))) return;
+      var initial = (g.username || '?').trim().charAt(0).toUpperCase();
+      var mails = g.emails.length ? g.emails.map(function (e, i) {
+        return '<div class="mail-row"><span class="mono">' + esc(e) + '</span>' + (i === 0 ? '<span class="tag">主邮箱</span>' : '') + '</div>';
+      }).join('') : '<div class="acct-empty"><span>还没有登记邮箱</span></div>';
+      cards.push('<article class="acct"><div class="acct-head"><span class="avatar gh">' + esc(initial) + '</span>' +
+        '<div class="acct-id"><div class="acct-name mono" style="font-size:14.5px">@' + esc(g.username || '未命名') + '</div>' +
+        '<div class="acct-meta">' + (g.note ? '<span>' + esc(g.note) + '</span>' : '') + '</div></div>' +
+        '<div class="acct-stat"><b>' + g.emails.length + '</b><div>绑定邮箱</div></div>' +
+        '<div class="acct-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit-github" data-id="' + esc(g.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-github" data-id="' + esc(g.id) + '" title="删除账号" aria-label="删除账号">' + icon('trash') + '</button>' +
+        '</div></div>' + mails + '</article>');
+    });
+    var body = cards.length ? cards.join('') :
+      emptyBox('没有匹配的结果', '换个关键词试试，或清空搜索框。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
+    return head + body;
+  }
+
+  function renderBrowsers() {
+    var q = ui.q.trim().toLowerCase();
+    function hit(parts) { return !q || parts.join(' ').toLowerCase().indexOf(q) >= 0; }
+    var head = toolbar({
+      placeholder: '搜索浏览器、配置或绑定账号',
+      status: false,
+      primary: '<button type="button" class="btn primary" data-action="add-browser">' + icon('plus') + '新增浏览器</button>'
+    });
+    if (!state.browsers.length) {
+      return head + emptyBox('还没有记录浏览器', '给每个浏览器（或它的一个配置文件）记下当前登录的是哪个账号，之后切换账号时回来看一眼就知道。',
+        '<button type="button" class="btn primary" data-action="add-browser">' + icon('plus') + '新增浏览器</button>');
+    }
+    var rows = state.browsers.filter(function (b) {
+      return hit([b.name, b.profile, b.note, targetText(b)]);
+    }).map(function (b) {
+      return '<div class="br-row">' +
+        '<div class="br-name"><strong>' + esc(b.name || '未命名浏览器') + '</strong>' + (b.profile ? '<span class="muted">' + esc(b.profile) + '</span>' : '') + '</div>' +
+        '<div class="br-target">' + targetChip(b.targetType, b.targetId) + '</div>' +
+        '<div class="br-note">' + (b.note ? esc(b.note) : '') + '</div>' +
+        '<div class="cell-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit-browser" data-id="' + esc(b.id) + '" title="编辑" aria-label="编辑浏览器">' + icon('pencil') + '</button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-browser" data-id="' + esc(b.id) + '" title="删除" aria-label="删除浏览器">' + icon('trash') + '</button>' +
+        '</div></div>';
+    }).join('');
+    var body = rows ? '<div class="panel">' +
+      '<div class="dom-head" style="grid-template-columns:minmax(120px,1fr) minmax(0,1.3fr) minmax(0,1fr) 68px"><span>浏览器</span><span>当前绑定的账号</span><span>备注</span><span></span></div>' +
+      rows + '</div>' :
+      emptyBox('没有匹配的结果', '换个关键词试试，或清空搜索框。', '<button type="button" class="btn" data-action="reset-filter">清除筛选</button>');
+    return head + body;
+  }
+
+  var VIEWS = {
+    overview: { title: '总览', sub: '账号、域名部署状态与浏览器绑定的当前快照', render: renderOverview },
+    cf: { title: 'Cloudflare', sub: '每个 CF 账号下绑定的域名，以及 DNS 是否已经部署', render: renderCf },
+    dnshe: { title: 'DNSHE', sub: 'DNSHE 账号，以及通过它注册的域名', render: renderDnshe },
+    github: { title: 'GitHub', sub: '每个 GitHub 账号绑定的邮箱', render: renderGithub },
+    browsers: { title: '浏览器', sub: '每个浏览器当前登录、绑定的是哪个账号', render: renderBrowsers }
+  };
+
+  /* ---------- modal ---------- */
+  var lastFocus = null;
+
+  function mountPanel(html, wide) {
+    var root = $('#modalRoot');
+    root.innerHTML = '<div class="modal-backdrop" data-action="close-modal"></div>' +
+      '<div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-label="对话框">' + html + '</div>';
+    root.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeModal() {
+    var root = $('#modalRoot');
+    root.hidden = true;
+    root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    lastFocus = null;
+  }
+  function formError(msg) {
+    var el = $('#formError');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openForm(cfg) {
+    lastFocus = document.activeElement;
+    mountPanel(
+      '<div class="modal-head"><h2>' + esc(cfg.title) + '</h2>' +
+      '<button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭">' + icon('x') + '</button></div>' +
+      (cfg.sub ? '<p class="modal-sub">' + esc(cfg.sub) + '</p>' : '') +
+      '<form class="form" id="modalForm" autocomplete="off">' +
+        '<div class="form-error" id="formError" role="alert"></div>' + cfg.body +
+        '<div class="modal-foot"><button type="button" class="btn ghost" data-action="close-modal">取消</button>' +
+        '<button type="submit" class="btn primary">' + esc(cfg.submitLabel || '保存') + '</button></div>' +
+      '</form>');
+    var form = $('#modalForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = typeof v === 'string' ? v.trim() : v; });
+      var res = cfg.onSubmit(data);
+      if (res === false) return;
+      closeModal();
+      commit();
+    });
+    var first = form.querySelector('input:not([type="hidden"]), textarea, select');
+    if (first) setTimeout(function () { first.focus(); }, 30);
+  }
+
+  function fInput(label, name, value, ph, required) {
+    return '<label class="field"><span>' + esc(label) + '</span><input name="' + name + '" type="text" value="' + esc(value || '') + '" placeholder="' + esc(ph || '') + '"' + (required ? ' required' : '') + ' autocomplete="off" spellcheck="false"></label>';
+  }
+  function fTextarea(label, name, value, ph, hint) {
+    return '<label class="field"><span>' + esc(label) + '</span><textarea name="' + name + '" placeholder="' + esc(ph || '') + '">' + esc(value || '') + '</textarea>' +
+      (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</label>';
+  }
+  function fSelect(label, name, value, options) {
+    return '<label class="field"><span>' + esc(label) + '</span><select name="' + name + '">' + options.map(function (o) {
+      return '<option value="' + esc(o.v) + '"' + (o.v === value ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+    }).join('') + '</select></label>';
+  }
+
+  /* ---------- CRUD: CF ---------- */
+  function editCf(id) {
+    var a = id ? findBy(state.cf, id) : null;
+    openForm({
+      title: a ? '编辑 CF 账号' : '新增 CF 账号',
+      submitLabel: a ? '保存修改' : '添加账号',
+      body: fInput('账号名称', 'label', a ? a.label : '', '例如：主号 / 备用号', true) +
+        fInput('登录邮箱', 'email', a ? a.email : '', 'name@example.com', true) +
+        fInput('Account ID（可选）', 'accountId', a ? a.accountId : '', 'Cloudflare 控制台右侧的 32 位 Account ID') +
+        fTextarea('备注', 'note', a ? a.note : '', '这个账号的用途、绑定了哪些站点'),
+      onSubmit: function (d) {
+        if (a) {
+          a.label = d.label; a.email = d.email; a.accountId = d.accountId; a.note = d.note;
+          toast('已更新 CF 账号');
+        } else {
+          state.cf.push({ id: uid('cf'), label: d.label, email: d.email, accountId: d.accountId, note: d.note });
+          toast('已添加 CF 账号');
+        }
+      }
+    });
+  }
+
+  function deleteCf(id) {
+    var a = findBy(state.cf, id);
+    if (!a) return;
+    var doms = state.domains.filter(function (d) { return d.cfId === id; });
+    var brs = state.browsers.filter(function (b) { return b.targetType === 'cf' && b.targetId === id; });
+    var msg = '删除 CF 账号「' + (a.label || a.email) + '」？';
+    if (doms.length) msg += '\n它的 ' + doms.length + ' 个域名会变成「未绑定 CF 账号」，记录不会被删除。';
+    if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
+    if (!window.confirm(msg)) return;
+    state.cf = state.cf.filter(function (x) { return x.id !== id; });
+    doms.forEach(function (d) { d.cfId = ''; });
+    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    commit();
+    toast('已删除 CF 账号');
+  }
+
+  /* ---------- CRUD: domains ---------- */
+  function editDomain(id, preset) {
+    preset = preset || {};
+    var d = id ? findBy(state.domains, id) : null;
+    var cur = d || { name: '', cfId: preset.cfId || '', dnsheId: preset.dnsheId || '', status: 'none', ns: '', note: '' };
+    var cfOpts = [{ v: '', l: '未绑定 CF 账号' }].concat(state.cf.map(function (a) { return { v: a.id, l: a.label || a.email || '未命名' }; }));
+    var dhOpts = [{ v: '', l: '不是 DNSHE 注册' }].concat(state.dnshe.map(function (a) { return { v: a.id, l: a.label || a.email || '未命名' }; }));
+    var stOpts = [{ v: 'deployed', l: '已部署' }, { v: 'pending', l: '部署中' }, { v: 'none', l: '未部署' }];
+    openForm({
+      title: d ? '编辑域名' : '添加域名',
+      sub: '一个域名对应一条记录：所属 CF 账号、DNSHE 注册来源和部署状态都在这里维护。',
+      submitLabel: d ? '保存修改' : '添加域名',
+      body: fInput('域名', 'name', cur.name, 'example.com', true) +
+        '<div class="field-row">' + fSelect('所属 CF 账号', 'cfId', cur.cfId, cfOpts) + fSelect('部署状态', 'status', cur.status, stOpts) + '</div>' +
+        '<div class="field-row">' + fSelect('DNSHE 注册账号', 'dnsheId', cur.dnsheId, dhOpts) + fInput('Nameservers（可选）', 'ns', cur.ns, 'ns1.example.net · ns2.example.net') + '</div>' +
+        fTextarea('备注', 'note', cur.note, '部署进度、待办、迁移计划等'),
+      onSubmit: function (dd) {
+        var nm = dd.name.toLowerCase();
+        var dup = null;
+        state.domains.forEach(function (x) { if (x.id !== id && x.name.toLowerCase() === nm) dup = x; });
+        if (dup) { formError('已有一条同名域名记录「' + dup.name + '」，请直接编辑它。'); return false; }
+        var rec = { name: dd.name, cfId: dd.cfId, dnsheId: dd.dnsheId, status: dd.status, ns: dd.ns, note: dd.note };
+        if (d) { d.name = rec.name; d.cfId = rec.cfId; d.dnsheId = rec.dnsheId; d.status = rec.status; d.ns = rec.ns; d.note = rec.note; toast('已更新域名'); }
+        else { rec.id = uid('dm'); state.domains.push(rec); toast('已添加域名'); }
+      }
+    });
+  }
+
+  function deleteDomain(id) {
+    var d = findBy(state.domains, id);
+    if (!d) return;
+    if (!window.confirm('删除域名记录「' + d.name + '」？')) return;
+    state.domains = state.domains.filter(function (x) { return x.id !== id; });
+    commit();
+    toast('已删除域名');
+  }
+  function setStatus(id, st) {
+    var d = findBy(state.domains, id);
+    if (!d) return;
+    d.status = st;
+    commit();
+    toast('「' + d.name + '」标记为' + STATUS[st].label);
+  }
+  function cycleStatus(id) {
+    var d = findBy(state.domains, id);
+    if (!d) return;
+    setStatus(id, NEXT_STATUS[d.status] || 'deployed');
+  }
+
+  /* ---------- CRUD: DNSHE ---------- */
+  function editDnshe(id) {
+    var a = id ? findBy(state.dnshe, id) : null;
+    openForm({
+      title: a ? '编辑 DNSHE 账号' : '新增 DNSHE 账号',
+      submitLabel: a ? '保存修改' : '添加账号',
+      body: fInput('账号名称', 'label', a ? a.label : '', '例如：DNSHE 主号', true) +
+        fInput('登录邮箱', 'email', a ? a.email : '', 'name@example.com') +
+        fTextarea('备注', 'note', a ? a.note : '', '用途、域名数量限制等'),
+      onSubmit: function (d) {
+        if (a) { a.label = d.label; a.email = d.email; a.note = d.note; toast('已更新 DNSHE 账号'); }
+        else { state.dnshe.push({ id: uid('dh'), label: d.label, email: d.email, note: d.note }); toast('已添加 DNSHE 账号'); }
+      }
+    });
+  }
+  function deleteDnshe(id) {
+    var a = findBy(state.dnshe, id);
+    if (!a) return;
+    var doms = state.domains.filter(function (d) { return d.dnsheId === id; });
+    var msg = '删除 DNSHE 账号「' + (a.label || a.email) + '」？';
+    if (doms.length) msg += '\n它的 ' + doms.length + ' 个域名会解除和这个 DNSHE 账号的关联，域名记录本身保留。';
+    if (!window.confirm(msg)) return;
+    state.dnshe = state.dnshe.filter(function (x) { return x.id !== id; });
+    doms.forEach(function (d) { d.dnsheId = ''; });
+    commit();
+    toast('已删除 DNSHE 账号');
+  }
+
+  /* ---------- CRUD: GitHub ---------- */
+  function editGithub(id) {
+    var g = id ? findBy(state.github, id) : null;
+    openForm({
+      title: g ? '编辑 GitHub 账号' : '新增 GitHub 账号',
+      submitLabel: g ? '保存修改' : '添加账号',
+      body: fInput('GitHub 用户名', 'username', g ? g.username : '', 'octocat', true) +
+        fTextarea('绑定的邮箱', 'emails', g ? g.emails.join('\n') : '', '每行一个邮箱', '第一行作为主邮箱；提交邮箱、备用邮箱都写在这里。') +
+        fTextarea('备注', 'note', g ? g.note : '', '这个账号用来做什么'),
+      onSubmit: function (d) {
+        var emails = (d.emails || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!emails.length) { formError('至少填写一个绑定邮箱。'); return false; }
+        for (var i = 0; i < emails.length; i++) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emails[i])) { formError('邮箱格式看起来不对：' + emails[i]); return false; }
+        }
+        var uname = d.username.replace(/^@/, '');
+        var dup = null;
+        state.github.forEach(function (x) { if (x.id !== id && x.username.toLowerCase() === uname.toLowerCase()) dup = x; });
+        if (dup) { formError('用户名 @' + dup.username + ' 已经存在。'); return false; }
+        if (g) { g.username = uname; g.emails = emails; g.note = d.note; toast('已更新 GitHub 账号'); }
+        else { state.github.push({ id: uid('gh'), username: uname, emails: emails, note: d.note }); toast('已添加 GitHub 账号'); }
+      }
+    });
+  }
+  function deleteGithub(id) {
+    var g = findBy(state.github, id);
+    if (!g) return;
+    var brs = state.browsers.filter(function (b) { return b.targetType === 'github' && b.targetId === id; });
+    var msg = '删除 GitHub 账号 @' + g.username + '？';
+    if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
+    if (!window.confirm(msg)) return;
+    state.github = state.github.filter(function (x) { return x.id !== id; });
+    brs.forEach(function (b) { b.targetType = 'none'; b.targetId = ''; });
+    commit();
+    toast('已删除 GitHub 账号');
+  }
+
+  /* ---------- CRUD: browsers ---------- */
+  function editBrowser(id) {
+    var b = id ? findBy(state.browsers, id) : null;
+    var cur = b || { name: '', profile: '', targetType: 'none', targetId: '', note: '' };
+    var val = cur.targetType === 'none' ? '' : cur.targetType + '|' + cur.targetId;
+    var groups = [
+      ['GitHub', state.github.map(function (a) { return { v: 'github|' + a.id, l: '@' + (a.username || '未命名') + (a.emails[0] ? ' · ' + a.emails[0] : '') }; })],
+      ['Cloudflare', state.cf.map(function (a) { return { v: 'cf|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })],
+      ['DNSHE', state.dnshe.map(function (a) { return { v: 'dnshe|' + a.id, l: (a.label || '未命名') + (a.email ? ' · ' + a.email : '') }; })]
+    ];
+    var sel = '<label class="field"><span>当前绑定的账号</span><select name="target"><option value="">未绑定任何账号</option>' +
+      groups.map(function (gr) {
+        if (!gr[1].length) return '';
+        return '<optgroup label="' + gr[0] + '">' + gr[1].map(function (o) {
+          return '<option value="' + esc(o.v) + '"' + (o.v === val ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+        }).join('') + '</optgroup>';
+      }).join('') + '</select></label>';
+    openForm({
+      title: b ? '编辑浏览器' : '新增浏览器',
+      sub: '同一个浏览器可以用多条记录表示不同配置文件，各自绑定的账号分开记。',
+      submitLabel: b ? '保存修改' : '添加浏览器',
+      body: '<div class="field-row">' + fInput('浏览器名称', 'name', cur.name, '页问 / Thorium / Cent / Zen', true) + fInput('配置文件（可选）', 'profile', cur.profile, '例如：默认 / 工作') + '</div>' +
+        sel + fTextarea('备注', 'note', cur.note, '账号用途、登录方式、注意事项'),
+      onSubmit: function (d) {
+        var tt = 'none', ti = '';
+        if (d.target) {
+          var parts = d.target.split('|');
+          tt = parts[0]; ti = parts[1] || '';
+        }
+        if (b) { b.name = d.name; b.profile = d.profile; b.targetType = tt; b.targetId = ti; b.note = d.note; toast('已更新浏览器'); }
+        else { state.browsers.push({ id: uid('br'), name: d.name, profile: d.profile, targetType: tt, targetId: ti, note: d.note }); toast('已添加浏览器'); }
+      }
+    });
+  }
+  function deleteBrowser(id) {
+    var b = findBy(state.browsers, id);
+    if (!b) return;
+    if (!window.confirm('删除浏览器记录「' + b.name + '」？')) return;
+    state.browsers = state.browsers.filter(function (x) { return x.id !== id; });
+    commit();
+    toast('已删除浏览器记录');
+  }
+
+  /* ---------- export / import ---------- */
+  function toMarkdown() {
+    var L = [];
+    var c = counts();
+    L.push('# 网络资产台账');
+    L.push('');
+    L.push('导出日期：' + today());
+    L.push('域名 ' + c.total + ' 个（已部署 ' + c.deployed + '，部署中 ' + c.pending + '，未部署 ' + c.none + '）；CF 账号 ' + state.cf.length + ' 个；DNSHE 账号 ' + state.dnshe.length + ' 个；GitHub 账号 ' + state.github.length + ' 个；浏览器 ' + state.browsers.length + ' 个。');
+    L.push('');
+    L.push('## Cloudflare 账号与域名');
+    if (!state.cf.length) L.push('_暂无记录_');
+    state.cf.forEach(function (a) {
+      L.push('');
+      L.push('### ' + (a.label || '未命名') + (a.email ? '（' + a.email + '）' : ''));
+      if (a.accountId) L.push('- Account ID：`' + a.accountId + '`');
+      if (a.note) L.push('- 备注：' + a.note);
+      var ds = state.domains.filter(function (d) { return d.cfId === a.id; });
+      if (!ds.length) L.push('- 域名：无');
+      ds.forEach(function (d) {
+        var dh = findBy(state.dnshe, d.dnsheId);
+        var line = '  - `' + d.name + '` — ' + STATUS[d.status].label;
+        if (dh) line += ' · DNSHE：' + (dh.label || dh.email);
+        if (d.ns) line += ' · NS：' + d.ns;
+        if (d.note) line += ' · ' + d.note;
+        L.push(line);
+      });
+    });
+    var orphans = state.domains.filter(function (d) { return !findBy(state.cf, d.cfId); });
+    if (orphans.length) {
+      L.push('');
+      L.push('### 未绑定 CF 账号的域名');
+      orphans.forEach(function (d) { L.push('- `' + d.name + '` — ' + STATUS[d.status].label + (d.note ? ' · ' + d.note : '')); });
+    }
+    L.push('');
+    L.push('## DNSHE 账号与注册域名');
+    if (!state.dnshe.length) L.push('_暂无记录_');
+    state.dnshe.forEach(function (a) {
+      L.push('');
+      L.push('### ' + (a.label || '未命名') + (a.email ? '（' + a.email + '）' : ''));
+      if (a.note) L.push('- 备注：' + a.note);
+      var ds = state.domains.filter(function (d) { return d.dnsheId === a.id; });
+      if (!ds.length) L.push('- 注册域名：无');
+      ds.forEach(function (d) {
+        var cf = findBy(state.cf, d.cfId);
+        L.push('  - `' + d.name + '`' + (cf ? ' → CF：' + (cf.label || cf.email) : ' → 未绑定 CF'));
+      });
+    });
+    L.push('');
+    L.push('## GitHub 账号与绑定邮箱');
+    if (!state.github.length) L.push('_暂无记录_');
+    state.github.forEach(function (g) {
+      L.push('');
+      L.push('### @' + g.username);
+      g.emails.forEach(function (e, i) { L.push('- `' + e + '`' + (i === 0 ? '（主邮箱）' : '')); });
+      if (g.note) L.push('- 备注：' + g.note);
+    });
+    L.push('');
+    L.push('## 浏览器与绑定账号');
+    if (!state.browsers.length) L.push('_暂无记录_');
+    state.browsers.forEach(function (b) {
+      L.push('- ' + (b.name || '未命名') + (b.profile ? '（' + b.profile + '）' : '') + ' → ' + targetText(b) + (b.note ? ' · ' + b.note : ''));
+    });
+    L.push('');
+    return L.join('\n');
+  }
+
+  function exportPanel(kind) {
+    lastFocus = document.activeElement;
+    var content = kind === 'json' ? JSON.stringify(state, null, 2) : toMarkdown();
+    var name = 'net-ledger-' + today() + (kind === 'json' ? '.json' : '.md');
+    mountPanel(
+      '<div class="modal-head"><h2>' + (kind === 'json' ? '导出 JSON 备份' : '导出 Markdown 台账') + '</h2>' +
+      '<button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭">' + icon('x') + '</button></div>' +
+      '<p class="modal-sub">' + (kind === 'json' ? '包含全部账号、域名、邮箱和浏览器记录，之后可以在「导入」里原样还原。' : '纯文本版本，适合贴进笔记或发给别人核对。') + '</p>' +
+      '<textarea class="export-area" id="exportText" readonly aria-label="导出内容"></textarea>' +
+      '<div class="panel-foot"><button type="button" class="btn ghost" data-action="close-modal">关闭</button>' +
+      '<button type="button" class="btn" data-action="copy-export">' + icon('copy') + '复制内容</button>' +
+      '<button type="button" class="btn primary" data-action="download-export" data-kind="' + kind + '" data-name="' + esc(name) + '">' + icon('download') + '下载 ' + esc(name) + '</button></div>', true);
+    $('#exportText').value = content;
+  }
+
+  function copyExport() {
+    var ta = $('#exportText');
+    if (!ta) return;
+    try {
+      ta.select();
+      var ok = document.execCommand('copy');
+      if (ok) { toast('已复制到剪贴板'); return; }
+    } catch (err) { /* fall through */ }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () { toast('已复制到剪贴板'); }, function () { toast('复制失败，请手动全选复制'); });
+    } else {
+      toast('复制失败，请手动全选复制');
+    }
+  }
+
+  function downloadExport(el) {
+    var ta = $('#exportText');
+    if (!ta) return;
+    var kind = el.dataset.kind === 'json' ? 'json' : 'markdown';
+    var a = document.createElement('a');
+    a.href = 'data:application/' + kind + ';charset=utf-8,' + encodeURIComponent(ta.value);
+    a.download = el.dataset.name || 'net-ledger.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('已开始下载');
+  }
+
+  function importPanel() {
+    lastFocus = document.activeElement;
+    mountPanel(
+      '<div class="modal-head"><h2>导入 JSON 备份</h2>' +
+      '<button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭">' + icon('x') + '</button></div>' +
+      '<p class="modal-sub">导入会替换当前全部记录。可以粘贴之前导出的 JSON，或直接从文件读入。</p>' +
+      '<label class="field" style="margin-top:12px"><span>选择文件</span><input type="file" id="importFile" accept=".json,application/json"></label>' +
+      '<label class="field" style="margin-top:10px"><span>JSON 内容</span><textarea class="export-area" id="importText" placeholder="在此粘贴导出的 JSON"></textarea></label>' +
+      '<div class="form-error" id="formError" role="alert"></div>' +
+      '<div class="panel-foot"><button type="button" class="btn ghost" data-action="close-modal">取消</button>' +
+      '<button type="button" class="btn primary" data-action="do-import">替换并导入</button></div>', true);
+  }
+
+  function doImport() {
+    var ta = $('#importText');
+    var txt = ta ? ta.value : '';
+    if (!txt.trim()) { formError('请先粘贴 JSON，或选择一个备份文件。'); return; }
+    var parsed;
+    try { parsed = JSON.parse(txt); } catch (err) { formError('这份内容不是有效的 JSON。'); return; }
+    if (!parsed || typeof parsed !== 'object' || Object.prototype.toString.call(parsed) === '[object Array]') { formError('JSON 顶层应该是一个对象，例如导出文件里的内容。'); return; }
+    var next = normalize(parsed);
+    next.isSample = false;
+    if (!next.cf.length && !next.domains.length && !next.dnshe.length && !next.github.length && !next.browsers.length) { formError('这份 JSON 里没有任何记录。'); return; }
+    state = next;
+    closeModal();
+    commit();
+    toast('已导入备份');
+  }
+
+  function clearSample() {
+    if (!state.isSample) return;
+    var n = state.cf.length + state.dnshe.length + state.github.length + state.domains.length + state.browsers.length;
+    if (!window.confirm('清空 ' + n + ' 条示例记录？清空后页面会变成空白台账，方便录入你自己的信息。')) return;
+    state = normalize({});
+    state.isSample = false;
+    commit();
+    toast('已清空示例数据，可以开始录入了');
+  }
+  function loadSample() {
+    state = normalize(JSON.parse(JSON.stringify(SEED)));
+    commit();
+    toast('已载入示例数据');
+  }
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = 'net-ledger:theme';
+  var theme = (function () {
+    var saved = null;
+    try { if (safeStorage) saved = safeStorage.getItem(THEME_KEY); } catch (err) { saved = null; }
+    if (saved === 'light' || saved === 'dark') return saved;
+    try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'; } catch (err) { /* ignore */ }
+    return 'light';
+  })();
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = $('#themeBtn');
+    if (!btn) return;
+    var label = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    btn.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    btn.title = label;
+  }
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { if (safeStorage) safeStorage.setItem(THEME_KEY, theme); } catch (err) { /* ignore */ }
+    applyTheme();
+  }
+
+  /* ---------- 本地文件绑定（File System Access API） ---------- */
+  var supportsFs = (typeof window.showSaveFilePicker === 'function') && (typeof window.showOpenFilePicker === 'function');
+  var fileSync = { handle: null, name: '', lastWrite: '', auto: true };
+  var autoTimer = null;
+
+  function idbOp(mode, key, val, done) {
+    try {
+      var req = window.indexedDB.open('net-ledger', 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onerror = function () { done(null); };
+      req.onsuccess = function () {
+        try {
+          var db = req.result;
+          var tx = db.transaction('kv', mode);
+          var store = tx.objectStore('kv');
+          if (mode === 'readonly') {
+            var g = store.get(key);
+            g.onsuccess = function () { val = g.result == null ? null : g.result; };
+          } else if (mode === 'readwrite') {
+            store.put(val, key);
+          } else {
+            store.delete(key);
+          }
+          tx.oncomplete = function () { done(mode === 'readonly' ? val : true); };
+          tx.onerror = function () { done(null); };
+          tx.onabort = function () { done(null); };
+        } catch (err) { done(null); }
+      };
+    } catch (err) { done(null); }
+  }
+
+  function updateFileUI() {
+    var el = $('#fileState');
+    if (!el) return;
+    if (!fileSync.handle) {
+      el.hidden = true;
+      el.innerHTML = '';
+      el.removeAttribute('title');
+      return;
+    }
+    el.hidden = false;
+    el.title = '修改会自动写入这个本地文件';
+    el.innerHTML = '<i class="file-dot"></i><span class="mono">' + esc(fileSync.name) + '</span>' +
+      (fileSync.lastWrite ? '<span class="muted">' + esc(fileSync.lastWrite) + '</span>' : '');
+  }
+
+  function writeToFile(silent) {
+    if (!fileSync.handle) return;
+    var h = fileSync.handle;
+    Promise.resolve().then(function () { return h.createWritable(); }).then(function (w) {
+      return w.write(JSON.stringify(state, null, 2)).then(function () { return w.close(); });
+    }).then(function () {
+      var d = new Date();
+      fileSync.lastWrite = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' 已写入';
+      updateFileUI();
+      if (!silent) toast('已写入 ' + fileSync.name);
+    }).catch(function () {
+      toast('写入失败：' + fileSync.name + '，可能需要重新授权');
+      updateFileUI();
+    });
+  }
+
+  function scheduleAutoWrite() {
+    if (!fileSync.handle || !fileSync.auto) return;
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () {
+      if (!fileSync.handle) return;
+      var h = fileSync.handle;
+      if (typeof h.queryPermission === 'function') {
+        h.queryPermission({ mode: 'readwrite' }).then(function (st) {
+          if (st === 'granted') writeToFile(true);
+        }).catch(function () { /* ignore */ });
+      } else {
+        writeToFile(true);
+      }
+    }, 450);
+  }
+
+  function initFile() {
+    if (!supportsFs) return;
+    idbOp('readonly', 'fileHandle', null, function (h) {
+      if (!h || !h.name) return;
+      fileSync.handle = h;
+      fileSync.name = h.name;
+      fileSync.lastWrite = '';
+      updateFileUI();
+    });
+  }
+
+  function openFilePanel() {
+    lastFocus = document.activeElement;
+    var bound = !!fileSync.handle;
+    var rows = '';
+    if (!supportsFs) {
+      rows = '<p class="modal-sub">这个浏览器不支持把数据直接写入本地文件（需要 Chrome、Edge 等支持文件系统访问的浏览器）。可以继续用「导出 JSON」下载备份、用「导入」还原。</p>';
+    } else {
+      if (bound) {
+        rows += '<div class="file-card"><i class="file-dot"></i><div style="min-width:0"><strong class="mono">' + esc(fileSync.name) + '</strong>' +
+          '<div class="muted">' + (fileSync.lastWrite ? '上次写入 ' + esc(fileSync.lastWrite.replace(' 已写入', '')) : '已绑定，等待第一次写入') + '</div></div></div>';
+      } else {
+        rows += '<p class="modal-sub">把这个台账绑定到本地一个 JSON 文件：之后每次增删改都会自动写入，清理浏览器数据或换浏览器也能接着用。</p>';
+      }
+      rows += '<label class="check"><input type="checkbox" id="autoWrite"' + (fileSync.auto ? ' checked' : '') + '><span>修改后自动写入文件</span></label>';
+    }
+    var foot = '';
+    if (supportsFs) {
+      if (bound) {
+        foot += '<button type="button" class="btn" data-action="file-write">' + icon('save') + '立即写入</button>' +
+          '<button type="button" class="btn" data-action="file-unbind">解除绑定</button>';
+      }
+      foot += '<button type="button" class="btn" data-action="file-save-as">' + icon('save') + (bound ? '另存为其他文件' : '选择保存位置并写入') + '</button>' +
+        '<button type="button" class="btn" data-action="file-open">打开已有台账文件</button>';
+    } else {
+      foot += '<button type="button" class="btn primary" data-action="export-json">' + icon('download') + '导出 JSON 备份</button>';
+    }
+    foot += '<button type="button" class="btn ghost" data-action="close-modal">关闭</button>';
+    mountPanel(
+      '<div class="modal-head"><h2>保存到本地文件</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭">' + icon('x') + '</button></div>' +
+      rows + '<div class="form-error" id="formError" role="alert"></div>' +
+      '<div class="panel-foot">' + foot + '</div>', false);
+  }
+
+  function fileSaveAs() {
+    if (!supportsFs) return;
+    window.showSaveFilePicker({
+      suggestedName: 'net-ledger.json',
+      types: [{ description: 'JSON 台账文件', accept: { 'application/json': ['.json'] } }]
+    }).then(function (h) {
+      fileSync.handle = h;
+      fileSync.name = h.name;
+      fileSync.lastWrite = '';
+      idbOp('readwrite', 'fileHandle', h, function () {});
+      closeModal();
+      updateFileUI();
+      writeToFile(false);
+      render();
+    }).catch(function () { /* 用户取消选择 */ });
+  }
+
+  function fileOpen() {
+    if (!supportsFs) return;
+    window.showOpenFilePicker({
+      multiple: false,
+      types: [{ description: 'JSON 台账文件', accept: { 'application/json': ['.json'] } }]
+    }).then(function (hs) {
+      var h = hs && hs[0];
+      if (!h) return null;
+      return h.getFile().then(function (f) { return f.text(); }).then(function (txt) { return { h: h, txt: txt }; });
+    }).then(function (res) {
+      if (!res) return;
+      var parsed;
+      try { parsed = JSON.parse(res.txt); } catch (err) { formError('这个文件不是有效的 JSON 台账。'); return; }
+      if (!parsed || typeof parsed !== 'object' || Object.prototype.toString.call(parsed) === '[object Array]') {
+        formError('这个文件的内容不像导出的台账 JSON。');
+        return;
+      }
+      state = normalize(parsed);
+      state.isSample = false;
+      fileSync.handle = res.h;
+      fileSync.name = res.h.name;
+      fileSync.lastWrite = '';
+      idbOp('readwrite', 'fileHandle', res.h, function () {});
+      closeModal();
+      persist();
+      render();
+      toast('已载入 ' + res.h.name + ' 并绑定为保存文件');
+    }).catch(function (err) {
+      if (err && err.name !== 'AbortError') toast('打开文件失败');
+    });
+  }
+
+  function fileWriteClick() {
+    if (!fileSync.handle) { toast('还没有绑定保存文件'); return; }
+    var h = fileSync.handle;
+    if (typeof h.requestPermission === 'function') {
+      h.requestPermission({ mode: 'readwrite' }).then(function (st) {
+        if (st === 'granted') writeToFile(false);
+        else toast('没有拿到写入权限');
+      }).catch(function () { toast('写入失败，请重新选择保存文件'); });
+    } else {
+      writeToFile(false);
+    }
+  }
+
+  function fileUnbind() {
+    fileSync.handle = null;
+    fileSync.name = '';
+    fileSync.lastWrite = '';
+    idbOp('delete', 'fileHandle', null, function () {});
+    closeModal();
+    updateFileUI();
+    toast('已解除文件绑定');
+  }
+
+  /* ---------- right rail ---------- */
+  function renderRail() {
+    var c = counts();
+    var emptyAll = !state.cf.length && !state.domains.length && !state.dnshe.length && !state.github.length && !state.browsers.length;
+    var html = '<div class="rail-head"><span>速览</span><span>随记录实时更新</span></div>';
+
+    if (emptyAll) {
+      html += '<div class="rail-card"><div class="rail-title">从这里开始</div><div class="rail-tips"><ul>' +
+        '<li>在「Cloudflare」里新增账号，再往里添加它绑定的域名并标记部署状态。</li>' +
+        '<li>「DNSHE」记录注册账号与域名，「GitHub」记录账号和绑定邮箱。</li>' +
+        '<li>最后在「浏览器」里写明每个浏览器当前登录的是哪个账号。</li>' +
+        '<li>拿不定结构？点总览里的「载入示例数据」先看一遍。</li>' +
+        '</ul></div></div>';
+    } else {
+      var pct = c.total ? Math.round(c.deployed / c.total * 100) : 0;
+      var wf = function (n) { return c.total ? ((n / c.total) * 100).toFixed(2) + '%' : '0%'; };
+      html += '<div class="rail-card"><div class="rail-title">域名部署进度</div>' +
+        '<div class="rail-big"><span class="mono">' + pct + '%</span><span class="muted">' + c.deployed + ' / ' + c.total + ' 已部署</span></div>' +
+        (c.total ? '<div class="stack">' +
+          (c.deployed ? '<i class="bar-seg ok" style="width:' + wf(c.deployed) + '"></i>' : '') +
+          (c.pending ? '<i class="bar-seg warn" style="width:' + wf(c.pending) + '"></i>' : '') +
+          (c.none ? '<i class="bar-seg off" style="width:' + wf(c.none) + '"></i>' : '') + '</div>' : '') +
+        '<div class="rail-rows">' +
+          '<div><i style="background:var(--ok-dot)"></i><span>已部署</span><b>' + c.deployed + '</b></div>' +
+          '<div><i style="background:var(--warn-dot)"></i><span>部署中</span><b>' + c.pending + '</b></div>' +
+          '<div><i style="background:var(--off-dot)"></i><span>未部署</span><b>' + c.none + '</b></div>' +
+        '</div></div>';
+
+      var checks = [];
+      if (c.none) checks.push(['未部署的域名', c.none, 'cf', 'none']);
+      if (c.pending) checks.push(['部署中，等待生效', c.pending, 'cf', 'pending']);
+      var orphans = state.domains.filter(function (d) { return !findBy(state.cf, d.cfId); }).length;
+      if (orphans) checks.push(['未绑定 CF 账号的域名', orphans, 'cf', 'all']);
+      var idleCf = state.cf.filter(function (a) {
+        return !state.domains.some(function (d) { return d.cfId === a.id; });
+      }).length;
+      if (idleCf) checks.push(['还没有域名的 CF 账号', idleCf, 'cf', 'all']);
+      var unbound = state.browsers.filter(function (b) { return b.targetType === 'none' || !resolveTarget(b); }).length;
+      if (unbound) checks.push(['未绑定账号的浏览器', unbound, 'browsers', 'all']);
+      var noMail = state.github.filter(function (g) { return !g.emails.length; }).length;
+      if (noMail) checks.push(['还没登记邮箱的 GitHub 账号', noMail, 'github', 'all']);
+
+      html += '<div class="rail-card"><div class="rail-title"><span>待核对</span>' +
+        (checks.length ? '<span class="rail-badge">' + checks.length + '</span>' : '') + '</div>' +
+        (checks.length
+          ? '<div class="rail-list">' + checks.map(function (it) {
+              return '<button type="button" class="rail-item" data-action="goto" data-view="' + it[2] + '" data-status="' + it[3] + '" title="点击跳到对应列表"><span>' + esc(it[0]) + '</span><b>' + it[1] + '</b>' + icon('chevron') + '</button>';
+            }).join('') + '</div>'
+          : '<div class="rail-ok">' + icon('check') + '<span>每一项都已核对，没有待处理项。</span></div>') +
+        '</div>';
+
+      html += '<div class="rail-card"><div class="rail-title">来源与绑定</div><div class="rail-rows">' +
+        '<div><i style="background:var(--dh-badge)"></i><span>DNSHE 注册域名</span><b>' + c.dhDomains + '</b></div>' +
+        '<div><i style="background:var(--off-dot)"></i><span>其他 / 未登记来源</span><b>' + (c.total - c.dhDomains) + '</b></div>' +
+        '<div><i style="background:var(--gh-badge)"></i><span>GitHub 绑定邮箱</span><b>' + c.emails + '</b></div>' +
+        '<div><i style="background:var(--accent)"></i><span>浏览器已绑定</span><b>' + c.bound + ' / ' + state.browsers.length + '</b></div>' +
+        '</div></div>';
+    }
+
+    html += '<div class="rail-card rail-tips"><div class="rail-title">小提示</div><ul>' +
+      '<li>点域名前的状态标签，会在「未部署 → 部署中 → 已部署」之间循环切换。</li>' +
+      '<li>删除 CF 或 DNSHE 账号不会删掉域名，它们会变成「未绑定」，可以再补关联。</li>' +
+      '<li>顶部的「保存文件」把台账绑定到本地 JSON 后，每次修改都会自动写入。</li>' +
+      '<li>右上角图标切换浅色 / 深色，选择只保存在这台设备上。</li>' +
+      '</ul></div>';
+    return html;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    $$('.nav-item').forEach(function (b) {
+      var on = b.dataset.view === ui.view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    var V = VIEWS[ui.view] || VIEWS.overview;
+    $('#viewTitle').textContent = V.title;
+    $('#viewSub').textContent = V.sub;
+    $('#view').innerHTML = V.render();
+    $('#rail').innerHTML = renderRail();
+    var navC = { cf: state.cf.length, dnshe: state.dnshe.length, github: state.github.length, browsers: state.browsers.length };
+    $$('[data-count]').forEach(function (n) {
+      var k = n.dataset.count;
+      n.textContent = navC[k] == null ? '' : String(navC[k]);
+    });
+    $('#sampleBanner').hidden = !state.isSample;
+    var inp = $('#searchInput');
+    if (inp && ui.keepFocus) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+    ui.keepFocus = false;
+    updateFileUI();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var act = el.dataset.action;
+    var id = el.dataset.id;
+    switch (act) {
+      case 'nav': ui.view = el.dataset.view; ui.q = ''; ui.status = 'all'; ui.keepFocus = false; render(); break;
+      case 'set-status': ui.status = el.dataset.status; render(); break;
+      case 'reset-filter': ui.q = ''; ui.status = 'all'; render(); break;
+      case 'close-modal': closeModal(); break;
+      case 'add-cf': editCf(null); break;
+      case 'edit-cf': editCf(id); break;
+      case 'del-cf': deleteCf(id); break;
+      case 'add-domain': editDomain(null, { cfId: el.dataset.cf || '', dnsheId: el.dataset.dnshe || '' }); break;
+      case 'edit-domain': editDomain(id); break;
+      case 'del-domain': deleteDomain(id); break;
+      case 'cycle-status': cycleStatus(id); break;
+      case 'mark-deployed': setStatus(id, 'deployed'); break;
+      case 'add-dnshe': editDnshe(null); break;
+      case 'edit-dnshe': editDnshe(id); break;
+      case 'del-dnshe': deleteDnshe(id); break;
+      case 'add-github': editGithub(null); break;
+      case 'edit-github': editGithub(id); break;
+      case 'del-github': deleteGithub(id); break;
+      case 'add-browser': editBrowser(null); break;
+      case 'edit-browser': editBrowser(id); break;
+      case 'del-browser': deleteBrowser(id); break;
+      case 'export-json': exportPanel('json'); break;
+      case 'export-md': exportPanel('md'); break;
+      case 'copy-export': copyExport(); break;
+      case 'download-export': downloadExport(el); break;
+      case 'import-open': importPanel(); break;
+      case 'do-import': doImport(); break;
+      case 'clear-sample': clearSample(); break;
+      case 'load-sample': loadSample(); break;
+      case 'file-panel': openFilePanel(); break;
+      case 'file-save-as': fileSaveAs(); break;
+      case 'file-open': fileOpen(); break;
+      case 'file-write': fileWriteClick(); break;
+      case 'file-unbind': fileUnbind(); break;
+      case 'toggle-theme': toggleTheme(); break;
+      case 'goto':
+        ui.view = el.dataset.view; ui.q = ''; ui.status = el.dataset.status || 'all';
+        ui.keepFocus = false; render();
+        if (window.scrollTo) window.scrollTo(0, 0);
+        break;
+      default: break;
+    }
+  });
+
+  var composing = false;
+
+  document.addEventListener('compositionstart', function () { composing = true; });
+  document.addEventListener('compositionend', function (e) {
+    composing = false;
+    if (e.target && e.target.id === 'searchInput') {
+      ui.q = e.target.value;
+      ui.keepFocus = true;
+      render();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (composing) return;
+    if (e.target && e.target.id === 'searchInput') {
+      ui.q = e.target.value;
+      ui.keepFocus = true;
+      render();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'autoWrite') {
+      fileSync.auto = !!e.target.checked;
+      if (fileSync.auto) scheduleAutoWrite();
+    }
+    if (e.target && e.target.id === 'importFile') {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var ta = $('#importText');
+        if (ta) ta.value = String(reader.result || '');
+      };
+      reader.onerror = function () { formError('读取文件失败，请重试或直接粘贴内容。'); };
+      reader.readAsText(file);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('#modalRoot').hidden) closeModal();
+  });
+
+  initFile();
+  applyTheme();
+  render();
+})();
+
+</script>
+</body>
+</html>

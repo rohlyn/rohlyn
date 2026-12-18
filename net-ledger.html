@@ -701,7 +701,7 @@ body.modal-open { overflow: hidden; }
       }),
       dnshe: arr(o.dnshe).map(function (x) {
         x = x || {};
-        return { id: String(x.id || uid('dh')), label: String(x.label || ''), email: String(x.email || ''), tgId: String(x.tgId || ''), note: String(x.note || '') };
+        return { id: String(x.id || uid('dh')), label: String(x.label || ''), email: String(x.email || ''), tgId: String(x.tgId || ''), ghId: String(x.ghId || ''), note: String(x.note || '') };
       }),
       telegram: arr(o.telegram).map(function (x) {
         x = x || {};
@@ -1081,7 +1081,8 @@ body.modal-open { overflow: hidden; }
     state.dnshe.forEach(function (a) {
       var doms = state.domains.filter(function (d) { return d.dnsheId === a.id; });
       var tg = findBy(state.telegram, a.tgId);
-      var acctMatch = hit([a.label, a.email, a.note, tg ? (tg.label || tg.username) : '']);
+      var gh = findBy(state.github, a.ghId);
+      var acctMatch = hit([a.label, a.email, a.note, tg ? (tg.label || tg.username) : '', gh ? gh.username : '']);
       var shown = doms.filter(function (d) { return hit([d.name, d.ns, d.note]); });
       if (!acctMatch && !shown.length) return;
       var initial = (a.label || a.email || '?').trim().charAt(0).toUpperCase();
@@ -1095,8 +1096,9 @@ body.modal-open { overflow: hidden; }
       cards.push('<article class="acct"><div class="acct-head"><span class="avatar dh">' + esc(initial) + '</span>' +
         '<div class="acct-id"><div class="acct-name">' + esc(a.label || '未命名 DNSHE 账号') + '</div>' +
         '<div class="acct-meta">' + (a.email ? '<span class="mono">' + esc(a.email) + '</span>' : '') +
-          (tg ? '<span class="chip chip-telegram"><b>TG</b><span>' + esc(tg.label || tg.username || '未命名') + '</span></span>' : '') +
-          (a.note ? '<span>' + esc(a.note) + '</span>' : '') + '</div></div>' +
+         (tg ? '<span class="chip chip-telegram"><b>TG</b><span>' + esc(tg.label || tg.username || '未命名') + '</span></span>' : '') +
+         (gh ? '<span class="chip chip-github"><b>GitHub</b><span>@' + esc(gh.username) + '</span></span>' : '') +
+         (a.note ? '<span>' + esc(a.note) + '</span>' : '') + '</div></div>' +
         '<div class="acct-stat"><b>' + doms.length + '</b><div>注册域名</div></div>' +
         '<div class="acct-actions">' +
           '<button type="button" class="icon-btn" data-action="edit-dnshe" data-id="' + esc(a.id) + '" title="编辑账号" aria-label="编辑账号">' + icon('pencil') + '</button>' +
@@ -1379,22 +1381,25 @@ body.modal-open { overflow: hidden; }
 
   /* ---------- CRUD: DNSHE ---------- */
   function editDnshe(id) {
-    var a = id ? findBy(state.dnshe, id) : null;
-    var tgOpts = [{ v: '', l: state.telegram.length ? '未绑定 Telegram' : '还没有 Telegram 记录' }]
-      .concat(state.telegram.map(function (t) { return { v: t.id, l: (t.label || t.username || '未命名') + (t.username ? ' · @' + t.username : '') }; }));
-    openForm({
-      title: a ? '编辑 DNSHE 账号' : '新增 DNSHE 账号',
-      submitLabel: a ? '保存修改' : '添加账号',
-      body: fInput('账号名称', 'label', a ? a.label : '', '例如：DNSHE 主号', true) +
-        fInput('登录邮箱', 'email', a ? a.email : '', 'name@example.com') +
-        fSelect('绑定的 Telegram 账号（可选）', 'tgId', a ? a.tgId : '', tgOpts) +
-        fTextarea('备注', 'note', a ? a.note : '', '用途、域名数量限制等'),
-      onSubmit: function (d) {
-        if (a) { a.label = d.label; a.email = d.email; a.tgId = d.tgId; a.note = d.note; toast('已更新 DNSHE 账号'); }
-        else { state.dnshe.push({ id: uid('dh'), label: d.label, email: d.email, tgId: d.tgId, note: d.note }); toast('已添加 DNSHE 账号'); }
-      }
-    });
-  }
+  var a = id ? findBy(state.dnshe, id) : null;
+  var tgOpts = [{ v: '', l: state.telegram.length ? '未绑定 Telegram' : '还没有 Telegram 记录' }]
+    .concat(state.telegram.map(function (t) { return { v: t.id, l: (t.label || t.username || '未命名') + (t.username ? ' · @' + t.username : '') }; }));
+  var ghOpts = [{ v: '', l: state.github.length ? '未绑定 GitHub' : '还没有 GitHub 记录' }]
+    .concat(state.github.map(function (g) { return { v: g.id, l: '@' + (g.username || '未命名') + (g.emails[0] ? ' · ' + g.emails[0] : '') }; }));
+  openForm({
+    title: a ? '编辑 DNSHE 账号' : '新增 DNSHE 账号',
+    submitLabel: a ? '保存修改' : '添加账号',
+    body: fInput('账号名称', 'label', a ? a.label : '', '例如：DNSHE 主号', true) +
+      fInput('登录邮箱', 'email', a ? a.email : '', 'name@example.com') +
+      fSelect('绑定的 Telegram 账号（可选）', 'tgId', a ? a.tgId : '', tgOpts) +
+      fSelect('绑定的 GitHub 账号（可选）', 'ghId', a ? a.ghId : '', ghOpts) +
+      fTextarea('备注', 'note', a ? a.note : '', '用途、域名数量限制等'),
+    onSubmit: function (d) {
+      if (a) { a.label = d.label; a.email = d.email; a.tgId = d.tgId; a.ghId = d.ghId; a.note = d.note; toast('已更新 DNSHE 账号'); }
+      else { state.dnshe.push({ id: uid('dh'), label: d.label, email: d.email, tgId: d.tgId, ghId: d.ghId, note: d.note }); toast('已添加 DNSHE 账号'); }
+    }
+  });
+}
     function deleteDnshe(id) {
     var a = findBy(state.dnshe, id);
     if (!a) return;
@@ -1436,17 +1441,20 @@ body.modal-open { overflow: hidden; }
     });
   }
     function deleteGithub(id) {
-    var g = findBy(state.github, id);
-    if (!g) return;
-    var brs = state.browsers.filter(function (b) { return b.ghId === id; });
-    var msg = '删除 GitHub 账号 @' + g.username + '？';
-    if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
-    if (!window.confirm(msg)) return;
-    state.github = state.github.filter(function (x) { return x.id !== id; });
-    brs.forEach(function (b) { b.ghId = ''; });
-    commit();
-    toast('已删除 GitHub 账号');
-  }
+  var g = findBy(state.github, id);
+  if (!g) return;
+  var brs = state.browsers.filter(function (b) { return b.ghId === id; });
+  var dhs = state.dnshe.filter(function (d) { return d.ghId === id; });
+  var msg = '删除 GitHub 账号 @' + g.username + '？';
+  if (brs.length) msg += '\n有 ' + brs.length + ' 个浏览器正绑定到它，将变为未绑定。';
+  if (dhs.length) msg += '\n有 ' + dhs.length + ' 个 DNSHE 账号绑定到它，将变为未绑定。';
+  if (!window.confirm(msg)) return;
+  state.github = state.github.filter(function (x) { return x.id !== id; });
+  brs.forEach(function (b) { b.ghId = ''; });
+  dhs.forEach(function (d) { d.ghId = ''; });
+  commit();
+  toast('已删除 GitHub 账号');
+}
 
   /* ---------- CRUD: Telegram ---------- */
   function editTelegram(id) {
@@ -1577,6 +1585,8 @@ body.modal-open { overflow: hidden; }
       L.push('### ' + (a.label || '未命名') + (a.email ? '（' + a.email + '）' : ''));
       var tgm = findBy(state.telegram, a.tgId);
       if (tgm) L.push('- 绑定 Telegram：' + (tgm.label || tgm.username) + (tgm.username ? '（@' + tgm.username + '）' : ''));
+      var ghm = findBy(state.github, a.ghId);
+      if (ghm) L.push('- 绑定 GitHub：@' + ghm.username);
       if (a.note) L.push('- 备注：' + a.note);
       var ds = state.domains.filter(function (d) { return d.dnsheId === a.id; });
       if (!ds.length) L.push('- 注册域名：无');

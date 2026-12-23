@@ -65,9 +65,21 @@ button,input{cursor:pointer;font-family:inherit}
 .del{border:0;background:transparent;color:var(--sidebar-muted);font-size:14px;line-height:1;padding:2px 3px;display:none;border-radius:6px}
 .role:hover .del,.role.active .del{display:block}
 .del:hover{color:var(--accent)}
-.data{display:flex;flex-direction:column;gap:6px;margin:auto 4px 0;padding-top:14px;border-top:1px solid var(--sidebar-line)}
-.databtn{height:28px;padding:0 10px;border:1px solid var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-muted);font-size:11px;text-align:left;transition:color .15s,border-color .15s}
-.databtn:hover{color:var(--accent);border-color:var(--accent)}
+
+/* 左下存档区：沿用现有配色变量 */
+.data{display:flex;flex-direction:column;gap:8px;margin:auto 4px 0;padding-top:14px;border-top:1px solid var(--sidebar-line)}
+.save-btn{width:100%;height:42px;border:0;border-radius:11px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;letter-spacing:.02em;transition:filter .15s,transform .15s}
+.save-btn:hover{filter:brightness(1.06)}
+.save-btn:active{transform:scale(.99)}
+.data-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.databtn{height:34px;padding:0 10px;border:1px solid var(--sidebar-line);border-radius:10px;background:transparent;color:var(--sidebar-fg);font-size:11px;text-align:center;transition:color .15s,border-color .15s,background .15s}
+.databtn:hover{color:var(--accent);border-color:var(--accent);background:var(--sidebar-hover)}
+.auto-row{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:11px;color:var(--sidebar-muted);cursor:pointer;user-select:none}
+.auto-row input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
+.file-status{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.55;color:var(--sidebar-muted);margin:2px 2px 0;word-break:break-word}
+.status-dot{width:7px;height:7px;border-radius:999px;background:var(--sidebar-muted);flex:0 0 auto;margin-top:4px}
+.status-dot.linked{background:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
+
 .main{min-width:0;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:2px 0 2px}
 .title{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.15;margin:0;color:var(--ink);letter-spacing:.01em}
@@ -140,10 +152,19 @@ button,input{cursor:pointer;font-family:inherit}
       <button class="add" id="add" type="button">＋ 新增角色</button>
       <div class="label">角色列表</div>
       <div class="roles" id="roles"></div>
+
       <div class="data">
-        <button class="databtn" id="exportJson" type="button">导出存档 JSON</button>
-        <button class="databtn" id="importJson" type="button">导入存档 JSON</button>
-        <button class="databtn" id="reset" type="button">恢复演示数据</button>
+        <button class="save-btn" id="saveFile" type="button">保存到文件</button>
+        <div class="data-row">
+          <button class="databtn" id="exportJson" type="button">导出 JSON</button>
+          <button class="databtn" id="importJson" type="button">导入 JSON</button>
+        </div>
+        <button class="databtn" id="exportHtml" type="button">导出 HTML 快照</button>
+        <label class="auto-row"><input id="autoWrite" type="checkbox"><span>改动后自动写入文件</span></label>
+        <div class="file-status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">未关联文件 · 点击“保存到文件”选择位置</span>
+        </div>
       </div>
       <input id="fileInput" type="file" accept=".json,application/json" style="display:none">
     </aside>
@@ -208,9 +229,20 @@ button,input{cursor:pointer;font-family:inherit}
   </div>
 </div>
 
+<script id="embedded-state" type="application/json">null</script>
 <script>
 (function(){
-const KEY='incomeLedger_v1';
+const BASE_KEY='incomeLedger_v1';
+const AUTO_KEY='incomeLedger_autoWrite';
+const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let EMBEDDED=null;
+try{
+  const raw=(document.getElementById('embedded-state').textContent||'').trim();
+  if(raw&&raw!=='null')EMBEDDED=JSON.parse(raw);
+}catch(_){}
+const KEY=EMBEDDED&&EMBEDDED.snapshotId?BASE_KEY+'_'+EMBEDDED.snapshotId:BASE_KEY;
+
 const DEFAULTS=[
   {name:'星野绫',lastBoardPeak:128400,lastDate:'2026-12-16',lastGrowth:6.1,currentPeak:136200,net:108960,shop:64200,film:41800,stage:24500},
   {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:4.3,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700},
@@ -220,14 +252,26 @@ const DEFAULTS=[
 const fmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n;};
 const money=v=>fmt.format(Math.round(v));
-const state={theme:'light',baseMode:'net',selected:0,records:DEFAULTS.map(r=>Object.assign({},r))};
+
+const state={snapshotId:'',theme:'light',baseMode:'net',selected:0,records:DEFAULTS.map(r=>Object.assign({},r))};
+if(EMBEDDED&&Array.isArray(EMBEDDED.records)&&EMBEDDED.records.length){
+  state.snapshotId=EMBEDDED.snapshotId||makeId();
+  state.records=EMBEDDED.records;
+  state.baseMode=EMBEDDED.baseMode||'net';
+  state.theme=EMBEDDED.theme||'light';
+  state.selected=Math.min(Math.max(0,EMBEDDED.selected||0),state.records.length-1);
+}
 try{
   const saved=JSON.parse(localStorage.getItem(KEY)||'null');
   if(saved&&Array.isArray(saved.records)&&saved.records.length){
-    state.records=saved.records;state.baseMode=saved.baseMode||'net';state.theme=saved.theme||'light';
+    state.records=saved.records;
+    state.baseMode=saved.baseMode||'net';
+    state.theme=saved.theme||'light';
+    state.snapshotId=saved.snapshotId||state.snapshotId;
     state.selected=Math.min(Math.max(0,saved.selected||0),state.records.length-1);
   }
 }catch(_){}
+if(!state.snapshotId)state.snapshotId=makeId();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
 
 const app=document.getElementById('app');
@@ -240,8 +284,15 @@ const els={
   baseTabs:document.getElementById('baseTabs'),netLabel:document.getElementById('netLabel'),
   peakLabel:document.getElementById('peakLabel'),tableNote:document.getElementById('tableNote'),
   overviewNote:document.getElementById('overviewNote'),
-  exportExcel:document.getElementById('exportExcel'),exportJson:document.getElementById('exportJson'),
-  importJson:document.getElementById('importJson'),fileInput:document.getElementById('fileInput'),
+  exportExcel:document.getElementById('exportExcel'),
+  saveFile:document.getElementById('saveFile'),
+  exportJson:document.getElementById('exportJson'),
+  importJson:document.getElementById('importJson'),
+  exportHtml:document.getElementById('exportHtml'),
+  autoWrite:document.getElementById('autoWrite'),
+  statusDot:document.getElementById('statusDot'),
+  statusText:document.getElementById('statusText'),
+  fileInput:document.getElementById('fileInput'),
   resetBtn:document.getElementById('reset')
 };
 const cur=()=>state.records[state.selected];
@@ -286,7 +337,7 @@ function renderInputs(){
   els.baseTabs.querySelectorAll('[data-base]').forEach(b=>{b.classList.toggle('on',b.dataset.base===state.baseMode);});
 }
 function renderComputed(){
-  const r=cur(),c=calc(r),peak=num(r.currentPeak),net=num(r.net);
+  const r=cur(),c=calc(r),net=num(r.net);
   els.kpis.innerHTML=[
     ['当前加成基数',money(c.base),state.baseMode==='net'?'净收入':'目前历史最高记录',true],
     ['月卡 +5% 后历史最高',money(c.monthlyPeak),'历史最高 × 1.05',false],
@@ -321,20 +372,122 @@ function syncTheme(){
   els.themeBtn.textContent=state.theme==='light'?'切换深色':'切换浅色';
 }
 function renderAll(){syncTheme();renderSidebar();renderInputs();renderComputed();save();}
-function onEdit(e){
-  const inp=e.target.closest('[data-field]');if(!inp)return;
-  const f=inp.dataset.field,r=cur();
-  r[f]=['name','lastDate'].includes(f)?inp.value:num(inp.value);
-  els.heading.textContent=r.name||'未命名';
-  renderSidebar();renderComputed();save();
-}
-els.form.addEventListener('input',onEdit);
-els.splitForm.addEventListener('input',onEdit);
 
+/* 下载与本地文件关联 */
+let fileHandle=null;
+let writeTimer=null;
+const nowTime=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function setStatus(text,linked){els.statusText.textContent=text;els.statusDot.classList.toggle('linked',!!linked);}
 function downloadBlob(blob,name){
   const a=document.createElement('a'),u=URL.createObjectURL(blob);
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
+function buildSnapshotHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  const box=clone.querySelector('#embedded-state');
+  const json=JSON.stringify(state).replace(/</g,'\\u003c');
+  if(box)box.textContent=json;
+  return '<!doctype html>\n'+clone.outerHTML;
+}
+function downloadSnapshot(){
+  downloadBlob(new Blob([buildSnapshotHtml()],{type:'text/html;charset=utf-8'}),'角色收入台账.html');
+}
+function exportJson(){
+  downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'角色收入台账-存档.json');
+}
+function openDb(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window))return reject();
+    try{
+      const req=indexedDB.open('incomeLedgerFiles',1);
+      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('handles'))req.result.createObjectStore('handles');};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject();
+    }catch(_){reject();}
+  });
+}
+async function getStoredHandle(){
+  try{
+    const db=await openDb();
+    return await new Promise(resolve=>{
+      const tx=db.transaction('handles','readonly');
+      const g=tx.objectStore('handles').get('file');
+      g.onsuccess=()=>resolve(g.result||null);
+      g.onerror=()=>resolve(null);
+    });
+  }catch(_){return null;}
+}
+async function storeHandle(handle){
+  try{
+    const db=await openDb();
+    await new Promise(resolve=>{
+      const tx=db.transaction('handles','readwrite');
+      tx.objectStore('handles').put(handle,'file');
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>resolve();
+    });
+  }catch(_){}
+}
+async function hasPermission(handle,ask){
+  if(!handle.queryPermission)return true;
+  let p=await handle.queryPermission({mode:'readwrite'});
+  if(p==='granted')return true;
+  if(ask&&handle.requestPermission)p=await handle.requestPermission({mode:'readwrite'});
+  return p==='granted';
+}
+async function linkFile(){
+  if(!window.showSaveFilePicker){
+    downloadSnapshot();
+    setStatus('当前浏览器不支持直接写入，已导出 HTML 快照',false);
+    return false;
+  }
+  try{
+    fileHandle=await window.showSaveFilePicker({
+      suggestedName:'角色收入台账.html',
+      types:[{description:'HTML 文件',accept:{'text/html':['.html','.htm']}}]
+    });
+    await storeHandle(fileHandle);
+    setStatus('已关联 '+fileHandle.name+' · 待写入',true);
+    return true;
+  }catch(err){
+    if(err&&err.name==='AbortError')return false;
+    setStatus('关联文件失败，请重试',false);
+    return false;
+  }
+}
+async function writeLinkedFile(askPermission){
+  if(!fileHandle){const ok=await linkFile();if(!ok)return;}
+  const ok=await hasPermission(fileHandle,askPermission);
+  if(!ok){setStatus('已关联 '+fileHandle.name+' · 需点击“保存到文件”授权',true);return;}
+  setStatus('已关联 '+fileHandle.name+' · 待写入',true);
+  try{
+    const writable=await fileHandle.createWritable();
+    await writable.write(buildSnapshotHtml());
+    await writable.close();
+    setStatus('已关联 '+fileHandle.name+' · 已写入 '+nowTime(),true);
+  }catch(err){
+    setStatus('写入失败：'+(err&&err.name?err.name:'请重试'),false);
+  }
+}
+function scheduleAutoWrite(){
+  if(!els.autoWrite.checked)return;
+  if(!fileHandle){setStatus('请先点击“保存到文件”关联本地文件',false);return;}
+  if(writeTimer)clearTimeout(writeTimer);
+  setStatus('已关联 '+fileHandle.name+' · 待写入',true);
+  writeTimer=setTimeout(()=>{writeTimer=null;writeLinkedFile(false);},650);
+}
+function commit(){renderAll();scheduleAutoWrite();}
+async function initFileHandle(){
+  const handle=await getStoredHandle();
+  if(!handle)return;
+  fileHandle=handle;
+  const ok=await hasPermission(handle,false);
+  setStatus(
+    ok?'已关联 '+handle.name+' · 待写入':'已关联 '+handle.name+' · 需点击“保存到文件”授权',
+    true
+  );
+}
+
 function exportCsv(){
   const rows=[COLS].concat(tableRows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"')));
   downloadBlob(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'角色收入台账.csv');
@@ -356,35 +509,52 @@ function exportExcel(){
     XLSX.writeFile(wb,'角色收入台账.xlsx');
   }
   if(window.XLSX){build();return;}
-  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
   s.onload=()=>{if(window.XLSX)build();else exportCsv();};
   s.onerror=exportCsv;document.head.appendChild(s);
 }
 
-app.addEventListener('click',e=>{
+function onEdit(e){
+  const inp=e.target.closest('[data-field]');if(!inp)return;
+  const f=inp.dataset.field,r=cur();
+  r[f]=['name','lastDate'].includes(f)?inp.value:num(inp.value);
+  els.heading.textContent=r.name||'未命名';
+  renderSidebar();renderComputed();save();scheduleAutoWrite();
+}
+els.form.addEventListener('input',onEdit);
+els.splitForm.addEventListener('input',onEdit);
+
+app.addEventListener('click',async e=>{
   const del=e.target.closest('[data-del]');
   if(del){e.stopPropagation();const i=Number(del.dataset.del);
     if(state.records.length<=1)return;
     state.records.splice(i,1);
     if(state.selected>=state.records.length)state.selected=state.records.length-1;
-    renderAll();return;}
+    commit();return;}
   const base=e.target.closest('[data-base]');
-  if(base){state.baseMode=base.dataset.base;renderAll();return;}
+  if(base){state.baseMode=base.dataset.base;commit();return;}
   const sel=e.target.closest('[data-select]');
-  if(sel){state.selected=Number(sel.dataset.select);renderAll();return;}
+  if(sel){state.selected=Number(sel.dataset.select);commit();return;}
   if(e.target.closest('#add')){
     const n=state.records.length+1;
     state.records.push({name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:0,
       currentPeak:100000,net:80000,shop:45000,film:30000,stage:20000});
-    state.selected=state.records.length-1;renderAll();return;}
+    state.selected=state.records.length-1;commit();return;}
   if(e.target.closest('#themeBtn')){
-    state.theme=state.theme==='light'?'dark':'light';renderAll();return;}
+    state.theme=state.theme==='light'?'dark':'light';commit();return;}
   if(e.target.closest('#exportExcel')){exportExcel();return;}
-  if(e.target.closest('#exportJson')){
-    downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'角色收入台账-存档.json');return;}
+  if(e.target.closest('#saveFile')){
+    if(fileHandle){await writeLinkedFile(true);return;}
+    const ok=await linkFile();
+    if(ok)await writeLinkedFile(true);
+    return;
+  }
+  if(e.target.closest('#exportJson')){exportJson();return;}
+  if(e.target.closest('#exportHtml')){downloadSnapshot();return;}
   if(e.target.closest('#importJson')){els.fileInput.click();return;}
   if(e.target.closest('#reset')){
-    state.records=DEFAULTS.map(r=>Object.assign({},r));state.baseMode='net';state.selected=0;renderAll();return;}
+    state.records=DEFAULTS.map(r=>Object.assign({},r));state.baseMode='net';state.selected=0;commit();return;}
 });
 
 els.fileInput.addEventListener('change',e=>{
@@ -394,17 +564,25 @@ els.fileInput.addEventListener('change',e=>{
     try{const d=JSON.parse(reader.result);
       if(d&&Array.isArray(d.records)&&d.records.length){
         state.records=d.records;state.baseMode=d.baseMode||'net';state.theme=d.theme||'light';
-        state.selected=Math.min(Math.max(0,d.selected||0),state.records.length-1);renderAll();}
+        state.snapshotId=d.snapshotId||state.snapshotId;
+        state.selected=Math.min(Math.max(0,d.selected||0),state.records.length-1);commit();}
     }catch(_){}
     els.fileInput.value='';
   };
   reader.readAsText(f);
 });
+els.autoWrite.addEventListener('change',()=>{
+  localStorage.setItem(AUTO_KEY,els.autoWrite.checked?'1':'0');
+  if(els.autoWrite.checked)scheduleAutoWrite();
+});
 app.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.role')){
-    e.preventDefault();state.selected=Number(e.target.dataset.select);renderAll();}
+    e.preventDefault();state.selected=Number(e.target.dataset.select);commit();}
 });
-buildInputs();renderAll();
+buildInputs();
+els.autoWrite.checked=localStorage.getItem(AUTO_KEY)!=='0';
+renderAll();
+initFileHandle();
 })();
 </script>
 </body>

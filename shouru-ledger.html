@@ -363,7 +363,7 @@ function renderInputs(){
   els.currentSplitForm.querySelectorAll('[data-field]').forEach(i=>{i.value=r[i.dataset.field];});
   els.heading.textContent=r.name||'未命名';
   const isNet=state.baseMode==='net';
-  els.netLabel.textContent='当前净收入';
+  els.netLabel.innerHTML=isNet?'当前净收入 <em>· 加成基数</em>':'当前净收入';
   els.peakLabel.innerHTML=isNet?'目前历史最高记录（自动）':'目前历史最高记录（自动） <em>· 加成基数</em>';
   const note=isNet?'加成列以当前净收入为基数 · 叠加按加法':'加成列以目前历史最高记录为基数 · 叠加按加法';
   els.tableNote.textContent=note;els.overviewNote.textContent=note;
@@ -389,7 +389,7 @@ function renderComputed(){
   ].map(b=>'<div class="cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
   els.split.innerHTML=[
     ['店铺总收入',num(r.shop),false],['影视作品总收入',num(r.film),false],
-    ['关卡培训总收入',num(r.stage),false],['当前收入',c.histTotal,true]
+    ['关卡培训总收入',num(r.stage),false],['历史最高收入',c.histTotal,true]
   ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
   els.currentSplit.innerHTML=[
     ['店铺总收入',num(r.currentShop),false],['影视作品总收入',num(r.currentFilm),false],

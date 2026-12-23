@@ -43,11 +43,12 @@
   --success:#6EBD8C;
 }
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0}
 button,input{cursor:pointer;font-family:inherit}
-#app{display:block;width:100%;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:24px;padding:24px 28px;transition:background .25s,color .25s}
-.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:28px;align-items:stretch}
-.side{display:flex;flex-direction:column;border-right:1px solid var(--sidebar-line);background:var(--sidebar-bg);color:var(--sidebar-fg);border-radius:18px 0 0 18px;margin:-24px 0 -24px -28px;padding:28px 24px 24px 28px;transition:background .25s,color .25s,border-color .25s}
+#app{display:block;width:100%;max-width:100%;overflow:hidden;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:24px;padding:24px 28px;transition:background .25s,color .25s}
+.layout{display:grid;grid-template-columns:minmax(0,212px) minmax(0,1fr);gap:28px;align-items:stretch}
+.side{display:flex;flex-direction:column;min-width:0;max-width:100%;border-right:1px solid var(--sidebar-line);background:var(--sidebar-bg);color:var(--sidebar-fg);border-radius:18px 0 0 18px;margin:-24px 0 -24px -28px;padding:28px 24px 24px 28px;transition:background .25s,color .25s,border-color .25s}
 .brand{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.3;margin:0 4px 4px;color:var(--sidebar-fg);letter-spacing:.01em}
 .brand-en{font-family:var(--sans);font-size:10px;font-weight:500;line-height:1.2;color:var(--sidebar-muted);letter-spacing:.18em;margin:0 4px 22px}
 .add{width:100%;height:36px;border:1px dashed var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-fg);font-size:12px;font-weight:500;transition:border-color .15s,color .15s,background .15s}
@@ -66,22 +67,23 @@ button,input{cursor:pointer;font-family:inherit}
 .role:hover .del,.role.active .del{display:block}
 .del:hover{color:var(--accent)}
 
-/* 左下存档区：虚线胶囊，沿用现有配色变量 */
-.data{display:flex;flex-direction:column;gap:8px;margin:auto 4px 0}
+/* 左下数据存储：虚线胶囊 + 自动写入状态 */
+.data{display:flex;flex-direction:column;gap:8px;min-width:0;margin:auto 4px 0}
 .data-title{font-size:11px;color:var(--sidebar-muted);margin:22px 4px 2px;letter-spacing:.03em}
-.save-btn{width:100%;height:38px;border:1px dashed var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.02em;transition:border-color .15s,color .15s,background .15s}
-.save-btn:hover{background:var(--sidebar-hover);border-style:solid}
+.save-btn{width:100%;min-width:0;height:38px;border:1px dashed var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.02em;transition:border-color .15s,color .15s,background .15s}
+.save-btn:hover{border-style:solid;background:var(--sidebar-hover)}
 .save-btn:active{transform:scale(.99)}
-.data-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.databtn{height:36px;padding:0 10px;border:1px dashed var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-fg);font-size:11px;text-align:center;transition:border-color .15s,color .15s,background .15s}
-.databtn:hover{color:var(--accent);border-color:var(--accent);background:var(--sidebar-hover)}
+.data-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.databtn{width:100%;min-width:0;height:36px;padding:0 10px;border:1px dashed var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-fg);font-size:11px;text-align:center;white-space:normal;transition:border-color .15s,color .15s,background .15s}
+.databtn:hover{border-color:var(--accent);color:var(--accent);background:var(--sidebar-hover)}
 .auto-row{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:11px;color:var(--sidebar-muted);cursor:pointer;user-select:none}
 .auto-row input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
-.file-status{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.55;color:var(--sidebar-muted);margin:2px 2px 0;word-break:break-word}
+.file-status{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.55;color:var(--sidebar-muted);margin:2px 2px 0;min-width:0;word-break:break-word;overflow-wrap:anywhere}
+.file-status span:last-child{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .status-dot{width:7px;height:7px;border-radius:999px;background:var(--sidebar-muted);flex:0 0 auto;margin-top:4px}
 .status-dot.linked{background:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
 
-.main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.main{min-width:0;max-width:100%;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:2px 0 2px}
 .title{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.15;margin:0;color:var(--ink);letter-spacing:.01em}
 .title small{display:block;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:.03em}
@@ -106,6 +108,7 @@ button,input{cursor:pointer;font-family:inherit}
 .field label em{font-style:normal;color:var(--accent)}
 .input{height:40px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--ink);padding:0 14px;font-size:13px;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s}
 .input:focus{border-color:var(--accent)}
+.input[readonly]{cursor:default}
 .basetabs{display:flex;gap:8px;flex-wrap:wrap}
 .basetab{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;transition:border-color .15s,color .15s}
 .basetab:hover{color:var(--ink)}
@@ -132,17 +135,20 @@ button,input{cursor:pointer;font-family:inherit}
 .table tbody tr{cursor:pointer;transition:background .15s}
 .table tbody tr:hover td{background:var(--soft)}
 .table tbody tr.sel td{color:var(--accent)}
-.up{color:var(--success)}
 @media (max-width:820px){
   #app{padding:20px;border-radius:20px}
+  .layout{grid-template-columns:1fr;gap:20px}
   .side{grid-column:1/-1;margin:0;border-right:0;border-bottom:1px solid var(--sidebar-line);border-radius:16px;padding:20px 20px 22px;min-height:auto}
   .data{margin:22px 4px 0}
-  .data-title{margin:14px 4px 2px}
-  .layout{grid-template-columns:1fr;gap:20px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0}
   .kpi:nth-child(3){padding-left:0;border-left:0}
   .form{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bonus,.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  #app{padding:20px 16px;border-radius:20px}
+  .side{padding:20px 16px 22px}
+  .data{margin:22px 0 0}
 }
 </style>
 
@@ -190,10 +196,10 @@ button,input{cursor:pointer;font-family:inherit}
         <div class="head"><h3>上期与<em>目前</em>记录</h3><span>直接编辑，数值实时联动</span></div>
         <div class="form" id="form">
           <div class="field"><label>角色名</label><input class="input" type="text" data-field="name"></div>
-          <div class="field"><label id="peakLabel">目前历史最高记录</label><input class="input" type="text" inputmode="decimal" data-field="currentPeak"></div>
+          <div class="field"><label id="peakLabel">目前历史最高记录（自动）</label><input class="input" type="text" inputmode="decimal" data-field="currentPeak" readonly></div>
           <div class="field"><label>上期榜单历史最高收入</label><input class="input" type="text" inputmode="decimal" data-field="lastBoardPeak"></div>
           <div class="field"><label>上期日期</label><input class="input" type="date" data-field="lastDate"></div>
-          <div class="field"><label>上期涨幅（%）</label><input class="input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
+          <div class="field"><label>上期增加额</label><input class="input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
           <div class="field"><label id="netLabel">净收入 <em>· 加成基数</em></label><input class="input" type="text" inputmode="decimal" data-field="net"></div>
         </div>
       </section>
@@ -220,7 +226,7 @@ button,input{cursor:pointer;font-family:inherit}
         <div class="tablewrap">
           <table class="table">
             <thead><tr>
-              <th>角色名</th><th>上期榜单历史最高收入</th><th>上期日期</th><th>上期涨幅</th>
+              <th>角色名</th><th>上期榜单历史最高收入</th><th>上期日期</th><th>上期增加额</th>
               <th>目前历史最高记录</th><th>月卡+5%后历史最高</th><th>净收入</th>
               <th>月卡 +5%</th><th>加成10%</th><th>加成20%</th><th>加成10%+月卡</th><th>加成20%+月卡</th>
             </tr></thead>
@@ -247,14 +253,14 @@ try{
 const KEY=EMBEDDED&&EMBEDDED.snapshotId?BASE_KEY+'_'+EMBEDDED.snapshotId:BASE_KEY;
 
 const DEFAULTS=[
-  {name:'星野绫',lastBoardPeak:128400,lastDate:'2026-12-16',lastGrowth:6.1,currentPeak:136200,net:108960,shop:64200,film:41800,stage:24500},
-  {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:4.3,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700},
-  {name:'夜见澪',lastBoardPeak:96400,lastDate:'2026-12-09',lastGrowth:8.7,currentPeak:104800,net:83840,shop:45800,film:31200,stage:18900},
-  {name:'神乐千夏',lastBoardPeak:178500,lastDate:'2026-12-16',lastGrowth:2.9,currentPeak:183600,net:146880,shop:88500,film:54600,stage:34800}
+  {name:'星野绫',lastBoardPeak:91800,lastDate:'2026-12-16',lastGrowth:5725,currentPeak:97525,net:97523.6,shop:92600,film:4802,stage:121.6},
+  {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:6600,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700},
+  {name:'夜见澪',lastBoardPeak:96400,lastDate:'2026-12-09',lastGrowth:8400,currentPeak:104800,net:83840,shop:45800,film:31200,stage:18900},
+  {name:'神乐千夏',lastBoardPeak:178500,lastDate:'2026-12-16',lastGrowth:5100,currentPeak:183600,net:146880,shop:88500,film:54600,stage:34800}
 ];
-const fmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+const fmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n;};
-const money=v=>fmt.format(Math.round(v));
+const money=v=>fmt.format(Math.round(v*100)/100);
 
 const state={snapshotId:'',theme:'light',baseMode:'net',selected:0,records:DEFAULTS.map(r=>Object.assign({},r))};
 if(EMBEDDED&&Array.isArray(EMBEDDED.records)&&EMBEDDED.records.length){
@@ -295,8 +301,7 @@ const els={
   autoWrite:document.getElementById('autoWrite'),
   statusDot:document.getElementById('statusDot'),
   statusText:document.getElementById('statusText'),
-  fileInput:document.getElementById('fileInput'),
-  resetBtn:document.getElementById('reset')
+  fileInput:document.getElementById('fileInput')
 };
 const cur=()=>state.records[state.selected];
 const calc=(r,mode)=>{
@@ -306,11 +311,11 @@ const calc=(r,mode)=>{
   b10m:base*(1.10+0.05),b20m:base*(1.20+0.05),
   monthlyPeak:peak*1.05,curr:num(r.shop)+num(r.film)+num(r.stage)};
 };
-const COLS=['角色名','上期榜单历史最高收入','上期日期','上期涨幅','目前历史最高记录','月卡+5%后历史最高','净收入','月卡 +5%','加成10%','加成20%','加成10%+月卡','加成20%+月卡'];
+const COLS=['角色名','上期榜单历史最高收入','上期日期','上期增加额','目前历史最高记录','月卡+5%后历史最高','净收入','月卡 +5%','加成10%','加成20%','加成10%+月卡','加成20%+月卡'];
 function tableRows(){
   return state.records.map(x=>{
-    const q=calc(x),g=num(x.lastGrowth);
-    return [x.name||'未命名',num(x.lastBoardPeak),x.lastDate,(g>=0?'+':'')+g.toFixed(1)+'%',
+    const q=calc(x);
+    return [x.name||'未命名',num(x.lastBoardPeak),x.lastDate,num(x.lastGrowth),
       num(x.currentPeak),q.monthlyPeak,num(x.net),q.monthly,q.b10,q.b20,q.b10m,q.b20m];
   });
 }
@@ -334,7 +339,7 @@ function renderInputs(){
   els.heading.textContent=r.name||'未命名';
   const isNet=state.baseMode==='net';
   els.netLabel.innerHTML=isNet?'净收入 <em>· 加成基数</em>':'净收入';
-  els.peakLabel.innerHTML=isNet?'目前历史最高记录':'目前历史最高记录 <em>· 加成基数</em>';
+  els.peakLabel.innerHTML=isNet?'目前历史最高记录（自动）':'目前历史最高记录（自动） <em>· 加成基数</em>';
   const note=isNet?'加成列以净收入为基数 · 叠加按加法':'加成列以目前历史最高记录为基数 · 叠加按加法';
   els.tableNote.textContent=note;els.overviewNote.textContent=note;
   els.baseTabs.querySelectorAll('[data-base]').forEach(b=>{b.classList.toggle('on',b.dataset.base===state.baseMode);});
@@ -345,7 +350,7 @@ function renderComputed(){
     ['当前加成基数',money(c.base),state.baseMode==='net'?'净收入':'目前历史最高记录',true],
     ['月卡 +5% 后历史最高',money(c.monthlyPeak),'历史最高 × 1.05',false],
     ['净收入',money(net),'手动录入',state.baseMode==='net'],
-    ['上期涨幅',num(r.lastGrowth).toFixed(1)+'%','截至 '+r.lastDate,false]
+    ['上期增加额',money(num(r.lastGrowth)),'截至 '+r.lastDate,false]
   ].map(k=>'<div class="kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
   const label=state.baseMode==='net'?'净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'净收入':'历史最高';
@@ -361,10 +366,10 @@ function renderComputed(){
     ['关卡培训总收入',num(r.stage),false],['当前收入',c.curr,true]
   ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
   els.tbody.innerHTML=state.records.map((x,i)=>{
-    const q=calc(x),g=num(x.lastGrowth);
+    const q=calc(x);
     return '<tr data-select="'+i+'" class="'+(i===state.selected?'sel':'')+'">'+
     '<td>'+esc(x.name||'未命名')+'</td><td>'+money(num(x.lastBoardPeak))+'</td>'+
-    '<td>'+esc(x.lastDate)+'</td><td class="'+(g>=0?'up':'')+'">'+(g>=0?'+':'')+g.toFixed(1)+'%</td>'+
+    '<td>'+esc(x.lastDate)+'</td><td>'+money(num(x.lastGrowth))+'</td>'+
     '<td>'+money(num(x.currentPeak))+'</td><td>'+money(q.monthlyPeak)+'</td>'+
     '<td>'+money(num(x.net))+'</td><td>'+money(q.monthly)+'</td><td>'+money(q.b10)+'</td>'+
     '<td>'+money(q.b20)+'</td><td>'+money(q.b10m)+'</td><td>'+money(q.b20m)+'</td></tr>';
@@ -395,6 +400,14 @@ function buildSnapshotHtml(){
     if(els.autoWrite.checked)aw.setAttribute('checked','');
     else aw.removeAttribute('checked');
   }
+  const capp=clone.querySelector('#app');
+  if(capp)capp.setAttribute('data-theme',state.theme);
+  const ct=clone.querySelector('#themeBtn');
+  if(ct)ct.textContent=state.theme==='light'?'切换深色':'切换浅色';
+  const st=clone.querySelector('#statusText');
+  if(st)st.textContent='未关联文件 · 点击“保存到文件”选择位置';
+  const sd=clone.querySelector('#statusDot');
+  if(sd)sd.classList.remove('linked');
   return '<!doctype html>\n'+clone.outerHTML;
 }
 function downloadSnapshot(){
@@ -504,7 +517,7 @@ function exportExcel(){
   const detail=[['项目','数值'],['角色名',cur().name],['加成基数来源',state.baseMode==='net'?'净收入':'目前历史最高记录']];
   const c=calc(cur());
   detail.push(['上期榜单历史最高收入',num(cur().lastBoardPeak)],['上期日期',cur().lastDate],
-    ['上期涨幅（%）',num(cur().lastGrowth)],['目前历史最高记录',num(cur().currentPeak)],
+    ['上期增加额',num(cur().lastGrowth)],['目前历史最高记录',num(cur().currentPeak)],
     ['月卡+5%后历史最高',c.monthlyPeak],['净收入',num(cur().net)],
     ['店铺总收入',num(cur().shop)],['影视作品总收入',num(cur().film)],['关卡培训总收入',num(cur().stage)],
     ['当前收入',c.curr],['月卡 +5%',c.monthly],['加成 10%',c.b10],['加成 20%',c.b20],
@@ -526,7 +539,15 @@ function exportExcel(){
 function onEdit(e){
   const inp=e.target.closest('[data-field]');if(!inp)return;
   const f=inp.dataset.field,r=cur();
-  r[f]=['name','lastDate'].includes(f)?inp.value:num(inp.value);
+  if(f==='currentPeak')return;
+  if(f==='lastBoardPeak'||f==='lastGrowth'){
+    r[f]=num(inp.value);
+    r.currentPeak=num(r.lastBoardPeak)+num(r.lastGrowth);
+    const pk=els.form.querySelector('[data-field="currentPeak"]');
+    if(pk)pk.value=String(r.currentPeak);
+  }else{
+    r[f]=['name','lastDate'].includes(f)?inp.value:num(inp.value);
+  }
   els.heading.textContent=r.name||'未命名';
   renderSidebar();renderComputed();save();scheduleAutoWrite();
 }
@@ -546,8 +567,8 @@ app.addEventListener('click',async e=>{
   if(sel){state.selected=Number(sel.dataset.select);commit();return;}
   if(e.target.closest('#add')){
     const n=state.records.length+1;
-    state.records.push({name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:0,
-      currentPeak:100000,net:80000,shop:45000,film:30000,stage:20000});
+    state.records.push({name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:10000,
+      currentPeak:110000,net:88000,shop:45000,film:30000,stage:20000});
     state.selected=state.records.length-1;commit();return;}
   if(e.target.closest('#themeBtn')){
     state.theme=state.theme==='light'?'dark':'light';commit();return;}

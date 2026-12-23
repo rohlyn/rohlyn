@@ -374,9 +374,9 @@ function renderComputed(){
   const cardIncome=(peak-500)*1.2;
   els.kpis.innerHTML=[
     ['当前加成基数',money(c.base),state.baseMode==='net'?'当前净收入':'目前历史最高记录',true],
-    ['加成10% 历史最高',money(peak*1.10),'历史最高 × 1.10',false],
-    ['加成20% 历史最高',money(peak*1.20),'历史最高 × 1.20',false],
-    ['当前应卡收入',money(cardIncome),'(目前历史最高 - 500) × 1.2',false]
+    ['加成10% 历史最高',money(peak*1.10),'历史最高 × 110%',false],
+    ['加成20% 历史最高',money(peak*1.20),'历史最高 × 120%',false],
+    ['当前卡收入',money(cardIncome),'(目前历史最高 - 500万) × 120%',false]
   ].map(k=>'<div class="kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
   const label=state.baseMode==='net'?'当前净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'当前净收入':'历史最高';
@@ -384,8 +384,8 @@ function renderComputed(){
     ['月卡 +5%',c.monthly,'×1.05',pre+' × 1.05',true],
     ['加成 10%',c.b10,'×1.10',pre+' × 1.10',false],
     ['加成 20%',c.b20,'×1.20',pre+' × 1.20',false],
-    ['加成 10% + 月卡',c.b10m,'×1.15',pre+' × (1.10 + 0.05)',false],
-    ['加成 20% + 月卡',c.b20m,'×1.25',pre+' × (1.20 + 0.05)',false]
+    ['加成 10% + 月卡',c.b10m,'×1.15',pre+' × (110% + 5%)',false],
+    ['加成 20% + 月卡',c.b20m,'×1.25',pre+' × (120% + 5%)',false]
   ].map(b=>'<div class="cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
   els.split.innerHTML=[
     ['店铺总收入',num(r.shop),false],['影视作品总收入',num(r.film),false],

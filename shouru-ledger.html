@@ -9,20 +9,17 @@
 <style>
 :root{
   --accent:#F76F53;--on-accent:#2E2E2E;
-
   /* 浅色：侧栏深，正文浅 */
   --sidebar-bg:#2E2E2E;--sidebar-fg:#F2F0E3;
   --sidebar-muted:rgba(242,240,227,.64);
   --sidebar-line:rgba(242,240,227,.14);
   --sidebar-hover:rgba(242,240,227,.09);
   --sidebar-soft:rgba(242,240,227,.055);
-
   --canvas:#F2F0E3;--card:#FBF9F0;
   --ink:#2E2E2E;--muted:rgba(46,46,46,.62);
   --line:rgba(46,46,46,.12);--soft:rgba(46,46,46,.045);
   --input-bg:#FBF9F0;--btn-bg:#2E2E2E;--btn-fg:#F2F0E3;
   --success:#4E9A6F;
-
   --serif:"Noto Serif SC","Songti SC",Georgia,serif;
   --sans:"PingFang SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
   --num:Georgia,"Times New Roman","Noto Serif SC",serif;
@@ -35,7 +32,6 @@
   --sidebar-line:rgba(46,46,46,.12);
   --sidebar-hover:rgba(46,46,46,.07);
   --sidebar-soft:rgba(46,46,46,.05);
-
   --canvas:#2E2E2E;--card:#3A3835;
   --ink:#F2F0E3;--muted:rgba(242,240,227,.64);
   --line:rgba(242,240,227,.14);--soft:rgba(242,240,227,.05);
@@ -67,7 +63,6 @@ button,input{cursor:pointer;font-family:inherit}
 .role:hover .del,.role.active .del{display:block}
 .del:hover{color:var(--accent)}
 
-/* 左下数据存储：虚线胶囊 + 自动写入状态，宽度撑开 */
 .data{display:flex;flex-direction:column;gap:8px;min-width:0;margin:auto -10px 0}
 .data-title{font-size:11px;color:var(--sidebar-muted);margin:22px 0 2px;letter-spacing:.03em}
 .save-btn{width:100%;min-width:0;height:38px;border:1px dashed var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.02em;transition:border-color .15s,color .15s,background .15s}
@@ -188,7 +183,7 @@ button,input{cursor:pointer;font-family:inherit}
       </div>
 
       <section class="card">
-        <div class="head"><h3>当前<em>概览</em></h3><span id="overviewNote">加成列以净收入为基数 · 叠加按加法</span></div>
+        <div class="head"><h3>当前<em>概览</em></h3><span id="overviewNote">加成列以当前净收入为基数 · 叠加按加法</span></div>
         <div class="kpis" id="kpis"></div>
       </section>
 
@@ -200,7 +195,7 @@ button,input{cursor:pointer;font-family:inherit}
           <div class="field"><label>上期榜单历史最高收入</label><input class="input" type="text" inputmode="decimal" data-field="lastBoardPeak"></div>
           <div class="field"><label>上期日期</label><input class="input" type="date" data-field="lastDate"></div>
           <div class="field"><label>上期增加额</label><input class="input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
-          <div class="field"><label id="netLabel">净收入 <em>· 加成基数</em></label><input class="input" type="text" inputmode="decimal" data-field="net"></div>
+          <div class="field"><label id="netLabel">当前净收入</label><input class="input" type="text" inputmode="decimal" data-field="net" readonly></div>
         </div>
       </section>
 
@@ -208,7 +203,7 @@ button,input{cursor:pointer;font-family:inherit}
         <div class="head">
           <h3>加成<em>测算</em></h3>
           <div class="basetabs" id="baseTabs">
-            <button class="basetab on" type="button" data-base="net">以净收入为基数</button>
+            <button class="basetab on" type="button" data-base="net">以当前净收入为基数</button>
             <button class="basetab" type="button" data-base="peak">以历史最高为基数</button>
           </div>
         </div>
@@ -222,12 +217,18 @@ button,input{cursor:pointer;font-family:inherit}
       </section>
 
       <section class="card">
-        <div class="head"><h3>全部角色<em>记录</em></h3><span id="tableNote">加成列以净收入为基数 · 叠加按加法</span></div>
+        <div class="head"><h3>当前<em>收入</em>分项</h3><span>三项相加得当前总收入</span></div>
+        <div class="split splitform" id="currentSplitForm"></div>
+        <div class="split" id="currentSplit"></div>
+      </section>
+
+      <section class="card">
+        <div class="head"><h3>全部角色<em>记录</em></h3><span id="tableNote">加成列以当前净收入为基数 · 叠加按加法</span></div>
         <div class="tablewrap">
           <table class="table">
             <thead><tr>
               <th>角色名</th><th>上期榜单历史最高收入</th><th>上期日期</th><th>上期增加额</th>
-              <th>目前历史最高记录</th><th>月卡+5%后历史最高</th><th>净收入</th>
+              <th>目前历史最高记录</th><th>月卡+5%后历史最高</th><th>当前净收入</th>
               <th>月卡 +5%</th><th>加成10%</th><th>加成20%</th><th>加成10%+月卡</th><th>加成20%+月卡</th>
             </tr></thead>
             <tbody id="tbody"></tbody>
@@ -253,14 +254,28 @@ try{
 const KEY=EMBEDDED&&EMBEDDED.snapshotId?BASE_KEY+'_'+EMBEDDED.snapshotId:BASE_KEY;
 
 const DEFAULTS=[
-  {name:'星野绫',lastBoardPeak:91800,lastDate:'2026-12-16',lastGrowth:5725,currentPeak:97525,net:97523.6,shop:92600,film:4802,stage:121.6},
-  {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:6600,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700},
-  {name:'夜见澪',lastBoardPeak:96400,lastDate:'2026-12-09',lastGrowth:8400,currentPeak:104800,net:83840,shop:45800,film:31200,stage:18900},
-  {name:'神乐千夏',lastBoardPeak:178500,lastDate:'2026-12-16',lastGrowth:5100,currentPeak:183600,net:146880,shop:88500,film:54600,stage:34800}
+  {name:'星野绫',lastBoardPeak:91800,lastDate:'2026-12-16',lastGrowth:5725,currentPeak:97525,net:97523.6,shop:92600,film:4802,stage:121.6,currentShop:92600,currentFilm:4802,currentStage:121.6},
+  {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:6600,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700,currentShop:72100,currentFilm:48300,currentStage:30700},
+  {name:'夜见澪',lastBoardPeak:96400,lastDate:'2026-12-09',lastGrowth:8400,currentPeak:104800,net:83840,shop:45800,film:31200,stage:18900,currentShop:45800,currentFilm:31200,currentStage:18900},
+  {name:'神乐千夏',lastBoardPeak:178500,lastDate:'2026-12-16',lastGrowth:5100,currentPeak:183600,net:146880,shop:88500,film:54600,stage:34800,currentShop:88500,currentFilm:54600,currentStage:34800}
 ];
 const fmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n;};
 const money=v=>fmt.format(Math.round(v*100)/100);
+const currentIncome=r=>num(r.currentShop)+num(r.currentFilm)+num(r.currentStage);
+const histIncome=r=>num(r.shop)+num(r.film)+num(r.stage);
+
+function normalizeRecord(r){
+  r.currentPeak=num(r.lastBoardPeak)+num(r.lastGrowth);
+  if(r.currentShop===undefined||r.currentShop===null||r.currentShop==='')r.currentShop=num(r.shop);
+  if(r.currentFilm===undefined||r.currentFilm===null||r.currentFilm==='')r.currentFilm=num(r.film);
+  if(r.currentStage===undefined||r.currentStage===null||r.currentStage==='')r.currentStage=num(r.stage);
+  r.currentShop=num(r.currentShop);
+  r.currentFilm=num(r.currentFilm);
+  r.currentStage=num(r.currentStage);
+  r.net=currentIncome(r);
+  return r;
+}
 
 const state={snapshotId:'',theme:'light',baseMode:'net',selected:0,records:DEFAULTS.map(r=>Object.assign({},r))};
 if(EMBEDDED&&Array.isArray(EMBEDDED.records)&&EMBEDDED.records.length){
@@ -281,14 +296,15 @@ try{
   }
 }catch(_){}
 if(!state.snapshotId)state.snapshotId=makeId();
-state.records.forEach(r=>{r.currentPeak=num(r.lastBoardPeak)+num(r.lastGrowth);});
+state.records.forEach(normalizeRecord);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
 
 const app=document.getElementById('app');
 const els={
   roles:document.getElementById('roles'),form:document.getElementById('form'),
-  splitForm:document.getElementById('splitForm'),kpis:document.getElementById('kpis'),
-  bonus:document.getElementById('bonus'),split:document.getElementById('split'),
+  splitForm:document.getElementById('splitForm'),currentSplitForm:document.getElementById('currentSplitForm'),
+  kpis:document.getElementById('kpis'),bonus:document.getElementById('bonus'),
+  split:document.getElementById('split'),currentSplit:document.getElementById('currentSplit'),
   tbody:document.getElementById('tbody'),heading:document.getElementById('heading'),
   themeBtn:document.getElementById('themeBtn'),
   baseTabs:document.getElementById('baseTabs'),netLabel:document.getElementById('netLabel'),
@@ -306,22 +322,26 @@ const els={
 };
 const cur=()=>state.records[state.selected];
 const calc=(r,mode)=>{
-  const base=(mode||state.baseMode)==='net'?num(r.net):num(r.currentPeak);
   const peak=num(r.currentPeak);
+  const curTotal=currentIncome(r);
+  const base=(mode||state.baseMode)==='net'?curTotal:peak;
   return {base,monthly:base*1.05,b10:base*1.10,b20:base*1.20,
   b10m:base*(1.10+0.05),b20m:base*(1.20+0.05),
-  monthlyPeak:peak*1.05,curr:num(r.shop)+num(r.film)+num(r.stage)};
+  monthlyPeak:peak*1.05,histTotal:histIncome(r),curTotal};
 };
-const COLS=['角色名','上期榜单历史最高收入','上期日期','上期增加额','目前历史最高记录','月卡+5%后历史最高','净收入','月卡 +5%','加成10%','加成20%','加成10%+月卡','加成20%+月卡'];
+const COLS=['角色名','上期榜单历史最高收入','上期日期','上期增加额','目前历史最高记录','月卡+5%后历史最高','当前净收入','月卡 +5%','加成10%','加成20%','加成10%+月卡','加成20%+月卡'];
 function tableRows(){
   return state.records.map(x=>{
     const q=calc(x);
     return [x.name||'未命名',num(x.lastBoardPeak),x.lastDate,num(x.lastGrowth),
-      num(x.currentPeak),q.monthlyPeak,num(x.net),q.monthly,q.b10,q.b20,q.b10m,q.b20m];
+      num(x.currentPeak),q.monthlyPeak,q.curTotal,q.monthly,q.b10,q.b20,q.b10m,q.b20m];
   });
 }
 function buildInputs(){
   els.splitForm.innerHTML=['shop','film','stage'].map((f,i)=>
+    '<div class="field"><label>'+['店铺总收入','影视作品总收入','关卡培训总收入'][i]+'</label>'+
+    '<input class="input" type="text" inputmode="decimal" data-field="'+f+'"></div>').join('');
+  els.currentSplitForm.innerHTML=['currentShop','currentFilm','currentStage'].map((f,i)=>
     '<div class="field"><label>'+['店铺总收入','影视作品总收入','关卡培训总收入'][i]+'</label>'+
     '<input class="input" type="text" inputmode="decimal" data-field="'+f+'"></div>').join('');
 }
@@ -330,32 +350,36 @@ function renderSidebar(){
   els.roles.innerHTML=state.records.map((r,i)=>
     '<div class="role'+(i===state.selected?' active':'')+'" data-select="'+i+'" role="button" tabindex="0">'+
     '<span class="dot"></span><span class="rname">'+esc(r.name||'未命名')+'</span>'+
-    '<span class="rval">'+money(num(r.net))+'</span>'+
+    '<span class="rval">'+money(currentIncome(r))+'</span>'+
     '<button class="del" type="button" data-del="'+i+'" title="删除角色">×</button></div>').join('');
 }
 function renderInputs(){
   const r=cur();
-  els.form.querySelectorAll('[data-field]').forEach(i=>{i.value=r[i.dataset.field];});
+  els.form.querySelectorAll('[data-field]').forEach(i=>{
+    const f=i.dataset.field;
+    i.value=f==='net'?String(currentIncome(r)):r[f];
+  });
   els.splitForm.querySelectorAll('[data-field]').forEach(i=>{i.value=r[i.dataset.field];});
+  els.currentSplitForm.querySelectorAll('[data-field]').forEach(i=>{i.value=r[i.dataset.field];});
   els.heading.textContent=r.name||'未命名';
   const isNet=state.baseMode==='net';
-  els.netLabel.innerHTML=isNet?'净收入 <em>· 加成基数</em>':'净收入';
+  els.netLabel.textContent='当前净收入';
   els.peakLabel.innerHTML=isNet?'目前历史最高记录（自动）':'目前历史最高记录（自动） <em>· 加成基数</em>';
-  const note=isNet?'加成列以净收入为基数 · 叠加按加法':'加成列以目前历史最高记录为基数 · 叠加按加法';
+  const note=isNet?'加成列以当前净收入为基数 · 叠加按加法':'加成列以目前历史最高记录为基数 · 叠加按加法';
   els.tableNote.textContent=note;els.overviewNote.textContent=note;
   els.baseTabs.querySelectorAll('[data-base]').forEach(b=>{b.classList.toggle('on',b.dataset.base===state.baseMode);});
 }
 function renderComputed(){
-  const r=cur(),c=calc(r),net=num(r.net),peak=num(r.currentPeak);
+  const r=cur(),c=calc(r),peak=num(r.currentPeak);
   const cardIncome=(peak-500)*1.2;
   els.kpis.innerHTML=[
-    ['当前加成基数',money(c.base),state.baseMode==='net'?'净收入':'目前历史最高记录',true],
+    ['当前加成基数',money(c.base),state.baseMode==='net'?'当前净收入':'目前历史最高记录',true],
     ['加成10% 历史最高',money(peak*1.10),'历史最高 × 1.10',false],
     ['加成20% 历史最高',money(peak*1.20),'历史最高 × 1.20',false],
     ['当前应卡收入',money(cardIncome),'(目前历史最高 - 500) × 1.2',false]
   ].map(k=>'<div class="kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
-  const label=state.baseMode==='net'?'净收入':'目前历史最高记录';
-  const pre=state.baseMode==='net'?'净收入':'历史最高';
+  const label=state.baseMode==='net'?'当前净收入':'目前历史最高记录';
+  const pre=state.baseMode==='net'?'当前净收入':'历史最高';
   els.bonus.innerHTML=[
     ['月卡 +5%',c.monthly,'×1.05',pre+' × 1.05',true],
     ['加成 10%',c.b10,'×1.10',pre+' × 1.10',false],
@@ -365,7 +389,11 @@ function renderComputed(){
   ].map(b=>'<div class="cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
   els.split.innerHTML=[
     ['店铺总收入',num(r.shop),false],['影视作品总收入',num(r.film),false],
-    ['关卡培训总收入',num(r.stage),false],['当前收入',c.curr,true]
+    ['关卡培训总收入',num(r.stage),false],['当前收入',c.histTotal,true]
+  ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
+  els.currentSplit.innerHTML=[
+    ['店铺总收入',num(r.currentShop),false],['影视作品总收入',num(r.currentFilm),false],
+    ['关卡培训总收入',num(r.currentStage),false],['当前总收入',c.curTotal,true]
   ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
   els.tbody.innerHTML=state.records.map((x,i)=>{
     const q=calc(x);
@@ -373,7 +401,7 @@ function renderComputed(){
     '<td>'+esc(x.name||'未命名')+'</td><td>'+money(num(x.lastBoardPeak))+'</td>'+
     '<td>'+esc(x.lastDate)+'</td><td>'+money(num(x.lastGrowth))+'</td>'+
     '<td>'+money(num(x.currentPeak))+'</td><td>'+money(q.monthlyPeak)+'</td>'+
-    '<td>'+money(num(x.net))+'</td><td>'+money(q.monthly)+'</td><td>'+money(q.b10)+'</td>'+
+    '<td>'+money(q.curTotal)+'</td><td>'+money(q.monthly)+'</td><td>'+money(q.b10)+'</td>'+
     '<td>'+money(q.b20)+'</td><td>'+money(q.b10m)+'</td><td>'+money(q.b20m)+'</td></tr>';
   }).join('');
 }
@@ -516,16 +544,18 @@ function exportCsv(){
   downloadBlob(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'角色收入台账.csv');
 }
 function exportExcel(){
-  const detail=[['项目','数值'],['角色名',cur().name],['加成基数来源',state.baseMode==='net'?'净收入':'目前历史最高记录']];
-  const c=calc(cur());
-  const peak=num(cur().currentPeak);
+  const detail=[['项目','数值'],['角色名',cur().name],['加成基数来源',state.baseMode==='net'?'当前净收入':'目前历史最高记录']];
+  const c=calc(cur()),peak=num(cur().currentPeak);
   detail.push(['上期榜单历史最高收入',num(cur().lastBoardPeak)],['上期日期',cur().lastDate],
     ['上期增加额',num(cur().lastGrowth)],['目前历史最高记录',peak],
     ['加成10% 历史最高',peak*1.10],['加成20% 历史最高',peak*1.20],
     ['当前应卡收入',(peak-500)*1.2],
-    ['月卡+5%后历史最高',c.monthlyPeak],['净收入',num(cur().net)],
+    ['月卡+5%后历史最高',c.monthlyPeak],['当前净收入',c.curTotal],
+    ['历史最高收入分项合计',c.histTotal],
     ['店铺总收入',num(cur().shop)],['影视作品总收入',num(cur().film)],['关卡培训总收入',num(cur().stage)],
-    ['当前收入',c.curr],['月卡 +5%',c.monthly],['加成 10%',c.b10],['加成 20%',c.b20],
+    ['当前店铺总收入',num(cur().currentShop)],['当前影视作品总收入',num(cur().currentFilm)],['当前关卡培训总收入',num(cur().currentStage)],
+    ['当前总收入',c.curTotal],
+    ['月卡 +5%',c.monthly],['加成 10%',c.b10],['加成 20%',c.b20],
     ['加成 10%+月卡',c.b10m],['加成 20%+月卡',c.b20m]);
   const summary=[COLS].concat(tableRows());
   function build(){
@@ -544,7 +574,7 @@ function exportExcel(){
 function onEdit(e){
   const inp=e.target.closest('[data-field]');if(!inp)return;
   const f=inp.dataset.field,r=cur();
-  if(f==='currentPeak')return;
+  if(f==='currentPeak'||f==='net')return;
   if(f==='lastBoardPeak'||f==='lastGrowth'){
     r[f]=num(inp.value);
     r.currentPeak=num(r.lastBoardPeak)+num(r.lastGrowth);
@@ -553,11 +583,17 @@ function onEdit(e){
   }else{
     r[f]=['name','lastDate'].includes(f)?inp.value:num(inp.value);
   }
+  if(['currentShop','currentFilm','currentStage'].includes(f)){
+    r.net=currentIncome(r);
+    const ni=els.form.querySelector('[data-field="net"]');
+    if(ni)ni.value=String(r.net);
+  }
   els.heading.textContent=r.name||'未命名';
   renderSidebar();renderComputed();save();scheduleAutoWrite();
 }
 els.form.addEventListener('input',onEdit);
 els.splitForm.addEventListener('input',onEdit);
+els.currentSplitForm.addEventListener('input',onEdit);
 
 app.addEventListener('click',async e=>{
   const del=e.target.closest('[data-del]');
@@ -572,8 +608,11 @@ app.addEventListener('click',async e=>{
   if(sel){state.selected=Number(sel.dataset.select);commit();return;}
   if(e.target.closest('#add')){
     const n=state.records.length+1;
-    state.records.push({name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:10000,
-      currentPeak:110000,net:88000,shop:45000,film:30000,stage:20000});
+    state.records.push(normalizeRecord({
+      name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:10000,
+      shop:45000,film:30000,stage:20000,
+      currentShop:45000,currentFilm:30000,currentStage:20000
+    }));
     state.selected=state.records.length-1;commit();return;}
   if(e.target.closest('#themeBtn')){
     state.theme=state.theme==='light'?'dark':'light';commit();return;}
@@ -597,7 +636,7 @@ els.fileInput.addEventListener('change',e=>{
       if(d&&Array.isArray(d.records)&&d.records.length){
         state.records=d.records;state.baseMode=d.baseMode||'net';state.theme=d.theme||'light';
         state.snapshotId=d.snapshotId||state.snapshotId;
-        state.records.forEach(r=>{r.currentPeak=num(r.lastBoardPeak)+num(r.lastGrowth);});
+        state.records.forEach(normalizeRecord);
         state.selected=Math.min(Math.max(0,d.selected||0),state.records.length-1);commit();}
     }catch(_){}
     els.fileInput.value='';

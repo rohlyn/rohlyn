@@ -1,194 +1,213 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>show_widget</title>
+  <title>角色收入台账</title>
 </head>
 <body>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Junicode:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap');
 :root{
---canvas:#E8E5D5;--card:#F2F0E3;--soft:rgba(46,46,46,.025);
---ink:#2E2E2E;--muted:#9E9E9E;--line:rgba(46,46,46,.12);
---accent:#F76F53;--btn-bg:#2E2E2E;--btn-fg:#F2F0E3;--success:#4E9A6F;
---serif:"Junicode","Noto Serif SC","Songti SC",Georgia,serif;
---sans:"Bricolage Grotesque","Noto Sans SC","PingFang SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
---num:Georgia,"Times New Roman","Noto Serif SC",serif;
-font-family:var(--sans)
+  --accent:#F76F53;--on-accent:#2E2E2E;
+
+  /* 浅色：侧栏深，正文浅 */
+  --sidebar-bg:#2E2E2E;--sidebar-fg:#F2F0E3;
+  --sidebar-muted:rgba(242,240,227,.64);
+  --sidebar-line:rgba(242,240,227,.14);
+  --sidebar-hover:rgba(242,240,227,.09);
+  --sidebar-soft:rgba(242,240,227,.055);
+
+  --canvas:#F2F0E3;--card:#FBF9F0;
+  --ink:#2E2E2E;--muted:rgba(46,46,46,.62);
+  --line:rgba(46,46,46,.12);--soft:rgba(46,46,46,.045);
+  --input-bg:#FBF9F0;--btn-bg:#2E2E2E;--btn-fg:#F2F0E3;
+  --success:#4E9A6F;
+
+  --serif:"Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
+  --num:Georgia,"Times New Roman","Noto Serif SC",serif;
+  font-family:var(--sans)
 }
-#zenApp[data-theme="dark"]{
---canvas:#1E1E1D;--card:#2E2E2E;--soft:rgba(242,240,227,.035);
---ink:#F2F0E3;--muted:#9E9E9E;--line:rgba(242,240,227,.13);
---btn-bg:#F2F0E3;--btn-fg:#2E2E2E
+#app[data-theme="dark"]{
+  /* 深色：侧栏浅，正文深 */
+  --sidebar-bg:#F2F0E3;--sidebar-fg:#2E2E2E;
+  --sidebar-muted:rgba(46,46,46,.62);
+  --sidebar-line:rgba(46,46,46,.12);
+  --sidebar-hover:rgba(46,46,46,.07);
+  --sidebar-soft:rgba(46,46,46,.05);
+
+  --canvas:#2E2E2E;--card:#3A3835;
+  --ink:#F2F0E3;--muted:rgba(242,240,227,.64);
+  --line:rgba(242,240,227,.14);--soft:rgba(242,240,227,.05);
+  --input-bg:rgba(242,240,227,.06);--btn-bg:#F2F0E3;--btn-fg:#2E2E2E;
+  --success:#6EBD8C;
 }
 *{box-sizing:border-box}
+body{margin:0}
 button,input{cursor:pointer;font-family:inherit}
-#zenApp{display:block;width:100%;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:24px;padding:24px 28px;transition:background .25s,color .25s}
-.zen-layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:28px;align-items:start}
-.zen-side{padding:4px 24px 4px 2px;border-right:1px solid var(--line);min-height:100%;transition:border-color .25s}
-.zen-brand{font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.3;margin:0 4px 4px;color:var(--ink);letter-spacing:.01em}
-.zen-brand em{font-style:italic;color:var(--accent);font-weight:400}
-.zen-sub{font-size:11px;color:var(--muted);margin:0 4px 22px;letter-spacing:.02em}
-.zen-add{width:100%;height:36px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:12px;font-weight:500;transition:border-color .15s,color .15s}
-.zen-add:hover{border-style:solid;border-color:var(--accent);color:var(--accent)}
-.zen-label{font-size:11px;color:var(--muted);margin:28px 4px 10px;letter-spacing:.03em}
-.zen-roles{display:flex;flex-direction:column;gap:3px}
-.zen-role{width:100%;text-align:left;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);padding:10px 10px;display:flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
-.zen-role:hover{background:var(--soft)}
-.zen-role.active{border-color:var(--line);background:var(--soft)}
-.zen-dot{width:5px;height:5px;border-radius:999px;background:var(--muted);flex:0 0 auto}
-.zen-role.active .zen-dot{background:var(--accent)}
-.zen-rname{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.zen-role.active .zen-rname{color:var(--accent)}
-.zen-rval{font-family:var(--num);font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
-.zen-del{border:0;background:transparent;color:var(--muted);font-size:14px;line-height:1;padding:2px 3px;display:none;border-radius:6px}
-.zen-role:hover .zen-del,.zen-role.active .zen-del{display:block}
-.zen-del:hover{color:var(--accent)}
-.zen-data{display:flex;flex-direction:column;gap:6px;margin:22px 4px 0;padding-top:14px;border-top:1px solid var(--line)}
-.zen-databtn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;text-align:left;transition:color .15s,border-color .15s}
-.zen-databtn:hover{color:var(--accent);border-color:var(--accent)}
-.zen-foot{margin:18px 4px 0;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.9;font-family:var(--serif)}
-.zen-sw{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px;vertical-align:0}
-.zen-main{min-width:0;display:flex;flex-direction:column;gap:20px}
-.zen-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:2px 0 2px}
-.zen-title{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.15;margin:0;color:var(--ink);letter-spacing:.01em}
-.zen-title small{display:block;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:.03em}
-.zen-tools{display:flex;align-items:center;gap:8px}
-.zen-theme{height:36px;padding:0 18px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);font-size:12px;font-weight:500;transition:opacity .15s}
-.zen-theme:hover{opacity:.84}
-.zen-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;min-width:0}
-.zen-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.zen-head h3{font-family:var(--serif);font-size:19px;font-weight:500;margin:0;color:var(--ink);letter-spacing:.01em}
-.zen-head h3 em{font-style:italic;color:var(--accent);font-weight:400}
-.zen-head span{font-size:11px;color:var(--muted)}
-.zen-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.zen-kpi{padding:0 22px;border-left:1px solid var(--line);min-width:0}
-.zen-kpi:first-child{padding-left:0;border-left:0}
-.zen-kpi .k{font-size:11px;color:var(--muted);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zen-kpi .v{font-family:var(--num);font-size:28px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zen-kpi.hi .v,.zen-kpi.base .v{color:var(--accent)}
-.zen-kpi .s{font-size:11px;color:var(--muted);margin-top:6px}
-.zen-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px}
-.zen-field{display:flex;flex-direction:column;gap:7px;min-width:0}
-.zen-field label{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zen-field label em{font-style:normal;color:var(--accent)}
-.zen-input{height:40px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);padding:0 14px;font-size:13px;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s}
-.zen-input:focus{border-color:var(--accent)}
-.zen-basetabs{display:flex;gap:8px;flex-wrap:wrap}
-.zen-basetab{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;transition:border-color .15s,color .15s}
-.zen-basetab:hover{color:var(--ink)}
-.zen-basetab.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.zen-bonus{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
-.zen-cell{border-top:1px solid var(--line);padding-top:14px;min-width:0}
-.zen-cell.hi{border-top-color:var(--accent)}
-.zen-cell .k{font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:10px;min-height:34px}
-.zen-cell .v{font-family:var(--num);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zen-cell.hi .v{color:var(--accent)}
-.zen-cell .m{font-size:11px;color:var(--accent);margin-top:6px;font-family:var(--serif)}
-.zen-split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.zen-sc{border-top:1px solid var(--line);padding-top:14px;min-width:0}
-.zen-sc .k{font-size:11px;color:var(--muted);margin-bottom:10px}
-.zen-sc .v{font-family:var(--num);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zen-sc.total{border-top-color:var(--accent)}
-.zen-sc.total .v{color:var(--accent)}
-.zen-splitform{margin-bottom:20px}
-.zen-tablewrap{overflow-x:auto;border-top:1px solid var(--line)}
-.zen-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1240px;font-variant-numeric:tabular-nums}
-.zen-table th{font-size:11px;font-weight:400;color:var(--muted);text-align:right;padding:14px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.zen-table th:first-child,.zen-table td:first-child{text-align:left;width:112px;position:sticky;left:0;background:var(--card);z-index:1}
-.zen-table td{font-family:var(--num);font-size:14px;font-weight:600;color:var(--ink);text-align:right;padding:14px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.zen-table tbody tr{cursor:pointer;transition:background .15s}
-.zen-table tbody tr:hover td{background:var(--soft)}
-.zen-table tbody tr.sel td{color:var(--accent)}
-.zen-up{color:var(--success)}
+#app{display:block;width:100%;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:24px;padding:24px 28px;transition:background .25s,color .25s}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:28px;align-items:start}
+.side{padding:4px 24px 4px 2px;border-right:1px solid var(--sidebar-line);min-height:100%;background:var(--sidebar-bg);color:var(--sidebar-fg);border-radius:18px 0 0 18px;margin:-24px 0 -24px -28px;padding:28px 24px 24px 28px;transition:background .25s,color .25s,border-color .25s}
+.brand{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.3;margin:0 4px 20px;color:var(--sidebar-fg);letter-spacing:.01em}
+.add{width:100%;height:36px;border:1px dashed var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-fg);font-size:12px;font-weight:500;transition:border-color .15s,color .15s,background .15s}
+.add:hover{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--sidebar-hover)}
+.label{font-size:11px;color:var(--sidebar-muted);margin:28px 4px 10px;letter-spacing:.03em}
+.roles{display:flex;flex-direction:column;gap:3px}
+.role{width:100%;text-align:left;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--sidebar-fg);padding:10px 10px;display:flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.role:hover{background:var(--sidebar-hover)}
+.role.active{border-color:var(--sidebar-line);background:var(--sidebar-soft)}
+.dot{width:5px;height:5px;border-radius:999px;background:var(--sidebar-muted);flex:0 0 auto}
+.role.active .dot{background:var(--accent)}
+.rname{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.role.active .rname{color:var(--accent);font-weight:600}
+.rval{font-family:var(--num);font-size:12px;font-weight:600;color:var(--sidebar-muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.del{border:0;background:transparent;color:var(--sidebar-muted);font-size:14px;line-height:1;padding:2px 3px;display:none;border-radius:6px}
+.role:hover .del,.role.active .del{display:block}
+.del:hover{color:var(--accent)}
+.data{display:flex;flex-direction:column;gap:6px;margin:22px 4px 0;padding-top:14px;border-top:1px solid var(--sidebar-line)}
+.databtn{height:28px;padding:0 10px;border:1px solid var(--sidebar-line);border-radius:999px;background:transparent;color:var(--sidebar-muted);font-size:11px;text-align:left;transition:color .15s,border-color .15s}
+.databtn:hover{color:var(--accent);border-color:var(--accent)}
+.main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:2px 0 2px}
+.title{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.15;margin:0;color:var(--ink);letter-spacing:.01em}
+.title small{display:block;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:.03em}
+.tools{display:flex;align-items:center;gap:8px}
+.theme{height:36px;padding:0 18px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);font-size:12px;font-weight:500;transition:opacity .15s}
+.theme:hover{opacity:.84}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;min-width:0}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.head h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;color:var(--ink);letter-spacing:.01em}
+.head h3 em{font-style:italic;color:var(--accent);font-weight:400}
+.head span{font-size:11px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:0 22px;border-left:1px solid var(--line);min-width:0}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi .k{font-size:11px;color:var(--muted);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-family:var(--num);font-size:28px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hi .v,.kpi.base .v{color:var(--accent)}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:6px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field label em{font-style:normal;color:var(--accent)}
+.input{height:40px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--ink);padding:0 14px;font-size:13px;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--accent)}
+.basetabs{display:flex;gap:8px;flex-wrap:wrap}
+.basetab{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;transition:border-color .15s,color .15s}
+.basetab:hover{color:var(--ink)}
+.basetab.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.bonus{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.cell{border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.cell.hi{border-top-color:var(--accent)}
+.cell .k{font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:10px;min-height:34px}
+.cell .v{font-family:var(--num);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.hi .v{color:var(--accent)}
+.cell .m{font-size:11px;color:var(--accent);margin-top:6px;font-family:var(--serif)}
+.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.sc{border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.sc .k{font-size:11px;color:var(--muted);margin-bottom:10px}
+.sc .v{font-family:var(--num);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.total{border-top-color:var(--accent)}
+.sc.total .v{color:var(--accent)}
+.splitform{margin-bottom:20px}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--line)}
+.table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1240px;font-variant-numeric:tabular-nums}
+.table th{font-size:11px;font-weight:400;color:var(--muted);text-align:right;padding:14px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table th:first-child,.table td:first-child{text-align:left;width:112px;position:sticky;left:0;background:var(--card);z-index:1}
+.table td{font-family:var(--num);font-size:14px;font-weight:600;color:var(--ink);text-align:right;padding:14px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table tbody tr{cursor:pointer;transition:background .15s}
+.table tbody tr:hover td{background:var(--soft)}
+.table tbody tr.sel td{color:var(--accent)}
+.up{color:var(--success)}
 @media (max-width:820px){
-#zenApp{padding:20px}
-.zen-layout{grid-template-columns:1fr;gap:20px}
-.zen-side{padding:0 0 20px;border-right:0;border-bottom:1px solid var(--line)}
-.zen-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0}
-.zen-kpi:nth-child(3){padding-left:0;border-left:0}
-.zen-form{grid-template-columns:repeat(2,minmax(0,1fr))}
-.zen-bonus,.zen-split{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app{padding:20px;border-radius:20px}
+  .side{grid-column:1/-1;margin:0;border-right:0;border-bottom:1px solid var(--sidebar-line);border-radius:16px;padding:20px 20px 22px;min-height:auto}
+  .layout{grid-template-columns:1fr;gap:20px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
+  .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bonus,.split{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
-<div id="zenApp" data-theme="light">
-  <div class="zen-layout">
-    <aside class="zen-side">
-      <div class="zen-brand">a <em>calmer</em> ledger</div>
-      <div class="zen-sub">角色收入台账 · Zen Browser</div>
-      <button class="zen-add" id="zenAdd" type="button">＋ 新增角色</button>
-      <div class="zen-label">角色列表</div>
-      <div class="zen-roles" id="zenRoles"></div>
-      <div class="zen-data">
-        <button class="zen-databtn" id="zenExportJson" type="button">导出存档 JSON</button>
-        <button class="zen-databtn" id="zenImportJson" type="button">导入存档 JSON</button>
-        <button class="zen-databtn" id="zenReset" type="button">恢复演示数据</button>
+
+<div id="app" data-theme="light">
+  <div class="layout">
+    <aside class="side">
+      <div class="brand">角色收入台账</div>
+      <button class="add" id="add" type="button">＋ 新增角色</button>
+      <div class="label">角色列表</div>
+      <div class="roles" id="roles"></div>
+      <div class="data">
+        <button class="databtn" id="exportJson" type="button">导出存档 JSON</button>
+        <button class="databtn" id="importJson" type="button">导入存档 JSON</button>
+        <button class="databtn" id="reset" type="button">恢复演示数据</button>
       </div>
-      <input id="zenFileInput" type="file" accept=".json,application/json" style="display:none">
-      <div class="zen-foot">
-        <div><span class="zen-sw" style="background:#F76F53"></span>Accent #F76F53</div>
-        <div><span class="zen-sw" style="background:#2E2E2E"></span>Ink #2E2E2E</div>
-        <div><span class="zen-sw" style="background:#F2F0E3;border:1px solid rgba(46,46,46,.15)"></span>Canvas #F2F0E3</div>
-      </div>
+      <input id="fileInput" type="file" accept=".json,application/json" style="display:none">
     </aside>
-    <main class="zen-main">
-      <div class="zen-top">
-        <h2 class="zen-title"><span id="zenHeading">星野绫</span><small>收入与加成记录 · 输入即实时计算</small></h2>
-        <div class="zen-tools">
-          <button class="zen-theme" id="zenExportExcel" type="button">导出 Excel</button>
-          <button class="zen-theme" id="zenTheme" type="button">切换深色</button>
+
+    <main class="main">
+      <div class="top">
+        <h1 class="title"><span id="heading">星野绫</span><small>收入与加成记录 · 输入即实时计算</small></h1>
+        <div class="tools">
+          <button class="theme" id="exportExcel" type="button">导出 Excel</button>
+          <button class="theme" id="themeBtn" type="button">切换深色</button>
         </div>
       </div>
-      <section class="zen-card">
-        <div class="zen-head"><h3>当前<em>概览</em></h3><span id="zenOverviewNote">加成列以净收入为基数 · 叠加按加法</span></div>
-        <div class="zen-kpis" id="zenKpis"></div>
+
+      <section class="card">
+        <div class="head"><h3>当前<em>概览</em></h3><span id="overviewNote">加成列以净收入为基数 · 叠加按加法</span></div>
+        <div class="kpis" id="kpis"></div>
       </section>
-      <section class="zen-card">
-        <div class="zen-head"><h3>上期与<em>目前</em>记录</h3><span>直接编辑，数值实时联动</span></div>
-        <div class="zen-form" id="zenForm">
-          <div class="zen-field"><label>角色名</label><input class="zen-input" type="text" data-field="name"></div>
-          <div class="zen-field"><label id="peakLabel">目前历史最高记录</label><input class="zen-input" type="text" inputmode="decimal" data-field="currentPeak"></div>
-          <div class="zen-field"><label>上期榜单历史最高收入</label><input class="zen-input" type="text" inputmode="decimal" data-field="lastBoardPeak"></div>
-          <div class="zen-field"><label>上期日期</label><input class="zen-input" type="date" data-field="lastDate"></div>
-          <div class="zen-field"><label>上期涨幅（%）</label><input class="zen-input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
-          <div class="zen-field"><label id="netLabel">净收入 <em>· 加成基数</em></label><input class="zen-input" type="text" inputmode="decimal" data-field="net"></div>
+
+      <section class="card">
+        <div class="head"><h3>上期与<em>目前</em>记录</h3><span>直接编辑，数值实时联动</span></div>
+        <div class="form" id="form">
+          <div class="field"><label>角色名</label><input class="input" type="text" data-field="name"></div>
+          <div class="field"><label id="peakLabel">目前历史最高记录</label><input class="input" type="text" inputmode="decimal" data-field="currentPeak"></div>
+          <div class="field"><label>上期榜单历史最高收入</label><input class="input" type="text" inputmode="decimal" data-field="lastBoardPeak"></div>
+          <div class="field"><label>上期日期</label><input class="input" type="date" data-field="lastDate"></div>
+          <div class="field"><label>上期涨幅（%）</label><input class="input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
+          <div class="field"><label id="netLabel">净收入 <em>· 加成基数</em></label><input class="input" type="text" inputmode="decimal" data-field="net"></div>
         </div>
       </section>
-      <section class="zen-card">
-        <div class="zen-head">
+
+      <section class="card">
+        <div class="head">
           <h3>加成<em>测算</em></h3>
-          <div class="zen-basetabs" id="zenBaseTabs">
-            <button class="zen-basetab on" type="button" data-base="net">以净收入为基数</button>
-            <button class="zen-basetab" type="button" data-base="peak">以历史最高为基数</button>
+          <div class="basetabs" id="baseTabs">
+            <button class="basetab on" type="button" data-base="net">以净收入为基数</button>
+            <button class="basetab" type="button" data-base="peak">以历史最高为基数</button>
           </div>
         </div>
-        <div class="zen-bonus" id="zenBonus"></div>
+        <div class="bonus" id="bonus"></div>
       </section>
-      <section class="zen-card">
-        <div class="zen-head"><h3>历史最高<em>收入</em>分项</h3><span>三项相加得当前收入</span></div>
-        <div class="zen-split zen-splitform" id="zenSplitForm"></div>
-        <div class="zen-split" id="zenSplit"></div>
+
+      <section class="card">
+        <div class="head"><h3>历史最高<em>收入</em>分项</h3><span>三项相加得当前收入</span></div>
+        <div class="split splitform" id="splitForm"></div>
+        <div class="split" id="split"></div>
       </section>
-      <section class="zen-card">
-        <div class="zen-head"><h3>全部角色<em>记录</em></h3><span id="zenTableNote">加成列以净收入为基数 · 叠加按加法</span></div>
-        <div class="zen-tablewrap">
-          <table class="zen-table">
+
+      <section class="card">
+        <div class="head"><h3>全部角色<em>记录</em></h3><span id="tableNote">加成列以净收入为基数 · 叠加按加法</span></div>
+        <div class="tablewrap">
+          <table class="table">
             <thead><tr>
               <th>角色名</th><th>上期榜单历史最高收入</th><th>上期日期</th><th>上期涨幅</th>
               <th>目前历史最高记录</th><th>月卡+5%后历史最高</th><th>净收入</th>
               <th>月卡 +5%</th><th>加成10%</th><th>加成20%</th><th>加成10%+月卡</th><th>加成20%+月卡</th>
             </tr></thead>
-            <tbody id="zenTbody"></tbody>
+            <tbody id="tbody"></tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
 </div>
+
 <script>
 (function(){
-const KEY='zenIncomeLedger_v1';
+const KEY='incomeLedger_v1';
 const DEFAULTS=[
   {name:'星野绫',lastBoardPeak:128400,lastDate:'2026-12-16',lastGrowth:6.1,currentPeak:136200,net:108960,shop:64200,film:41800,stage:24500},
   {name:'白鹭真央',lastBoardPeak:152800,lastDate:'2026-12-16',lastGrowth:4.3,currentPeak:159400,net:127520,shop:72100,film:48300,stage:30700},
@@ -207,18 +226,21 @@ try{
   }
 }catch(_){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
-const app=document.getElementById('zenApp');
-const els={roles:document.getElementById('zenRoles'),form:document.getElementById('zenForm'),
-splitForm:document.getElementById('zenSplitForm'),kpis:document.getElementById('zenKpis'),
-bonus:document.getElementById('zenBonus'),split:document.getElementById('zenSplit'),
-tbody:document.getElementById('zenTbody'),heading:document.getElementById('zenHeading'),
-themeBtn:document.getElementById('zenTheme'),
-baseTabs:document.getElementById('zenBaseTabs'),netLabel:document.getElementById('netLabel'),
-peakLabel:document.getElementById('peakLabel'),tableNote:document.getElementById('zenTableNote'),
-overviewNote:document.getElementById('zenOverviewNote'),
-exportExcel:document.getElementById('zenExportExcel'),exportJson:document.getElementById('zenExportJson'),
-importJson:document.getElementById('zenImportJson'),fileInput:document.getElementById('zenFileInput'),
-resetBtn:document.getElementById('zenReset')};
+
+const app=document.getElementById('app');
+const els={
+  roles:document.getElementById('roles'),form:document.getElementById('form'),
+  splitForm:document.getElementById('splitForm'),kpis:document.getElementById('kpis'),
+  bonus:document.getElementById('bonus'),split:document.getElementById('split'),
+  tbody:document.getElementById('tbody'),heading:document.getElementById('heading'),
+  themeBtn:document.getElementById('themeBtn'),
+  baseTabs:document.getElementById('baseTabs'),netLabel:document.getElementById('netLabel'),
+  peakLabel:document.getElementById('peakLabel'),tableNote:document.getElementById('tableNote'),
+  overviewNote:document.getElementById('overviewNote'),
+  exportExcel:document.getElementById('exportExcel'),exportJson:document.getElementById('exportJson'),
+  importJson:document.getElementById('importJson'),fileInput:document.getElementById('fileInput'),
+  resetBtn:document.getElementById('reset')
+};
 const cur=()=>state.records[state.selected];
 const calc=(r,mode)=>{
   const base=(mode||state.baseMode)==='net'?num(r.net):num(r.currentPeak);
@@ -237,16 +259,16 @@ function tableRows(){
 }
 function buildInputs(){
   els.splitForm.innerHTML=['shop','film','stage'].map((f,i)=>
-    '<div class="zen-field"><label>'+['店铺总收入','影视作品总收入','关卡培训总收入'][i]+'</label>'+
-    '<input class="zen-input" type="text" inputmode="decimal" data-field="'+f+'"></div>').join('');
+    '<div class="field"><label>'+['店铺总收入','影视作品总收入','关卡培训总收入'][i]+'</label>'+
+    '<input class="input" type="text" inputmode="decimal" data-field="'+f+'"></div>').join('');
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function renderSidebar(){
   els.roles.innerHTML=state.records.map((r,i)=>
-    '<div class="zen-role'+(i===state.selected?' active':'')+'" data-select="'+i+'" role="button" tabindex="0">'+
-    '<span class="zen-dot"></span><span class="zen-rname">'+esc(r.name||'未命名')+'</span>'+
-    '<span class="zen-rval">'+money(num(r.net))+'</span>'+
-    '<button class="zen-del" type="button" data-del="'+i+'" title="删除角色">×</button></div>').join('');
+    '<div class="role'+(i===state.selected?' active':'')+'" data-select="'+i+'" role="button" tabindex="0">'+
+    '<span class="dot"></span><span class="rname">'+esc(r.name||'未命名')+'</span>'+
+    '<span class="rval">'+money(num(r.net))+'</span>'+
+    '<button class="del" type="button" data-del="'+i+'" title="删除角色">×</button></div>').join('');
 }
 function renderInputs(){
   const r=cur();
@@ -267,7 +289,7 @@ function renderComputed(){
     ['月卡 +5% 后历史最高',money(c.monthlyPeak),'历史最高 × 1.05',false],
     ['净收入',money(net),'手动录入',state.baseMode==='net'],
     ['上期涨幅',num(r.lastGrowth).toFixed(1)+'%','截至 '+r.lastDate,false]
-  ].map(k=>'<div class="zen-kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  ].map(k=>'<div class="kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
   const label=state.baseMode==='net'?'净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'净收入':'历史最高';
   els.bonus.innerHTML=[
@@ -276,22 +298,25 @@ function renderComputed(){
     ['加成 20%',c.b20,'×1.20',pre+' × 1.20',false],
     ['加成 10% + 月卡',c.b10m,'×1.15',pre+' × (1.10 + 0.05)',false],
     ['加成 20% + 月卡',c.b20m,'×1.25',pre+' × (1.20 + 0.05)',false]
-  ].map(b=>'<div class="zen-cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
+  ].map(b=>'<div class="cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
   els.split.innerHTML=[
     ['店铺总收入',num(r.shop),false],['影视作品总收入',num(r.film),false],
     ['关卡培训总收入',num(r.stage),false],['当前收入',c.curr,true]
-  ].map(s=>'<div class="zen-sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
+  ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
   els.tbody.innerHTML=state.records.map((x,i)=>{
     const q=calc(x),g=num(x.lastGrowth);
     return '<tr data-select="'+i+'" class="'+(i===state.selected?'sel':'')+'">'+
     '<td>'+esc(x.name||'未命名')+'</td><td>'+money(num(x.lastBoardPeak))+'</td>'+
-    '<td>'+esc(x.lastDate)+'</td><td class="'+(g>=0?'zen-up':'')+'">'+(g>=0?'+':'')+g.toFixed(1)+'%</td>'+
+    '<td>'+esc(x.lastDate)+'</td><td class="'+(g>=0?'up':'')+'">'+(g>=0?'+':'')+g.toFixed(1)+'%</td>'+
     '<td>'+money(num(x.currentPeak))+'</td><td>'+money(q.monthlyPeak)+'</td>'+
     '<td>'+money(num(x.net))+'</td><td>'+money(q.monthly)+'</td><td>'+money(q.b10)+'</td>'+
     '<td>'+money(q.b20)+'</td><td>'+money(q.b10m)+'</td><td>'+money(q.b20m)+'</td></tr>';
   }).join('');
 }
-function syncTheme(){app.setAttribute('data-theme',state.theme);els.themeBtn.textContent=state.theme==='light'?'切换深色':'切换浅色';}
+function syncTheme(){
+  app.setAttribute('data-theme',state.theme);
+  els.themeBtn.textContent=state.theme==='light'?'切换深色':'切换浅色';
+}
 function renderAll(){syncTheme();renderSidebar();renderInputs();renderComputed();save();}
 function onEdit(e){
   const inp=e.target.closest('[data-field]');if(!inp)return;
@@ -302,6 +327,7 @@ function onEdit(e){
 }
 els.form.addEventListener('input',onEdit);
 els.splitForm.addEventListener('input',onEdit);
+
 function downloadBlob(blob,name){
   const a=document.createElement('a'),u=URL.createObjectURL(blob);
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -331,6 +357,7 @@ function exportExcel(){
   s.onload=()=>{if(window.XLSX)build();else exportCsv();};
   s.onerror=exportCsv;document.head.appendChild(s);
 }
+
 app.addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
   if(del){e.stopPropagation();const i=Number(del.dataset.del);
@@ -342,20 +369,21 @@ app.addEventListener('click',e=>{
   if(base){state.baseMode=base.dataset.base;renderAll();return;}
   const sel=e.target.closest('[data-select]');
   if(sel){state.selected=Number(sel.dataset.select);renderAll();return;}
-  if(e.target.closest('#zenAdd')){
+  if(e.target.closest('#add')){
     const n=state.records.length+1;
     state.records.push({name:'新角色 '+n,lastBoardPeak:100000,lastDate:'2026-12-23',lastGrowth:0,
       currentPeak:100000,net:80000,shop:45000,film:30000,stage:20000});
     state.selected=state.records.length-1;renderAll();return;}
-  if(e.target.closest('#zenTheme')){
+  if(e.target.closest('#themeBtn')){
     state.theme=state.theme==='light'?'dark':'light';renderAll();return;}
-  if(e.target.closest('#zenExportExcel')){exportExcel();return;}
-  if(e.target.closest('#zenExportJson')){
+  if(e.target.closest('#exportExcel')){exportExcel();return;}
+  if(e.target.closest('#exportJson')){
     downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'角色收入台账-存档.json');return;}
-  if(e.target.closest('#zenImportJson')){els.fileInput.click();return;}
-  if(e.target.closest('#zenReset')){
+  if(e.target.closest('#importJson')){els.fileInput.click();return;}
+  if(e.target.closest('#reset')){
     state.records=DEFAULTS.map(r=>Object.assign({},r));state.baseMode='net';state.selected=0;renderAll();return;}
 });
+
 els.fileInput.addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
   const reader=new FileReader();
@@ -370,41 +398,10 @@ els.fileInput.addEventListener('change',e=>{
   reader.readAsText(f);
 });
 app.addEventListener('keydown',e=>{
-  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.zen-role')){
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.role')){
     e.preventDefault();state.selected=Number(e.target.dataset.select);renderAll();}
 });
 buildInputs();renderAll();
-})();
-</script><script data-tabbit-widget-diagnostics="true">
-(function(){
-  if (window.__tabbitWidgetDiagnosticsInstalled) return;
-  window.__tabbitWidgetDiagnosticsInstalled = true;
-  window.__TABBIT_WIDGET_ERRORS__ = window.__TABBIT_WIDGET_ERRORS__ || [];
-  function emit(level, args) {
-    var payload = {
-      type: "tabbit_widget_diagnostics",
-      level: level,
-      message: Array.prototype.slice.call(args || []).map(function(item) {
-        if (item && item.stack) return item.stack;
-        if (typeof item === "string") return item;
-        try { return JSON.stringify(item); } catch (_) { return String(item); }
-      }).join(" "),
-      timestamp: Date.now()
-    };
-    window.__TABBIT_WIDGET_ERRORS__.push(payload);
-    try { window.parent && window.parent.postMessage(payload, "*"); } catch (_) {}
-  }
-  var originalError = console.error;
-  console.error = function() {
-    emit("error", arguments);
-    return originalError && originalError.apply(console, arguments);
-  };
-  window.addEventListener("error", function(event) {
-    emit("error", [event.message || "Script error", event.filename || "", event.lineno || ""]);
-  });
-  window.addEventListener("unhandledrejection", function(event) {
-    emit("unhandledrejection", [event.reason || "Unhandled promise rejection"]);
-  });
 })();
 </script>
 </body>

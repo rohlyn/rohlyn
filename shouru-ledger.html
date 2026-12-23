@@ -381,12 +381,12 @@ function renderComputed(){
   const label=state.baseMode==='net'?'当前净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'当前净收入':'历史最高';
   els.bonus.innerHTML=[
-    ['月卡 +5%',c.monthly,'×1.05',pre+' × 1.05',true],
-    ['加成 10%',c.b10,'×1.10',pre+' × 1.10',false],
-    ['加成 20%',c.b20,'×1.20',pre+' × 1.20',false],
-    ['加成 10% + 月卡',c.b10m,'×1.15',pre+' × (110% + 5%)',false],
-    ['加成 20% + 月卡',c.b20m,'×1.25',pre+' × (120% + 5%)',false]
-  ].map(b=>'<div class="cell'+(b[4]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+b[3]+' = '+b[2]+'</div></div>').join('');
+    ['月卡 +5%',c.monthly,'105%',true],
+    ['加成 10%',c.b10,'110%',false],
+    ['加成 20%',c.b20,'120%',false],
+    ['加成 10% + 月卡',c.b10m,'115%',false],
+    ['加成 20% + 月卡',c.b20m,'125%',false]
+  ].map(b=>'<div class="cell'+(b[3]?' hi':'')+'"><div class="k">'+b[0]+'<br>基于'+label+'</div><div class="v">'+money(b[1])+'</div><div class="m">'+pre+' × '+b[2]+'</div></div>').join('');
   els.split.innerHTML=[
     ['店铺总收入',num(r.shop),false],['影视作品总收入',num(r.film),false],
     ['关卡培训总收入',num(r.stage),false],['历史最高收入',c.histTotal,true]

@@ -1,8 +1,7 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>角色收入台账</title>
 </head>
 <body>
@@ -154,7 +153,7 @@ button,input{cursor:pointer;font-family:inherit}
       <div class="brand-en">SGZHD</div>
       <button class="add" id="add" type="button">＋ 新增角色</button>
       <div class="label">角色列表</div>
-      <div class="roles" id="roles"></div>
+      <div class="roles" id="roles"><div class="role active" data-select="0" role="button" tabindex="0"><span class="dot"></span><span class="rname">Stella</span><span class="rval">97,227.6</span><button class="del" type="button" data-del="0" title="删除角色">×</button></div><div class="role" data-select="1" role="button" tabindex="0"><span class="dot"></span><span class="rname">Rholyn</span><span class="rval">78,567</span><button class="del" type="button" data-del="1" title="删除角色">×</button></div></div>
 
       <div class="data">
         <div class="data-title">数据存储</div>
@@ -164,7 +163,7 @@ button,input{cursor:pointer;font-family:inherit}
           <button class="databtn" id="importJson" type="button">导入 JSON</button>
         </div>
         <button class="databtn" id="exportHtml" type="button">导出 HTML 快照</button>
-        <label class="auto-row"><input id="autoWrite" type="checkbox"><span>改动后自动写入文件</span></label>
+        <label class="auto-row"><input id="autoWrite" type="checkbox" checked=""><span>改动后自动写入文件</span></label>
         <div class="file-status">
           <span class="status-dot" id="statusDot"></span>
           <span id="statusText">未关联文件 · 点击“保存到文件”选择位置</span>
@@ -175,7 +174,7 @@ button,input{cursor:pointer;font-family:inherit}
 
     <main class="main">
       <div class="top">
-        <h1 class="title"><span id="heading">星野绫</span><small>收入与加成记录 · 输入即实时计算</small></h1>
+        <h1 class="title"><span id="heading">Stella</span><small>收入与加成记录 · 输入即实时计算</small></h1>
         <div class="tools">
           <button class="theme" id="exportExcel" type="button">导出 Excel</button>
           <button class="theme" id="themeBtn" type="button">切换深色</button>
@@ -184,18 +183,18 @@ button,input{cursor:pointer;font-family:inherit}
 
       <section class="card">
         <div class="head"><h3>当前<em>概览</em></h3><span id="overviewNote">加成列以当前净收入为基数 · 叠加按加法</span></div>
-        <div class="kpis" id="kpis"></div>
+        <div class="kpis" id="kpis"><div class="kpi base"><div class="k">当前加成基数</div><div class="v">97,227.6</div><div class="s">当前净收入</div></div><div class="kpi"><div class="k">加成10% 历史最高</div><div class="v">107,277.5</div><div class="s">历史最高 × 110%</div></div><div class="kpi"><div class="k">加成20% 历史最高</div><div class="v">117,030</div><div class="s">历史最高 × 120%</div></div><div class="kpi"><div class="k">当前卡收入</div><div class="v">116,430</div><div class="s">(目前历史最高 - 500万) × 120%</div></div></div>
       </section>
 
       <section class="card">
         <div class="head"><h3>上期与<em>目前</em>记录</h3><span>直接编辑，数值实时联动</span></div>
         <div class="form" id="form">
           <div class="field"><label>角色名</label><input class="input" type="text" data-field="name"></div>
-          <div class="field"><label id="peakLabel">目前历史最高记录（自动）</label><input class="input" type="text" inputmode="decimal" data-field="currentPeak" readonly></div>
+          <div class="field"><label id="peakLabel">目前历史最高记录（自动）</label><input class="input" type="text" inputmode="decimal" data-field="currentPeak" readonly=""></div>
           <div class="field"><label>上期榜单历史最高收入</label><input class="input" type="text" inputmode="decimal" data-field="lastBoardPeak"></div>
           <div class="field"><label>上期日期</label><input class="input" type="date" data-field="lastDate"></div>
           <div class="field"><label>上期增加额</label><input class="input" type="text" inputmode="decimal" data-field="lastGrowth"></div>
-          <div class="field"><label id="netLabel">当前净收入</label><input class="input" type="text" inputmode="decimal" data-field="net" readonly></div>
+          <div class="field"><label id="netLabel">当前净收入 <em>· 加成基数</em></label><input class="input" type="text" inputmode="decimal" data-field="net" readonly=""></div>
         </div>
       </section>
 
@@ -207,19 +206,19 @@ button,input{cursor:pointer;font-family:inherit}
             <button class="basetab" type="button" data-base="peak">以历史最高为基数</button>
           </div>
         </div>
-        <div class="bonus" id="bonus"></div>
+        <div class="bonus" id="bonus"><div class="cell hi"><div class="k">月卡 +5%<br>基于当前净收入</div><div class="v">102,088.98</div><div class="m">当前净收入 × 105%</div></div><div class="cell"><div class="k">加成 10%<br>基于当前净收入</div><div class="v">106,950.36</div><div class="m">当前净收入 × 110%</div></div><div class="cell"><div class="k">加成 20%<br>基于当前净收入</div><div class="v">116,673.12</div><div class="m">当前净收入 × 120%</div></div><div class="cell"><div class="k">加成 10% + 月卡<br>基于当前净收入</div><div class="v">111,811.74</div><div class="m">当前净收入 × 115%</div></div><div class="cell"><div class="k">加成 20% + 月卡<br>基于当前净收入</div><div class="v">121,534.5</div><div class="m">当前净收入 × 125%</div></div></div>
       </section>
 
       <section class="card">
         <div class="head"><h3>历史最高<em>收入</em>分项</h3><span>三项相加得当前收入</span></div>
-        <div class="split splitform" id="splitForm"></div>
-        <div class="split" id="split"></div>
+        <div class="split splitform" id="splitForm"><div class="field"><label>店铺总收入</label><input class="input" type="text" inputmode="decimal" data-field="shop"></div><div class="field"><label>影视作品总收入</label><input class="input" type="text" inputmode="decimal" data-field="film"></div><div class="field"><label>关卡培训总收入</label><input class="input" type="text" inputmode="decimal" data-field="stage"></div></div>
+        <div class="split" id="split"><div class="sc"><div class="k">店铺总收入</div><div class="v">92,600</div></div><div class="sc"><div class="k">影视作品总收入</div><div class="v">4,802</div></div><div class="sc"><div class="k">关卡培训总收入</div><div class="v">121.6</div></div><div class="sc total"><div class="k">历史最高收入</div><div class="v">97,523.6</div></div></div>
       </section>
 
       <section class="card">
         <div class="head"><h3>当前<em>收入</em>分项</h3><span>三项相加得当前总收入</span></div>
-        <div class="split splitform" id="currentSplitForm"></div>
-        <div class="split" id="currentSplit"></div>
+        <div class="split splitform" id="currentSplitForm"><div class="field"><label>店铺总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentShop"></div><div class="field"><label>影视作品总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentFilm"></div><div class="field"><label>关卡培训总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentStage"></div></div>
+        <div class="split" id="currentSplit"><div class="sc"><div class="k">店铺总收入</div><div class="v">92,300</div></div><div class="sc"><div class="k">影视作品总收入</div><div class="v">4,806</div></div><div class="sc"><div class="k">关卡培训总收入</div><div class="v">121.6</div></div><div class="sc total"><div class="k">当前总收入</div><div class="v">97,227.6</div></div></div>
       </section>
 
       <section class="card">
@@ -231,7 +230,7 @@ button,input{cursor:pointer;font-family:inherit}
               <th>目前历史最高记录</th><th>月卡+5%后历史最高</th><th>当前净收入</th>
               <th>月卡 +5%</th><th>加成10%</th><th>加成20%</th><th>加成10%+月卡</th><th>加成20%+月卡</th>
             </tr></thead>
-            <tbody id="tbody"></tbody>
+            <tbody id="tbody"><tr data-select="0" class="sel"><td>Stella</td><td>91,800</td><td>2026-12-22</td><td>5,725</td><td>97,525</td><td>102,401.25</td><td>97,227.6</td><td>102,088.98</td><td>106,950.36</td><td>116,673.12</td><td>111,811.74</td><td>121,534.5</td></tr><tr data-select="1" class=""><td>Rholyn</td><td>74,300</td><td>2026-12-16</td><td>4,641</td><td>78,941</td><td>82,888.05</td><td>78,567</td><td>82,495.35</td><td>86,423.7</td><td>94,280.4</td><td>90,352.05</td><td>98,208.75</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -239,7 +238,7 @@ button,input{cursor:pointer;font-family:inherit}
   </div>
 </div>
 
-<script id="embedded-state" type="application/json">null</script>
+<script id="embedded-state" type="application/json">{"snapshotId":"my0asu9z46nou","theme":"light","baseMode":"net","selected":0,"records":[{"name":"Stella","lastBoardPeak":91800,"lastDate":"2026-12-22","lastGrowth":5725,"currentPeak":97525,"net":97227.6,"shop":92600,"film":4802,"stage":121.6,"currentShop":92300,"currentFilm":4806,"currentStage":121.6},{"name":"Rholyn","lastBoardPeak":74300,"lastDate":"2026-12-16","lastGrowth":4641,"currentPeak":78941,"net":78567,"shop":76300,"film":2554,"stage":100,"currentShop":75900,"currentFilm":2564,"currentStage":103}]}</script>
 <script>
 (function(){
 const BASE_KEY='incomeLedger_v1';
@@ -657,5 +656,7 @@ renderAll();
 initFileHandle();
 })();
 </script>
-</body>
-</html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;261e52bcbaf04ee88c056ad9a59d50f3&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+</body></html>

@@ -346,12 +346,13 @@ function renderInputs(){
   els.baseTabs.querySelectorAll('[data-base]').forEach(b=>{b.classList.toggle('on',b.dataset.base===state.baseMode);});
 }
 function renderComputed(){
-  const r=cur(),c=calc(r),net=num(r.net);
+  const r=cur(),c=calc(r),net=num(r.net),peak=num(r.currentPeak);
+  const cardIncome=(peak-500)*1.2;
   els.kpis.innerHTML=[
     ['当前加成基数',money(c.base),state.baseMode==='net'?'净收入':'目前历史最高记录',true],
-    ['月卡 +5% 后历史最高',money(c.monthlyPeak),'历史最高 × 1.05',false],
-    ['净收入',money(net),'手动录入',state.baseMode==='net'],
-    ['上期增加额',money(num(r.lastGrowth)),'截至 '+r.lastDate,false]
+    ['加成10% 历史最高',money(peak*1.10),'历史最高 × 1.10',false],
+    ['加成20% 历史最高',money(peak*1.20),'历史最高 × 1.20',false],
+    ['当前应卡收入',money(cardIncome),'(目前历史最高 - 500) × 1.2',false]
   ].map(k=>'<div class="kpi'+(k[3]?' base':'')+'"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
   const label=state.baseMode==='net'?'净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'净收入':'历史最高';
@@ -517,8 +518,11 @@ function exportCsv(){
 function exportExcel(){
   const detail=[['项目','数值'],['角色名',cur().name],['加成基数来源',state.baseMode==='net'?'净收入':'目前历史最高记录']];
   const c=calc(cur());
+  const peak=num(cur().currentPeak);
   detail.push(['上期榜单历史最高收入',num(cur().lastBoardPeak)],['上期日期',cur().lastDate],
-    ['上期增加额',num(cur().lastGrowth)],['目前历史最高记录',num(cur().currentPeak)],
+    ['上期增加额',num(cur().lastGrowth)],['目前历史最高记录',peak],
+    ['加成10% 历史最高',peak*1.10],['加成20% 历史最高',peak*1.20],
+    ['当前应卡收入',(peak-500)*1.2],
     ['月卡+5%后历史最高',c.monthlyPeak],['净收入',num(cur().net)],
     ['店铺总收入',num(cur().shop)],['影视作品总收入',num(cur().film)],['关卡培训总收入',num(cur().stage)],
     ['当前收入',c.curr],['月卡 +5%',c.monthly],['加成 10%',c.b10],['加成 20%',c.b20],

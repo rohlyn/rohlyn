@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{
 --primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
@@ -16,19 +17,19 @@ button,select,input[type=range]{cursor:pointer}
 <div id="app" class="dark" style="width:100%;padding:14px;border-radius:14px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.45;transition:background .2s,color .2s;">
   <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
     <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:3px;">
-      <span style="font-size:17px;font-weight:600;letter-spacing:.02em;">鬼屋台账 · 加点测算</span>
+      <span style="font-size:17px;font-weight:600;letter-spacing:.02em;"><i class="fa-solid fa-ghost" style="color:var(--gold);margin-right:8px;"></i>鬼屋台账 · 加点测算</span>
       <span class="muted" style="font-size:11px;">比值越大越划算 · 同类增量相同，本质是比谁消耗更低</span>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
       <span id="saveStatus" class="muted" style="font-size:11px;"></span>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-        <button id="saveFileBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">保存到文件</button>
-        <button id="exportExcelBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导出 Excel</button>
-        <button id="exportHtmlBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">HTML 快照</button>
-        <button id="exportJsonBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导出 JSON</button>
-        <button id="importBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导入 JSON</button>
+        <button id="saveFileBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-floppy-disk ico"></i>保存到文件</button>
+        <button id="exportExcelBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-excel ico"></i>导出 Excel</button>
+        <button id="exportHtmlBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-code ico"></i>HTML 快照</button>
+        <button id="exportJsonBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-export ico"></i>导出 JSON</button>
+        <button id="importBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-import ico"></i>导入 JSON</button>
         <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
-        <button id="themeBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">切换浅色</button>
+        <button id="themeBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-sun ico"></i>切换浅色</button>
       </div>
     </div>
   </div>
@@ -38,8 +39,8 @@ button,select,input[type=range]{cursor:pointer}
       <span class="muted" style="font-size:11px;min-width:48px;">角色数据</span>
       <div id="rolePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-        <button id="addRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">+ 新增角色</button>
-        <button id="copyRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">复制当前角色</button>
+        <button id="addRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">新增角色</button>
+        <button id="copyRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">复制角色</button>
         <button id="renameRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">重命名</button>
         <button id="delRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">删除角色</button>
         <span id="roleCount" class="muted" style="font-size:11px;margin-left:2px;"></span>
@@ -55,7 +56,7 @@ button,select,input[type=range]{cursor:pointer}
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span class="muted" style="font-size:11px;min-width:48px;">场景筛选</span>
       <div id="scenePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      <button id="resetBtn" type="button" class="btn" style="margin-left:auto;height:26px;padding:0 10px;font-size:11px;">恢复当前角色初始消耗</button>
+      <button id="resetBtn" type="button" class="btn" style="margin-left:auto;height:26px;padding:0 10px;font-size:11px;"><i class="fa-solid fa-rotate-left ico"></i>恢复当前角色初始消耗</button>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span class="muted" style="font-size:11px;min-width:48px;">类别筛选</span>
@@ -65,7 +66,7 @@ button,select,input[type=range]{cursor:pointer}
 
   <div class="card" style="border-radius:10px;padding:14px 16px;margin-bottom:12px;">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <span class="badge" style="font-size:11px;">下一步加点指引</span>
+      <span class="badge" style="font-size:11px;"><i class="fa-solid fa-star ico"></i>下一步加点指引</span>
       <span id="guideScope" class="muted" style="font-size:11px;"></span>
     </div>
     <div id="hero" style="font-size:18px;font-weight:600;margin-bottom:8px;"></div>
@@ -73,11 +74,11 @@ button,select,input[type=range]{cursor:pointer}
     <div id="heroTip" class="tip" style="font-size:12px;padding:8px 10px;border-radius:6px;"></div>
   </div>
 
-  <div style="font-size:12px;font-weight:600;margin-bottom:8px;">当前概览</div>
+  <div style="font-size:12px;font-weight:600;margin-bottom:8px;"><i class="fa-solid fa-chart-simple ico"></i>当前概览</div>
   <div id="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;"></div>
 
   <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-    <div style="font-size:12px;font-weight:600;">全部项目加点计划 <span id="countLabel" class="muted" style="font-weight:400;font-size:11px;"></span></div>
+    <div style="font-size:12px;font-weight:600;"><i class="fa-solid fa-table-list ico"></i>全部项目加点计划 <span id="countLabel" class="muted" style="font-weight:400;font-size:11px;"></span></div>
     <span class="muted" style="font-size:11px;">按当前角色与排序 · 点击「消耗」可直接修改并实时重算</span>
   </div>
   <div class="card" style="border-radius:10px;overflow:hidden;">
@@ -96,7 +97,7 @@ button,select,input[type=range]{cursor:pointer}
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <button id="expandBtn" type="button" class="btn" style="margin-top:10px;height:30px;padding:0 12px;font-size:12px;">展开全部</button>
+  <button id="expandBtn" type="button" class="btn" style="margin-top:10px;height:30px;padding:0 12px;font-size:12px;"><i class="fa-solid fa-angles-down ico"></i>展开全部</button>
 </div>
 <style>
 #app.dark{
@@ -114,12 +115,14 @@ background:var(--bg);color:var(--tx);
 background:var(--bg);color:var(--tx);
 }
 #app .muted{color:var(--muted);}
+#app .ico{width:13px;text-align:center;display:inline-block;font-size:11px;}
+#app .tag .ico,#app .badge .ico{width:12px;font-size:10px;}
 #app .panel{background:var(--panel);border:1px solid var(--line);}
 #app .card{background:var(--card);border:1px solid var(--line);}
 #app .thead{background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line2);}
-#app .btn{height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--tx);font-size:12px;font-weight:500;transition:background .15s,border-color .15s;}
+#app .btn{height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--tx);font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,border-color .15s;}
 #app .btn:hover{background:var(--hover);border-color:var(--gold-line);}
-#app .pill{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500;transition:background .15s,color .15s,border-color .15s;}
+#app .pill{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s,border-color .15s;}
 #app .pill:hover{background:var(--hover);color:var(--tx);}
 #app .pill.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line);}
 #app .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:600;}
@@ -399,7 +402,7 @@ function renderRolePills(){
 function render(){
   const app=document.getElementById("app");
   app.className=state.dark?"dark":"light";
-  document.getElementById("themeBtn").textContent=state.dark?"切换浅色":"切换深色";
+  document.getElementById("themeBtn").innerHTML=state.dark?'<i class="fa-solid fa-sun ico"></i>切换浅色':'<i class="fa-solid fa-moon ico"></i>切换深色';
   renderRolePills();
   document.getElementById("metricPills").replaceChildren(...METRICS.map(([k,l])=>pill(l,state.metric===k,()=>{state.metric=k;render();})));
   document.getElementById("scenePills").replaceChildren(...SCENES.map(s=>pill(s,state.scene===s,()=>{state.scene=s;render();})));
@@ -435,12 +438,12 @@ function render(){
 
   document.getElementById("countLabel").textContent="共 "+sorted.length+" 项";
   const shown=state.expand?sorted:sorted.slice(0,10);
-  document.getElementById("expandBtn").textContent=state.expand?"收起榜单":"展开全部 "+sorted.length+" 项";
-  document.getElementById("expandBtn").style.display=sorted.length>10?"inline-block":"none";
+  document.getElementById("expandBtn").innerHTML=state.expand?'<i class="fa-solid fa-angles-up ico"></i>收起榜单':'<i class="fa-solid fa-angles-down ico"></i>展开全部 '+sorted.length+" 项";
+  document.getElementById("expandBtn").style.display=sorted.length>10?"inline-flex":"none";
   document.getElementById("rows").innerHTML=shown.map(x=>{
     const rank=sorted.indexOf(x)+1;
     const isTop=rank===1;
-    const badge=isTop?'<span class="tag on">最划算</span>':'<span class="tag">—</span>';
+    const badge=isTop?'<span class="tag on"><i class="fa-solid fa-star ico"></i>最划算</span>':'<span class="tag">—</span>';
     return '<tr class="row'+(isTop?" top":"")+'">'+
       '<td style="padding:8px;color:var(--muted);" class="num">'+rank+'</td>'+
       '<td style="padding:8px;"><div style="font-weight:'+(isTop?"600":"500")+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+x[0]+'</div><div class="muted" style="font-size:10px;">'+x[1]+' · '+x[2]+'</div></td>'+

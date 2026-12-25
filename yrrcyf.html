@@ -168,11 +168,23 @@ td.mix{color:var(--warn)}
 .colorDot.c2{background:#58B2DC}
 td.colorCell{text-align:center}
 @media(max-width:740px){.grid,.guide,.calcGrid{grid-template-columns:1fr}.artistList{max-height:180px}}
+.roleBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--panel);border:.5px solid var(--line);border-radius:12px}
+.roleBar .roleNow{font-size:12px;color:var(--muted);margin-right:auto}
+.roleBar .roleNow b{color:var(--accent);font-weight:600}
+.roleBar select,.roleBar button{height:30px;font-size:11px}
 </style>
 <div id="ledger">
   <div class="top">
     <div class="brand"><span class="mark">S G Z H D</span><h2>艺人台账 · 人才缘分</h2><span class="sub" id="fileLabel">加点测算</span></div>
     <div class="tools"><button class="btnP" data-act="add">＋ 新增艺人</button><button data-act="theme">切换浅色</button></div>
+  </div>
+  <div class="roleBar">
+    <span class="roleNow">当前角色：<b id="roleName">默认角色</b></span>
+    <select id="roleSel" aria-label="选择角色"></select>
+    <button type="button" data-act="roleAdd">＋ 新增角色</button>
+    <button type="button" data-act="roleCopy">复制当前角色</button>
+    <button type="button" data-act="roleRename">重命名</button>
+    <button type="button" data-act="roleDel">删除</button>
   </div>
   <div class="grid">
     <div class="side">
@@ -188,15 +200,15 @@ td.colorCell{text-align:center}
         <button class="btnP wideBtn" data-act="save">保存到文件</button>
         <div class="groupLabel">导出与导入</div>
         <div class="actGrid">
-          <button class="actBtn" data-act="excel"><b>导出 Excel</b><small>含指引与公式</small></button>
-          <button class="actBtn" data-act="html"><b>HTML 快照</b><small>离线可用</small></button>
-          <button class="actBtn" data-act="json"><b>导出 JSON</b><small>数据备份</small></button>
-          <button class="actBtn" data-act="import"><b>导入 JSON</b><small>恢复数据</small></button>
+          <button class="actBtn" data-act="excel"><b>导出 Excel</b><small>按角色分表 · 含公式</small></button>
+          <button class="actBtn" data-act="html"><b>HTML 快照</b><small>含全部角色 · 离线可用</small></button>
+          <button class="actBtn" data-act="json"><b>导出 JSON</b><small>全角色备份</small></button>
+          <button class="actBtn" data-act="import"><b>导入 JSON</b><small>合并或恢复角色</small></button>
         </div>
         <div class="groupLabel">自动保存</div>
         <label class="switchRow"><span>改动后自动写入文件</span><input id="autoBox" type="checkbox" checked /><span class="sw"></span></label>
         <div class="status" id="saveStatus"><span class="dot"></span><span id="saveText">未关联文件 · 点击"保存到文件"选择位置</span></div>
-        <button class="linkBtn" data-act="reset">恢复原表初始数据</button>
+        <button class="linkBtn" data-act="reset">恢复当前角色初始数据</button>
         <div class="note">铺天盖地/人人皆知消耗比 = 净收入 ÷ 升级消耗。两档相等即平衡；等价铺天盖地消耗 = 人人皆知消耗 × 铺天盖地净收入 ÷ 人人皆知净收入。</div>
         <input id="importFile" type="file" accept=".json,application/json" style="display:none" />
       </div>
@@ -285,6 +297,59 @@ const cName=['金色','紫色','蓝色'];const cHex=['#E8B84B','#B481BB','#58B2D
 const cfg={c10:1.1,c20:1.2};
 let data=clone();
 let sel=0,filter='all',cfilter='all',q='',fileHandle=null,rem=0,abDisp=0;
+const LS_KEY='sgzhd_ledger_roles_v1';
+const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function freshRole(){return {data:clone(),cfg:{c10:1.1,c20:1.2},rem:0,ab:{cur:'',next:'',cnt:'3',per:''},sel:0,filter:'all',cfilter:'all',q:'',auto:true};}
+function loadRoles(){
+  try{const o=JSON.parse(localStorage.getItem(LS_KEY));if(o&&o.roles&&o.active&&o.roles[o.active])return o;}catch(e){}
+  const r={active:'默认角色',roles:{'默认角色':freshRole()}};
+  try{localStorage.setItem(LS_KEY,JSON.stringify(r));}catch(e){}
+  return r;
+}
+let roles=loadRoles();
+function saveRoles(){try{localStorage.setItem(LS_KEY,JSON.stringify(roles));}catch(e){}}
+function captureRole(){
+  const r=roles.roles[roles.active];
+  r.data=data;r.cfg={c10:cfg.c10,c20:cfg.c20};r.rem=rem;
+  r.ab={cur:el('abCur').value,next:el('abNext').value,cnt:el('abCnt').value,per:el('abPer').value};
+  r.sel=sel;r.filter=filter;r.cfilter=cfilter;r.q=q;r.auto=el('autoBox').checked;
+  saveRoles();
+}
+function refreshRoleBar(){
+  el('roleName').textContent=roles.active;
+  el('roleSel').innerHTML=Object.keys(roles.roles).map(n=>'<option value="'+escHtml(n)+'"'+(n===roles.active?' selected':'')+'>'+escHtml(n)+'</option>').join('');
+}
+function applyRole(name){
+  if(!roles.roles[name])return;
+  roles.active=name;const r=roles.roles[name];
+  data=r.data;cfg.c10=r.cfg.c10;cfg.c20=r.cfg.c20;rem=r.rem;
+  sel=Math.min(r.sel||0,Math.max(0,data.length-1));filter=r.filter||'all';cfilter=r.cfilter||'all';q=r.q||'';
+  el('abCur').value=r.ab.cur||'';el('abNext').value=r.ab.next||'';el('abCnt').value=r.ab.cnt||'3';el('abPer').value=r.ab.per||'';
+  el('remPoints').value=rem?String(rem):'';el('sideSearch').value=q;el('autoBox').checked=r.auto!==false;
+  document.querySelectorAll('[data-cfg]').forEach(x=>{x.value=cfg[x.dataset.cfg];});
+  document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('on',p.dataset.filter===filter));
+  document.querySelectorAll('.cPill').forEach(p=>p.classList.toggle('on',p.dataset.cfilter===cfilter));
+  document.title='艺人 · 人才缘分 · '+name;
+  refreshRoleBar();saveRoles();render();
+}
+function cloneObj(o){return JSON.parse(JSON.stringify(o));}
+function addRole(copy){
+  const n=(prompt(copy?'新角色名（复制当前角色全部数据）：':'新角色名：',copy?roles.active+' 副本':'')||'').trim();
+  if(!n)return;if(roles.roles[n]){setStatus('角色名已存在','error');return;}
+  captureRole();roles.roles[n]=copy?cloneObj(roles.roles[roles.active]):freshRole();
+  applyRole(n);setStatus('已'+(copy?'复制':'新增')+'角色「'+n+'」 · '+now(),'saved');
+}
+function renameRole(){
+  const old=roles.active,n=(prompt('重命名角色：',old)||'').trim();
+  if(!n||n===old)return;if(roles.roles[n]){setStatus('角色名已存在','error');return;}
+  captureRole();roles.roles[n]=roles.roles[old];delete roles.roles[old];applyRole(n);
+  setStatus('已重命名为「'+n+'」','saved');
+}
+function delRole(){
+  const ns=Object.keys(roles.roles);if(ns.length<=1){setStatus('至少保留一个角色','warn');return;}
+  const n=roles.active;if(!confirm('确定删除角色「'+n+'」的全部数据？此操作不可撤销。'))return;
+  delete roles.roles[n];applyRole(ns.find(x=>x!==n));setStatus('已删除角色「'+n+'」','saved');
+}
 const nf=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
 const nf3=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:3});
 const nf4=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:4});
@@ -310,9 +375,12 @@ const el=id=>document.getElementById(id);
 const now=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false});
 function setStatus(text,kind){el('saveStatus').className='status '+(kind||'');el('saveText').textContent=text;}
 function exportFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function payload(){return JSON.stringify({version:7,app:'艺人台账 · 人才缘分',savedAt:new Date().toISOString(),cfg:cfg,rem:rem,ab:{cur:el('abCur').value,next:el('abNext').value,cnt:el('abCnt').value,per:el('abPer').value},data:data},null,2);}
+function payload(){captureRole();
+  return JSON.stringify({version:8,app:'艺人台账 · 人才缘分',savedAt:new Date().toISOString(),active:roles.active,roles:roles.roles},null,2);
+}
 async function writeHandle(){if(!fileHandle)return false;const w=await fileHandle.createWritable();await w.write(payload());await w.close();return true;}
 async function autoSave(){
+  captureRole();
   if(!el('autoBox').checked)return;
   if(fileHandle){
     setStatus('正在自动写入 '+fileHandle.name+'…','saving');
@@ -341,51 +409,64 @@ async function saveToFile(){
 }
 function exportHtmlSnapshot(){
   const lt='<';
-  const styleText=el('ledgerStyle').textContent;
+  captureRole();
   let scriptText=el('ledgerScript').textContent;
-  const s1=scriptText.indexOf('const seed=['),e1=scriptText.indexOf('];',s1);
-  if(s1>=0&&e1>s1)scriptText=scriptText.slice(0,s1)+'const seed='+JSON.stringify(data.map(r=>[r.name,r.aCost,r.aIncome,r.bCost,r.bIncome,r.aBonus,r.bBonus,r.color||0]))+scriptText.slice(e1+1);
-  const s0=scriptText.indexOf('const clone='),e0=scriptText.indexOf(';\n',s0);
-  if(s0>=0&&e0>s0)scriptText=scriptText.slice(0,s0)+'const clone=()=>seed.map(r=>({name:r[0],aCost:r[1],aIncome:r[2],bCost:r[3],bIncome:r[4],aBonus:r[5]||1,bBonus:r[6]||1,color:r[7]||0}))'+scriptText.slice(e0);
-  const s2=scriptText.indexOf('const cfg={'),e2=scriptText.indexOf('};',s2);
-  if(s2>=0&&e2>s2)scriptText=scriptText.slice(0,s2)+'const cfg='+JSON.stringify(cfg)+scriptText.slice(e2+1);
-  scriptText=scriptText.replace("let sel=0,filter='all',cfilter='all',q='',fileHandle=null,rem=0,abDisp=0;","let sel=0,filter='all',cfilter='all',q='',fileHandle=null,rem=Number((document.getElementById('remPoints')||{}).value)||0,abDisp=0;");
+  scriptText=scriptText.replace('let roles=loadRoles();','let roles='+JSON.stringify({active:roles.active,roles:roles.roles})+';');
   ['remPoints','abCur','abNext','abCnt','abPer'].forEach(id=>{const x=root.querySelector('#'+id);if(x)x.setAttribute('value',x.value);});
-  const markup=root.outerHTML;
-  const doc=[lt+'!doctype html>',lt+'html lang="zh-CN">',lt+'head>',lt+'meta charset="utf-8">',lt+'title>艺人台账 · 人才缘分 · 快照'+lt+'/title>',lt+'style id="ledgerStyle">'+styleText+lt+'/style>',lt+'/head>',lt+'body style="margin:0;background:#221E1B;padding:16px;font-family:ui-sans-serif,system-ui;">',markup,lt+'script id="ledgerScript">'+scriptText+lt+'/script>',lt+'/body>',lt+'/html>'].join('\n');
+  const doc=[lt+'!doctype html>',lt+'html lang="zh-CN">',lt+'head>',lt+'meta charset="utf-8">',lt+'title>艺人台账 · 人才缘分 · 快照'+lt+'/title>',lt+'style id="ledgerStyle">'+el('ledgerStyle').textContent+lt+'/style>',lt+'/head>',lt+'body style="margin:0;background:#221E1B;padding:16px;font-family:ui-sans-serif,system-ui;">',root.outerHTML,lt+'script id="ledgerScript">'+scriptText+lt+'/script>',lt+'/body>',lt+'/html>'].join('\n');
   exportFile('艺人台账 · 人才缘分快照.html',doc,'text/html;charset=utf-8');
-  setStatus('已导出 HTML 快照 · 含 '+data.length+' 位艺人与加点指引 · '+now(),'saved');
+  setStatus('已导出 HTML 快照 · 含 '+Object.keys(roles.roles).length+' 个角色 · '+now(),'saved');
 }
 function exportExcel(){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const head=['艺人名单','颜色','铺天盖地消耗','铺天盖地显示收入','铺天盖地档位系数','人人皆知消耗','人人皆知显示收入','人人皆知档位系数','铺天盖地净收入','人人皆知净收入','铺天盖地消耗比','人人皆知消耗比','等价铺天盖地消耗','建议加点','目标消耗','需加点数'];
   const cell=(v,f)=>'<Cell'+(f?' ss:Formula="'+f+'"':'')+'><Data ss:Type="'+(typeof v==='number'?'Number':'String')+'">'+esc(v)+'</Data></Cell>';
-  const rows=['<Row>'+head.map(h=>cell(h)).join('')+'</Row>'];
-  data.forEach((r,i)=>{
-    const n=i+2,c=calc(r);
-    const advice=c.side==='A'?'铺天盖地':c.side==='B'?'人人皆知':'已平衡';
-    const tcost=c.side==='A'?c.targetA:c.side==='B'?c.targetB:'';
-    const dn=c.side==='ok'?0:Math.max(0,c.delta);
-    rows.push('<Row>'+[cell(r.name),cell(cName[r.color||0]||'金色'),cell(r.aCost),cell(r.aIncome),cell(c.fa),cell(r.bCost),cell(r.bIncome),cell(c.fb),
-      cell(Number(c.na.toFixed(6)),'=D'+n+'/E'+n),cell(Number(c.nb.toFixed(6)),'=G'+n+'/H'+n),
-      cell(Number(c.ra.toFixed(6)),'=I'+n+'/C'+n),cell(Number(c.rb.toFixed(6)),'=J'+n+'/F'+n),
-      cell(Number(c.H.toFixed(6)),'=I'+n+'/L'+n),cell(advice),cell(tcost),cell(Number(dn.toFixed(6)))].join('')+'</Row>');
-  });
-  const xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="艺人测算"><Table>'+rows.join('')+'</Table></Worksheet></Workbook>';
+  captureRole();
+  const bak={c10:cfg.c10,c20:cfg.c20},used={};
+  const sheets=Object.keys(roles.roles).map((rname,si)=>{
+    const role=roles.roles[rname];cfg.c10=role.cfg.c10;cfg.c20=role.cfg.c20;
+    const rows=['<Row>'+head.map(h=>cell(h)).join('')+'</Row>'];
+    role.data.forEach((r,i)=>{
+      const n=i+2,c=calc(r);
+      const advice=c.side==='A'?'铺天盖地':c.side==='B'?'人人皆知':'已平衡';
+      const tcost=c.side==='A'?c.targetA:c.side==='B'?c.targetB:'';
+      const dn=c.side==='ok'?0:Math.max(0,c.delta);
+      rows.push('<Row>'+[cell(r.name),cell(cName[r.color||0]||'金色'),cell(r.aCost),cell(r.aIncome),cell(c.fa),cell(r.bCost),cell(r.bIncome),cell(c.fb),
+        cell(Number(c.na.toFixed(6)),'=D'+n+'/E'+n),cell(Number(c.nb.toFixed(6)),'=G'+n+'/H'+n),
+        cell(Number(c.ra.toFixed(6)),'=I'+n+'/C'+n),cell(Number(c.rb.toFixed(6)),'=J'+n+'/F'+n),
+        cell(Number(c.H.toFixed(6)),'=I'+n+'/L'+n),cell(advice),cell(tcost),cell(Number(dn.toFixed(6)))].join('')+'</Row>');
+    });
+    const base=(rname.replace(/[\\/?*[\]:]/g,'_')||'角色'+(si+1)).slice(0,27);
+    let sn=base,k=2;while(used[sn])sn=base+'('+(k++)+')';used[sn]=1;
+    return '<Worksheet ss:Name="'+esc(sn)+'"><Table>'+rows.join('')+'</Table></Worksheet>';
+  }).join('');
+  cfg.c10=bak.c10;cfg.c20=bak.c20;
+  const xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+sheets+'</Workbook>';
   exportFile('艺人测算表.xls',xml,'application/vnd.ms-excel;charset=utf-8');
-  setStatus('已导出 Excel（含自定义系数与加点公式） · '+now(),'saved');
+  setStatus('已导出 Excel（'+Object.keys(roles.roles).length+' 个角色分表 · 含公式） · '+now(),'saved');
 }
 function importJson(text){
   let obj;try{obj=JSON.parse(text);}catch(err){setStatus('导入失败：JSON 格式无效','error');return;}
+  captureRole();
+  if(obj&&obj.roles&&typeof obj.roles==='object'&&Object.keys(obj.roles).length){
+    let n=0;
+    for(const k of Object.keys(obj.roles)){
+      let name=k,i=2;while(roles.roles[name])name=k+' (导入'+(i++)+')';
+      roles.roles[name]={...freshRole(),...obj.roles[k]};n++;
+    }
+    applyRole(roles.active);setStatus('已合并导入 '+n+' 个角色 · '+now(),'saved');autoSave();return;
+  }
   const arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.data)?obj.data:null);
   if(!arr||!arr.length){setStatus('导入失败：未找到艺人数据数组','error');return;}
-  if(obj.cfg)for(const k in cfg){if(Number.isFinite(Number(obj.cfg[k]))&&Number(obj.cfg[k])>0)cfg[k]=Number(obj.cfg[k]);}
-  document.querySelectorAll('[data-cfg]').forEach(x=>{x.value=cfg[x.dataset.cfg];});
-  data=arr.map((x,i)=>({name:String(x.name||'未命名'),aCost:Number(x.aCost)||0,aIncome:Number(x.aIncome)||0,bCost:Number(x.bCost)||0,bIncome:Number(x.bIncome)||0,aBonus:x.aBonus===undefined?1:x.aBonus,bBonus:x.bBonus===undefined?1:x.bBonus,color:x.color===undefined?(i<13?0:i<28?1:2):Number(x.color)}));
-  rem=Math.max(0,Number(obj.rem)||0);el('remPoints').value=rem?String(rem):'';
-  if(obj.ab){for(const k of ['cur','next','cnt','per']){const t=el('ab'+k.charAt(0).toUpperCase()+k.slice(1));if(t&&obj.ab[k]!==undefined)t.value=obj.ab[k];}}
-  sel=0;render();autoSave();
-  if(!fileHandle)setStatus('已导入 '+data.length+' 位艺人 · '+now(),'saved');
+  const base=(obj&&obj.app)?obj.app:'导入角色';
+  let name=base,i=2;while(roles.roles[name])name=base+' (导入'+(i++)+')';
+  const role=freshRole();
+  role.data=arr.map((x,i)=>({name:String(x.name||'未命名'),aCost:Number(x.aCost)||0,aIncome:Number(x.aIncome)||0,bCost:Number(x.bCost)||0,bIncome:Number(x.bIncome)||0,aBonus:x.aBonus===undefined?1:x.aBonus,bBonus:x.bBonus===undefined?1:x.bBonus,color:x.color===undefined?(i<13?0:i<28?1:2):Number(x.color)}));
+  if(obj.cfg)for(const k in role.cfg){if(Number.isFinite(Number(obj.cfg[k]))&&Number(obj.cfg[k])>0)role.cfg[k]=Number(obj.cfg[k]);}
+  role.rem=Math.max(0,Number(obj.rem)||0);
+  if(obj.ab)for(const k of ['cur','next','cnt','per'])if(obj.ab[k]!==undefined)role.ab[k]=obj.ab[k];
+  roles.roles[name]=role;applyRole(name);
+  setStatus('已导入旧版数据为新角色「'+name+'」 · '+now(),'saved');autoSave();
 }
 function visible(){return data.map((r,i)=>({r,i})).filter(({r})=>{
   if(q&&!r.name.toLowerCase().includes(q.toLowerCase()))return false;
@@ -483,7 +564,11 @@ root.addEventListener('click',e=>{
   const act=t.dataset.act;
   if(act==='add'){data.push({name:'新艺人'+(data.length+1),aCost:100,aIncome:5000,bCost:500,bIncome:25000,aBonus:1,bBonus:1,color:cfilter==='all'?0:Number(cfilter)});sel=data.length-1;render();autoSave();}
   else if(act==='theme'){const light=root.classList.toggle('light');t.textContent=light?'切换深色':'切换浅色';}
-  else if(act==='reset'){data=clone();sel=0;render();autoSave();if(!fileHandle)setStatus('已恢复原表 34 位艺人 · '+now(),'idle');}
+  else if(act==='reset'){if(!confirm('仅把角色「'+roles.active+'」恢复为原表初始数据？其他角色不受影响。'))return;data=clone();sel=0;captureRole();render();autoSave();setStatus('已恢复角色「'+roles.active+'」为原表初始数据 · '+now(),'idle');}
+  else if(act==='roleAdd'){addRole(false);}
+  else if(act==='roleCopy'){addRole(true);}
+  else if(act==='roleRename'){renameRole();}
+  else if(act==='roleDel'){delRole();}
   else if(act==='save'){saveToFile();}
   else if(act==='json'){exportFile('艺人测算表.json',payload(),'application/json;charset=utf-8');setStatus('已导出 JSON · '+now(),'saved');}
   else if(act==='import'){el('importFile').click();}
@@ -502,7 +587,9 @@ el('editName').addEventListener('input',e=>{data[sel].name=e.target.value;render
 document.querySelectorAll('[data-cell]').forEach(inp=>inp.addEventListener('input',e=>{const v=Number(e.target.value);data[sel][inp.dataset.cell]=Number.isFinite(v)?v:0;render();autoSave();}));
 document.querySelectorAll('[data-bonus]').forEach(selEl=>selEl.addEventListener('change',e=>{data[sel][selEl.dataset.bonus]=e.target.value;render();autoSave();}));
 document.querySelectorAll('[data-cfg]').forEach(inp=>inp.addEventListener('input',e=>{const v=Number(e.target.value);if(Number.isFinite(v)&&v>0){cfg[inp.dataset.cfg]=v;render();autoSave();}}));
-render();
+root.addEventListener('change',e=>{if(e.target.id==='roleSel'){captureRole();applyRole(e.target.value);}});
+applyRole(roles.active);
+autoSave();
 })();
 </script><script data-tabbit-widget-diagnostics="true">
 (function(){

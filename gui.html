@@ -1,0 +1,558 @@
+<style>
+:root{
+--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
+--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
+--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
+--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);
+--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);
+--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-16:rgba(0,0,0,.16);
+--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.35);--intensity-60:rgba(0,0,0,.6);
+--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+button,select,input[type=range]{cursor:pointer}
+</style>
+<div id="app" class="dark" style="width:100%;padding:14px;border-radius:14px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.45;transition:background .2s,color .2s;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:3px;">
+      <span style="font-size:17px;font-weight:600;letter-spacing:.02em;">鬼屋台账 · 加点测算</span>
+      <span class="muted" style="font-size:11px;">比值越大越划算 · 同类增量相同，本质是比谁消耗更低</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+      <span id="saveStatus" class="muted" style="font-size:11px;"></span>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="saveFileBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">保存到文件</button>
+        <button id="exportExcelBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导出 Excel</button>
+        <button id="exportHtmlBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">HTML 快照</button>
+        <button id="exportJsonBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导出 JSON</button>
+        <button id="importBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">导入 JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
+        <button id="themeBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">切换浅色</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:11px;min-width:48px;">角色数据</span>
+      <div id="rolePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <button id="addRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">+ 新增角色</button>
+        <button id="copyRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">复制当前角色</button>
+        <button id="renameRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">重命名</button>
+        <button id="delRoleBtn" type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;">删除角色</button>
+        <span id="roleCount" class="muted" style="font-size:11px;margin-left:2px;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:11px;min-width:48px;">排序指标</span>
+      <div id="metricPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:11px;min-width:48px;">场景筛选</span>
+      <div id="scenePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <button id="resetBtn" type="button" class="btn" style="margin-left:auto;height:26px;padding:0 10px;font-size:11px;">恢复当前角色初始消耗</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:11px;min-width:48px;">类别筛选</span>
+      <div id="kindPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span class="badge" style="font-size:11px;">下一步加点指引</span>
+      <span id="guideScope" class="muted" style="font-size:11px;"></span>
+    </div>
+    <div id="hero" style="font-size:18px;font-weight:600;margin-bottom:8px;"></div>
+    <div id="heroStats" style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:10px;"></div>
+    <div id="heroTip" class="tip" style="font-size:12px;padding:8px 10px;border-radius:6px;"></div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;margin-bottom:8px;">当前概览</div>
+  <div id="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;"></div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <div style="font-size:12px;font-weight:600;">全部项目加点计划 <span id="countLabel" class="muted" style="font-weight:400;font-size:11px;"></span></div>
+    <span class="muted" style="font-size:11px;">按当前角色与排序 · 点击「消耗」可直接修改并实时重算</span>
+  </div>
+  <div class="card" style="border-radius:10px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
+      <colgroup><col style="width:34px;"><col style="width:30%;"><col style="width:82px;"><col style="width:86px;"><col style="width:86px;"><col style="width:80px;"></colgroup>
+      <thead>
+        <tr class="thead" style="font-size:11px;text-align:left;font-weight:500;">
+          <th style="padding:9px 8px;">#</th>
+          <th style="padding:9px 8px;">项目名称</th>
+          <th style="padding:9px 8px;">消耗加点</th>
+          <th style="padding:9px 8px;">功德消耗比</th>
+          <th style="padding:9px 8px;">尖叫币消耗比</th>
+          <th style="padding:9px 8px;">评级</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <button id="expandBtn" type="button" class="btn" style="margin-top:10px;height:30px;padding:0 12px;font-size:12px;">展开全部</button>
+</div>
+<style>
+#app.dark{
+--bg:#151519;--panel:#1d1d22;--card:#222228;--line:#31313a;--line2:#3d3d47;
+--tx:#ece7de;--muted:#9d978e;--sub:#6f6a63;--input:#2a2a32;--hover:#2d2d35;
+--gold:#e6b872;--gold-soft:rgba(230,184,114,.13);--gold-line:rgba(230,184,114,.35);
+--green:#76bf8b;
+background:var(--bg);color:var(--tx);
+}
+#app.light{
+--bg:#f3f0e9;--panel:#faf8f3;--card:#ffffff;--line:#e4dfd5;--line2:#d6d0c4;
+--tx:#2b2722;--muted:#706a61;--sub:#9a9388;--input:#f7f4ed;--hover:#efeae0;
+--gold:#a87628;--gold-soft:rgba(168,118,40,.11);--gold-line:rgba(168,118,40,.3);
+--green:#358453;
+background:var(--bg);color:var(--tx);
+}
+#app .muted{color:var(--muted);}
+#app .panel{background:var(--panel);border:1px solid var(--line);}
+#app .card{background:var(--card);border:1px solid var(--line);}
+#app .thead{background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line2);}
+#app .btn{height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--tx);font-size:12px;font-weight:500;transition:background .15s,border-color .15s;}
+#app .btn:hover{background:var(--hover);border-color:var(--gold-line);}
+#app .pill{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500;transition:background .15s,color .15s,border-color .15s;}
+#app .pill:hover{background:var(--hover);color:var(--tx);}
+#app .pill.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line);}
+#app .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:600;}
+#app .tip{background:var(--panel);border-left:2px solid var(--gold-line);color:var(--tx);}
+#app .cost-input{height:26px;width:70px;border:1px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 6px;font-size:11px;font-variant-numeric:tabular-nums;outline:none;}
+#app .cost-input:focus{border-color:var(--gold-line);}
+#app tr.row{border-top:1px solid var(--line);}
+#app tr.row:hover{background:var(--hover);}
+#app tr.top{background:var(--gold-soft);}
+#app .tag{font-size:10px;color:var(--muted);}
+#app .tag.on{color:var(--gold);font-weight:600;}
+#app .kpi{padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);}
+#app .num{font-variant-numeric:tabular-nums;}
+</style>
+<script>
+const SOURCE=[
+["橡胶鬼手","玫瑰夜校","设施",10,20,1088],["沉默的讲台","玫瑰夜校","设施",10,20,1091],["哑声钢琴","玫瑰夜校","设施",10,20,1101],["枯树黑鸦","玫瑰夜校","设施",10,20,1096],
+["道法祭坛","聊斋古寺","设施",10,20,1114],["小鬼的晚餐","聊斋古寺","设施",10,20,1086],["生活费来了","聊斋古寺","设施",10,20,1119],["小鬼陶罐","聊斋古寺","设施",10,20,1084],
+["禁锢之地","惊魂大院","设施",10,20,1123],["冷冷的衣橱","惊魂大院","设施",10,20,1128],["全自动马桶","惊魂大院","设施",10,20,1104],["搞科研桌子","惊魂大院","设施",10,20,1128],
+["五指法阵","天魔古堡","设施",10,20,1132],["凶凶南瓜","天魔古堡","设施",10,20,1120],["科研怪人","天魔古堡","设施",10,20,1103],["灵魂骑士","天魔古堡","设施",10,20,1137],
+["小黑","玫瑰夜校","员工",18,60,1975],["笔仙","玫瑰夜校","员工",18,60,1967],["小纸人","玫瑰夜校","员工",18,60,1979],["电视姑娘","玫瑰夜校","员工",18,60,2013],
+["快乐小鬼","聊斋古寺","员工",18,60,2005],["囍新娘","聊斋古寺","员工",18,60,1966],["山村老尸","聊斋古寺","员工",18,60,1984],["画皮鬼","聊斋古寺","员工",18,60,1990],
+["尖叫鬼","惊魂大院","员工",18,60,1981],["白衣姐姐","惊魂大院","员工",18,60,2017],["组装怪人","惊魂大院","员工",18,60,2014],["寿参太爷","惊魂大院","员工",18,60,2011],
+["美妇人","天魔古堡","员工",18,60,2053],["老爷相机","天魔古堡","员工",18,60,2046],["德古拉","天魔古堡","员工",18,60,2031],["球员木偶","天魔古堡","员工",18,60,2054]
+];
+const METRICS=[["combo","综合推荐"],["merit","功德消耗比"],["coin","尖叫币消耗比"]];
+const SCENES=["全部","玫瑰夜校","聊斋古寺","惊魂大院","天魔古堡"];
+const KINDS=["全部","设施","员工"];
+const DEFAULT_ROLE="默认角色";
+const STORAGE_KEY="ghost_house_roles_v1";
+const LEGACY_KEY="ghost_house_costs_v1";
+const IDB_NAME="ghost_house_file_handle";
+const state={dark:true,metric:"combo",scene:"全部",kind:"全部",expand:false};
+let roles={[DEFAULT_ROLE]:{costs:{}}};
+let currentRole=DEFAULT_ROLE;
+let fileHandle=null, fileSupported=typeof window.showSaveFilePicker==="function";
+const keyOf=r=>r[0]+"|"+r[1]+"|"+r[2];
+const VALID_KEYS=new Set(SOURCE.map(keyOf));
+const statusEl=document.getElementById("saveStatus");
+function filterCosts(src){
+  const res={};
+  if(src&&typeof src==="object")for(const [k,v] of Object.entries(src)){
+    if(VALID_KEYS.has(k)&&Number(v)>0)res[k]=Number(v);
+  }
+  return res;
+}
+function cleanRoleName(raw){ return String(raw||"").trim().replace(/[\r\n]+/g," ").slice(0,40); }
+function currentCosts(){ return (roles[currentRole]&&roles[currentRole].costs)||{}; }
+function metricsOf(r){
+  const cost=currentCosts()[keyOf(r)]!==undefined?currentCosts()[keyOf(r)]:r[5];
+  return {merit:r[4]/cost,coin:r[3]*10000/cost,cost};
+}
+function setStatus(t){ if(statusEl) statusEl.textContent=t; }
+function timeNow(){ return new Date().toTimeString().slice(0,8); }
+function payload(){
+  return JSON.stringify({version:2,updatedAt:new Date().toISOString(),currentRole:currentRole,roles:roles},null,2);
+}
+function saveLocal(){ try{localStorage.setItem(STORAGE_KEY,payload());}catch(e){} }
+function resumeStatus(){
+  if(fileHandle) setStatus("自动保存 · "+currentRole+" · 已关联 "+fileHandle.name+" · "+timeNow());
+  else if(fileSupported) setStatus("自动保存 · "+currentRole+" · 未关联文件，请点「保存到文件」");
+  else setStatus("自动保存 · "+currentRole+" · 本机浏览器（可用 HTML 快照留存）");
+}
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    try{ const req=indexedDB.open(IDB_NAME,1); req.onupgradeneeded=()=>req.result.createObjectStore("handles"); req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error); }
+    catch(e){ reject(e); }
+  });
+}
+async function idbSetHandle(h){
+  try{ const db=await idbOpen(); await new Promise((res,rej)=>{ const tx=db.transaction("handles","readwrite"); tx.objectStore("handles").put(h,"costFile"); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); db.close(); }catch(e){}
+}
+async function idbGetHandle(){
+  try{ const db=await idbOpen(); const h=await new Promise((res,rej)=>{ const tx=db.transaction("handles","readonly"); const req=tx.objectStore("handles").get("costFile"); req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error); }); db.close(); return h||null; }catch(e){ return null; }
+}
+async function writeFile(){
+  if(!fileHandle)return false;
+  try{ const w=await fileHandle.createWritable(); await w.write(payload()); await w.close(); setStatus("已自动保存 · "+currentRole+" · "+fileHandle.name+" · "+timeNow()); return true; }
+  catch(e){ setStatus("自动写入失败，请重新点「保存到文件」"); return false; }
+}
+async function autoSave(){
+  saveLocal();
+  if(fileHandle) return await writeFile();
+  resumeStatus();
+}
+function normalizeData(parsed){
+  if(!parsed||typeof parsed!=="object")return null;
+  let out={};
+  if(parsed.roles&&typeof parsed.roles==="object"){
+    for(const [name,obj] of Object.entries(parsed.roles)){
+      const nm=cleanRoleName(name)||"未命名角色";
+      const src=obj&&obj.costs?obj.costs:obj;
+      out[nm]={costs:filterCosts(src)};
+    }
+    if(!Object.keys(out).length)out={[DEFAULT_ROLE]:{costs:{}}};
+    const cr=cleanRoleName(parsed.currentRole);
+    return {roles:out,currentRole:cr&&out[cr]?cr:Object.keys(out)[0]};
+  }
+  if(parsed.costs&&typeof parsed.costs==="object"){
+    return {roles:{[DEFAULT_ROLE]:{costs:filterCosts(parsed.costs)}},currentRole:DEFAULT_ROLE};
+  }
+  return null;
+}
+function loadInitial(){
+  let snap=null;
+  try{ snap=window.__GHOST_ROLE_SNAPSHOT__||window.__GHOST_SNAPSHOT__||null; }catch(e){}
+  let data=normalizeData(snap);
+  if(!data){
+    try{ const raw=localStorage.getItem(STORAGE_KEY); if(raw)data=normalizeData(JSON.parse(raw)); }catch(e){}
+  }
+  if(!data){
+    try{ const raw=localStorage.getItem(LEGACY_KEY); if(raw)data=normalizeData(JSON.parse(raw)); }catch(e){}
+  }
+  if(data){ roles=data.roles; currentRole=data.currentRole; saveLocal(); return Object.values(roles).reduce((s,r)=>s+Object.keys(r.costs||{}).length,0); }
+  return 0;
+}
+function pill(label,active,fn){
+  const b=document.createElement("button");b.type="button";b.textContent=label;
+  b.className="pill"+(active?" on":"");b.addEventListener("click",fn);return b;
+}
+function scoreAll(all){
+  const maxM={},maxC={};
+  all.forEach(x=>{if(!maxM[x[2]]||x.merit>maxM[x[2]])maxM[x[2]]=x.merit;if(!maxC[x[2]]||x.coin>maxC[x[2]])maxC[x[2]]=x.coin;});
+  all.forEach(x=>{x.score=(x.merit/maxM[x[2]]+x.coin/maxC[x[2]])*50;});
+}
+function valueOf(x){return state.metric==="merit"?x.merit:state.metric==="coin"?x.coin:x.score;}
+function allSorted(){
+  const all=SOURCE.map(r=>({...r,...metricsOf(r)}));
+  scoreAll(all);
+  return all.sort((a,b)=>valueOf(b)-valueOf(a));
+}
+function download(name,content,type){
+  const blob=(content instanceof Blob)?content:new Blob([content],{type:type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function crc32(bytes){
+  let c=0xffffffff;
+  for(let i=0;i<bytes.length;i++){
+    c^=bytes[i];
+    for(let k=0;k<8;k++) c=(c>>>1)^(0xedb88320&-(c&1));
+  }
+  return (c^0xffffffff)>>>0;
+}
+function zipStore(files){
+  const enc=new TextEncoder(), chunks=[], centrals=[]; let offset=0;
+  files.forEach(f=>{
+    const name=enc.encode(f.name), data=typeof f.data==="string"?enc.encode(f.data):f.data, crc=crc32(data);
+    const lh=new Uint8Array(30+name.length), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true); lv.setUint16(10,0,true); lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
+    lv.setUint16(26,name.length,true); lv.setUint16(28,0,true); lh.set(name,30);
+    chunks.push(lh,data);
+    const ch=new Uint8Array(46+name.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
+    ch.set(name,46); centrals.push(ch);
+    offset+=lh.length+data.length;
+  });
+  const centralSize=centrals.reduce((s,c)=>s+c.length,0);
+  const eocd=new Uint8Array(22), ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
+  return new Blob([...chunks,...centrals,eocd],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function excelSheetName(raw,idx,used){
+  let n=String(raw||("角色"+(idx+1))).replace(/[\\/?*[\]:]/g," ").trim().slice(0,31)||("角色"+(idx+1));
+  let base=n,i=2;
+  while(used.has(n)){ const suffix=" ("+i+")"; n=base.slice(0,31-suffix.length)+suffix; i++; }
+  used.add(n);
+  return n;
+}
+function exportExcel(){
+  const roleNames=Object.keys(roles);
+  const used=new Set();
+  const files=[];
+  const sheets=[];
+  const wbRels=[];
+  const overrides=[];
+  const cols=["序号","项目名称","场景","类别","消耗加点","功德增量","尖叫币基数(×10000)","功德消耗比(公式)","尖叫币消耗比(公式)","综合得分","状态"];
+  const cell=(ref,v,inline)=>inline?'<c r="'+ref+'" t="inlineStr"><is><t>'+esc(v)+'</t></is></c>':'<c r="'+ref+'"><v>'+v+'</v></c>';
+  const formula=(ref,f,v)=>'<c r="'+ref+'"><f>'+f+'</f><v>'+v+'</v></c>';
+  roleNames.forEach((roleName,idx)=>{
+    const costs=roles[roleName].costs||{};
+    const all=SOURCE.map(r=>{
+      const cost=costs[keyOf(r)]!==undefined?costs[keyOf(r)]:r[5];
+      return {...r,cost,merit:r[4]/cost,coin:r[3]*10000/cost};
+    });
+    scoreAll(all);
+    const top=(all.slice().sort((a,b)=>valueOf(b)-valueOf(a))[0]||[])[0];
+    let rows='<row r="1">'+cols.map((h,i)=>cell(String.fromCharCode(65+i)+"1",h,true)).join("")+'</row>';
+    all.forEach((x,i)=>{
+      const r=i+2;
+      rows+='<row r="'+r+'">'
+        +cell("A"+r,i+1,false)
+        +cell("B"+r,x[0],true)+cell("C"+r,x[1],true)+cell("D"+r,x[2],true)
+        +cell("E"+r,Math.round(x.cost),false)
+        +cell("F"+r,x[4],false)
+        +cell("G"+r,x[3],false)
+        +formula("H"+r,"F"+r+"/E"+r,x.merit.toFixed(6))
+        +formula("I"+r,"G"+r+"*10000/E"+r,x.coin.toFixed(4))
+        +cell("J"+r,x.score.toFixed(2),false)
+        +cell("K"+r,x[0]===top?"最划算":"—",true)
+        +'</row>';
+    });
+    const sheetId=idx+1, rid="rId"+sheetId, fileName="sheet"+sheetId+".xml";
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows+'</sheetData></worksheet>';
+    const name=excelSheetName(roleName,idx,used);
+    sheets.push('<sheet name="'+esc(name)+'" sheetId="'+sheetId+'" r:id="'+rid+'"/>');
+    wbRels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/'+fileName+'"/>');
+    overrides.push('<Override PartName="/xl/worksheets/'+fileName+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+    files.push({name:"xl/worksheets/"+fileName,data:sheet});
+  });
+  const stylesRid="rId"+(roleNames.length+1);
+  wbRels.push('<Relationship Id="'+stylesRid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>');
+  const types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    +overrides.join("")
+    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    +'</Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    +'<sheets>'+sheets.join("")+'</sheets></workbook>';
+  const wbRelsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+wbRels.join("")+'</Relationships>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>'
+    +'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+    +'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>'
+    +'</styleSheet>';
+  download("鬼屋台账-加点计划-多角色.xlsx",zipStore([
+    {name:"[Content_Types].xml",data:types},
+    {name:"_rels/.rels",data:rels},
+    {name:"xl/workbook.xml",data:wb},
+    {name:"xl/_rels/workbook.xml.rels",data:wbRelsXml},
+    {name:"xl/styles.xml",data:styles},
+    ...files
+  ]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  setStatus("已导出 Excel（按角色分表，含公式）· "+timeNow());
+}
+function exportHtmlSnapshot(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("script[data-tabbit-widget-diagnostics]").forEach(n=>n.remove());
+  const st=clone.querySelector("#saveStatus"); if(st)st.textContent="";
+  const inject=document.createElement("script");
+  const safe=JSON.stringify({version:2,updatedAt:new Date().toISOString(),currentRole:currentRole,roles:roles}).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+  inject.textContent="window.__GHOST_ROLE_SNAPSHOT__="+safe+";";
+  clone.querySelector("head").insertBefore(inject,clone.querySelector("head").firstChild);
+  download("鬼屋台账-加点测算-多角色快照.html","<!doctype html>\n"+clone.outerHTML,"text/html;charset=utf-8");
+  setStatus("已导出 HTML 快照（含全部角色，离线可用）· "+timeNow());
+}
+function renderRolePills(){
+  const names=Object.keys(roles);
+  document.getElementById("rolePills").replaceChildren(...names.map(name=>pill(name,name===currentRole,()=>{
+    currentRole=name;render();autoSave();setStatus("已切换角色："+currentRole+" · "+timeNow());
+  })));
+  document.getElementById("roleCount").textContent=names.length+" 个角色";
+}
+function render(){
+  const app=document.getElementById("app");
+  app.className=state.dark?"dark":"light";
+  document.getElementById("themeBtn").textContent=state.dark?"切换浅色":"切换深色";
+  renderRolePills();
+  document.getElementById("metricPills").replaceChildren(...METRICS.map(([k,l])=>pill(l,state.metric===k,()=>{state.metric=k;render();})));
+  document.getElementById("scenePills").replaceChildren(...SCENES.map(s=>pill(s,state.scene===s,()=>{state.scene=s;render();})));
+  document.getElementById("kindPills").replaceChildren(...KINDS.map(k=>pill(k,state.kind===k,()=>{state.kind=k;render();})));
+
+  const all=allSorted();
+  const filtered=all.filter(x=>(state.scene==="全部"||x[1]===state.scene)&&(state.kind==="全部"||x[2]===state.kind));
+  const sorted=[...filtered].sort((a,b)=>valueOf(b)-valueOf(a));
+  const top=sorted[0];
+  const same=all.filter(x=>x[2]===top[2]);
+  const avg=same.reduce((s,x)=>s+x.cost,0)/same.length;
+  const gap=Math.round(avg-top.cost);
+  const label=state.metric==="merit"?"功德消耗比":state.metric==="coin"?"尖叫币消耗比":"综合推荐";
+
+  document.getElementById("guideScope").textContent=currentRole+" · 按"+label+"排序 · "+state.scene+" · "+state.kind;
+  document.getElementById("hero").innerHTML=top[0]+' <span class="muted" style="font-size:12px;font-weight:400;">· '+top[1]+' · '+top[2]+'</span>';
+  document.getElementById("heroStats").innerHTML=
+    '<span>当前消耗 <b class="num">'+Math.round(top.cost)+'</b></span>'+
+    '<span>组内均值 <b class="num">'+avg.toFixed(1)+'</b></span>'+
+    '<span>低于均值 <b class="num" style="color:var(--green);">'+gap+'</b></span>'+
+    '<span>功德比 <b class="num">'+top.merit.toFixed(5)+'</b></span>'+
+    '<span>尖叫币比 <b class="num">'+top.coin.toFixed(2)+'</b></span>'+
+    '<span>综合得分 <b class="num" style="color:var(--gold);">'+top.score.toFixed(1)+'</b></span>';
+  document.getElementById("heroTip").textContent="建议先加它：同类别收益增量相同，当前消耗最低即两档消耗比同时最高；加点后按当前角色自动保存。";
+
+  const groupBest={};
+  ["设施","员工"].forEach(k=>{groupBest[k]=all.filter(x=>x[2]===k&&(state.scene==="全部"||x[1]===state.scene)).sort((a,b)=>b.score-a.score)[0];});
+  document.getElementById("overview").innerHTML=
+    '<div class="kpi"><div class="muted" style="font-size:11px;">设施组最优</div><div style="font-size:14px;font-weight:600;margin-top:3px;">'+groupBest["设施"][0]+'</div><div class="muted num" style="font-size:11px;">消耗 '+Math.round(groupBest["设施"].cost)+' · 得分 '+groupBest["设施"].score.toFixed(1)+'</div></div>'+
+    '<div class="kpi"><div class="muted" style="font-size:11px;">员工组最优</div><div style="font-size:14px;font-weight:600;margin-top:3px;">'+groupBest["员工"][0]+'</div><div class="muted num" style="font-size:11px;">消耗 '+Math.round(groupBest["员工"].cost)+' · 得分 '+groupBest["员工"].score.toFixed(1)+'</div></div>'+
+    '<div class="kpi"><div class="muted" style="font-size:11px;">全表最高功德比</div><div style="font-size:14px;font-weight:600;color:var(--gold);margin-top:3px;" class="num">'+Math.max(...all.map(x=>x.merit)).toFixed(5)+'</div><div class="muted" style="font-size:11px;">员工 1966 · 0.03052；设施 1084 · 0.01845</div></div>'+
+    '<div class="kpi"><div class="muted" style="font-size:11px;">当前角色记录</div><div style="font-size:14px;font-weight:600;margin-top:3px;" class="num">'+Object.keys(currentCosts()).length+' / 32</div><div class="muted" style="font-size:11px;">'+currentRole+' · 切换角色数据独立</div></div>';
+
+  document.getElementById("countLabel").textContent="共 "+sorted.length+" 项";
+  const shown=state.expand?sorted:sorted.slice(0,10);
+  document.getElementById("expandBtn").textContent=state.expand?"收起榜单":"展开全部 "+sorted.length+" 项";
+  document.getElementById("expandBtn").style.display=sorted.length>10?"inline-block":"none";
+  document.getElementById("rows").innerHTML=shown.map(x=>{
+    const rank=sorted.indexOf(x)+1;
+    const isTop=rank===1;
+    const badge=isTop?'<span class="tag on">最划算</span>':'<span class="tag">—</span>';
+    return '<tr class="row'+(isTop?" top":"")+'">'+
+      '<td style="padding:8px;color:var(--muted);" class="num">'+rank+'</td>'+
+      '<td style="padding:8px;"><div style="font-weight:'+(isTop?"600":"500")+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+x[0]+'</div><div class="muted" style="font-size:10px;">'+x[1]+' · '+x[2]+'</div></td>'+
+      '<td style="padding:8px;"><input class="cost-input" data-cost="'+keyOf(x)+'" type="number" min="1" step="1" value="'+Math.round(x.cost)+'"></td>'+
+      '<td style="padding:8px;" class="num">'+x.merit.toFixed(5)+'</td>'+
+      '<td style="padding:8px;" class="num">'+x.coin.toFixed(2)+'</td>'+
+      '<td style="padding:8px;">'+badge+'</td></tr>';
+  }).join("");
+}
+document.getElementById("rows").addEventListener("change",e=>{
+  if(e.target&&e.target.dataset&&e.target.dataset.cost){
+    const v=Number(e.target.value);
+    if(v>0){ roles[currentRole].costs[e.target.dataset.cost]=v; autoSave(); }
+    render();
+  }
+});
+document.getElementById("themeBtn").addEventListener("click",()=>{state.dark=!state.dark;render();});
+document.getElementById("expandBtn").addEventListener("click",()=>{state.expand=!state.expand;render();});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  roles[currentRole].costs={};
+  render();autoSave();setStatus("已恢复 "+currentRole+" 初始消耗 · "+timeNow());
+});
+document.getElementById("addRoleBtn").addEventListener("click",()=>{
+  let name=cleanRoleName(prompt("新增角色名称","角色"+(Object.keys(roles).length+1)));
+  if(!name)return;
+  while(roles[name]){ name=cleanRoleName(prompt("角色已存在，换一个名称",name+" 2")); if(!name)return; }
+  roles[name]={costs:{}};currentRole=name;
+  render();autoSave();setStatus("已新增角色："+currentRole+" · 数据独立 · "+timeNow());
+});
+document.getElementById("copyRoleBtn").addEventListener("click",()=>{
+  let name=cleanRoleName(prompt("复制当前角色为",currentRole+" 副本"));
+  if(!name)return;
+  while(roles[name]){ name=cleanRoleName(prompt("角色已存在，换一个名称",name+" 2")); if(!name)return; }
+  roles[name]={costs:{...currentCosts()}};currentRole=name;
+  render();autoSave();setStatus("已复制为："+currentRole+" · 数据独立 · "+timeNow());
+});
+document.getElementById("renameRoleBtn").addEventListener("click",()=>{
+  const old=currentRole;
+  let name=cleanRoleName(prompt("重命名当前角色",old));
+  if(!name||name===old)return;
+  if(roles[name]){ alert("角色名已存在");return; }
+  roles[name]=roles[old];delete roles[old];currentRole=name;
+  render();autoSave();setStatus("已重命名为："+currentRole+" · "+timeNow());
+});
+document.getElementById("delRoleBtn").addEventListener("click",()=>{
+  if(Object.keys(roles).length<=1){ alert("至少保留一个角色");return; }
+  if(!confirm("删除角色「"+currentRole+"」及其独立消耗数据？"))return;
+  delete roles[currentRole];
+  currentRole=Object.keys(roles)[0];
+  render();autoSave();setStatus("已删除角色，当前："+currentRole+" · "+timeNow());
+});
+document.getElementById("saveFileBtn").addEventListener("click",async()=>{
+  if(!fileSupported){
+    download("鬼屋台账-多角色消耗.json",payload(),"application/json;charset=utf-8");
+    setStatus("当前环境不支持关联文件，已下载 JSON 备份 · 可用 HTML 快照");
+    return;
+  }
+  try{
+    fileHandle=await window.showSaveFilePicker({
+      suggestedName:"鬼屋台账-多角色消耗.json",
+      types:[{description:"JSON 数据文件",accept:{"application/json":[".json"]}}]
+    });
+    await idbSetHandle(fileHandle);
+    await writeFile();
+  }catch(err){
+    if(err&&err.name==="AbortError") setStatus("已取消关联文件");
+    else setStatus("关联文件失败，请点「导出 JSON」备份");
+  }
+});
+document.getElementById("exportExcelBtn").addEventListener("click",exportExcel);
+document.getElementById("exportHtmlBtn").addEventListener("click",exportHtmlSnapshot);
+document.getElementById("exportJsonBtn").addEventListener("click",()=>{
+  download("鬼屋台账-多角色消耗.json",payload(),"application/json;charset=utf-8");
+  setStatus("已导出全角色 JSON 备份 · "+timeNow());
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(String(reader.result));
+      const data=normalizeData(parsed);
+      if(!data){ setStatus("导入失败，请确认是 JSON 备份文件");return; }
+      const restore=confirm("导入角色数据：点「确定」恢复全部角色，点「取消」合并到现有角色库");
+      if(restore){
+        roles=data.roles;currentRole=data.currentRole;
+      }else{
+        for(const [name,obj] of Object.entries(data.roles)){
+          if(!roles[name])roles[name]={costs:{}};
+          Object.assign(roles[name].costs,obj.costs||{});
+        }
+        if(data.currentRole&&roles[data.currentRole])currentRole=data.currentRole;
+      }
+      render();autoSave();setStatus("已导入 "+Object.keys(data.roles).length+" 个角色 · "+timeNow());
+    }catch(err){setStatus("导入失败，请确认是 JSON 备份文件");}
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+(async function init(){
+  const n=loadInitial();
+  render();
+  const saved=await idbGetHandle();
+  if(saved){
+    try{
+      const perm=await saved.queryPermission({mode:"readwrite"});
+      if(perm==="granted"){ fileHandle=saved; setStatus("自动保存 · "+currentRole+" · 已关联 "+saved.name+" · "+timeNow()); return; }
+    }catch(e){}
+  }
+  resumeStatus();
+  if(n) setStatus("已恢复上次保存 · "+Object.keys(roles).length+" 个角色 · "+n+" 条记录");
+})();
+</script>

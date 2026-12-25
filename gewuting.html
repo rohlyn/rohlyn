@@ -1,0 +1,398 @@
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<style>
+:root{
+--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
+--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
+--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
+--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);
+--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+button,input[type=number]{font-family:inherit}
+</style>
+<div class="dark" id="app" style="width:100%;padding:14px;border-radius:14px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.45;transition:background .2s,color .2s;">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:3px;">
+<span style="font-size:17px;font-weight:600;letter-spacing:.02em;"><i class="fa-solid fa-music" style="color:var(--gold);margin-right:8px;"></i>歌舞厅 · 加点测算</span>
+<span class="muted" style="font-size:11px;">数值低优先 · 更划算</span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+<span class="muted" id="saveStatus" style="font-size:11px;"></span>
+<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+<button class="btn" id="saveFileBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-floppy-disk ico"></i>保存到文件</button>
+<button class="btn" id="exportExcelBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-file-excel ico"></i>导出 Excel</button>
+<button class="btn" id="exportHtmlBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-file-code ico"></i>HTML 快照</button>
+<button class="btn" id="exportJsonBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-file-export ico"></i>导出 JSON</button>
+<button class="btn" id="importBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-file-import ico"></i>导入 JSON</button>
+<input accept=".json,application/json" id="importFile" style="display:none;" type="file"/>
+<button class="btn" id="themeBtn" style="height:26px;padding:0 9px;font-size:11px;" type="button"><i class="fa-solid fa-sun ico"></i>切换浅色</button>
+</div>
+</div>
+</div>
+<div class="panel" style="border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+<span class="muted" style="font-size:11px;min-width:48px;">区域筛选</span>
+<div id="zonePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+<span class="muted" style="font-size:11px;min-width:48px;">类型筛选</span>
+<div id="kindPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+<button class="btn" id="resetBtn" style="margin-left:auto;height:26px;padding:0 10px;font-size:11px;" type="button"><i class="fa-solid fa-rotate-left ico"></i>恢复初始数值</button>
+</div>
+</div>
+<div class="card" style="border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+<span class="badge" style="font-size:11px;"><i class="fa-solid fa-star ico"></i>下一步加点指引</span>
+<span class="muted" id="guideScope" style="font-size:11px;"></span>
+</div>
+<div id="hero" style="font-size:18px;font-weight:600;margin-bottom:8px;"></div>
+<div id="heroStats" style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:10px;"></div>
+</div>
+<div style="font-size:12px;font-weight:600;margin-bottom:8px;"><i class="fa-solid fa-chart-simple ico"></i>当前概览</div>
+<div id="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;"></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+<div style="font-size:12px;font-weight:600;"><i class="fa-solid fa-table-list ico"></i>全部项目加点计划 <span class="muted" id="countLabel" style="font-weight:400;font-size:11px;"></span></div>
+<span class="muted" style="font-size:11px;">按数值从低到高 · 点击「当前数值」可直接修改并实时重算</span>
+</div>
+<div class="card" style="border-radius:10px;overflow:hidden;">
+<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
+<colgroup><col style="width:34px;"/><col style="width:22%;"/><col style="width:24%;"/><col style="width:100px;"/><col style="width:60px;"/><col style="width:82px;"/></colgroup>
+<thead>
+<tr class="thead" style="font-size:11px;text-align:left;font-weight:500;">
+<th style="padding:9px 8px;">#</th>
+<th style="padding:9px 8px;">区域</th>
+<th style="padding:9px 8px;">项目名称</th>
+<th style="padding:9px 8px;">当前数值</th>
+<th style="padding:9px 8px;">类型</th>
+<th style="padding:9px 8px;">评级</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<button class="btn" id="expandBtn" style="margin-top:10px;height:30px;padding:0 12px;font-size:12px;" type="button"><i class="fa-solid fa-angles-down ico"></i>展开全部</button>
+</div>
+<style>
+#app.dark{
+--bg:#151519;--panel:#1d1d22;--card:#222228;--line:#31313a;--line2:#3d3d47;
+--tx:#ece7de;--muted:#9d978e;--sub:#6f6a63;--input:#2a2a32;--hover:#2d2d35;
+--gold:#e6b872;--gold-soft:rgba(230,184,114,.13);--gold-line:rgba(230,184,114,.35);
+--green:#76bf8b;
+background:var(--bg);color:var(--tx);
+}
+#app.light{
+--bg:#f3f0e9;--panel:#faf8f3;--card:#ffffff;--line:#e4dfd5;--line2:#d6d0c4;
+--tx:#2b2722;--muted:#706a61;--sub:#9a9388;--input:#f7f4ed;--hover:#efeae0;
+--gold:#a87628;--gold-soft:rgba(168,118,40,.11);--gold-line:rgba(168,118,40,.3);
+--green:#358453;
+background:var(--bg);color:var(--tx);
+}
+#app .muted{color:var(--muted);}
+#app .ico{width:13px;text-align:center;display:inline-block;font-size:11px;}
+#app .tag .ico,#app .badge .ico{width:12px;font-size:10px;}
+#app .panel{background:var(--panel);border:1px solid var(--line);}
+#app .card{background:var(--card);border:1px solid var(--line);}
+#app .thead{background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line2);}
+#app .btn{height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--tx);font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,border-color .15s;}
+#app .btn:hover{background:var(--hover);border-color:var(--gold-line);}
+#app .pill{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500;transition:background .15s,color .15s,border-color .15s;}
+#app .pill:hover{background:var(--hover);color:var(--tx);}
+#app .pill.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line);}
+#app .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:600;}
+#app .tip{background:var(--panel);border-left:2px solid var(--gold-line);color:var(--tx);}
+#app .cost-input{height:26px;width:82px;border:1px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 6px;font-size:11px;font-variant-numeric:tabular-nums;outline:none;}
+#app .cost-input:focus{border-color:var(--gold-line);}
+#app tr.row{border-top:1px solid var(--line);}
+#app tr.row:hover{background:var(--hover);}
+#app tr.top{background:var(--gold-soft);}
+#app .tag{font-size:10px;color:var(--muted);}
+#app .tag.on{color:var(--gold);font-weight:600;}
+#app .kpi{padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);}
+#app .num{font-variant-numeric:tabular-nums;}
+</style>
+<script>
+const SOURCE=[
+["前台","前台区",1420,"农"],["红毯","前台区",1389,"商"],["豪华装饰","前台区",1393,"文"],["迎宾小姐","前台区",1413,"娱"],["水帘","前台区",1416,"农"],["传单员","前台区",1443,"商"],
+["炫彩舞池","舞池区",1393,"文"],["彩虹灯球","舞池区",1438,"娱"],["休息椅","舞池区",1405,"农"],["保安","舞池区",1439,"商"],["果盘桌","舞池区",1400,"文"],
+["舞台","舞台区",1419,"娱"],["霹雳舞领舞","舞台区",1429,"农"],["七彩射灯","舞台区",1421,"商"],["歌王装置","舞台区",1400,"文"],["迪士高音箱","舞台区",1421,"娱"],
+["吧台","吧台区",1442,"农"],["浪漫彩灯","吧台区",1395,"商"],["电视机","吧台区",1415,"文"],["花式骰子","吧台区",1435,"娱"],["推酒杯","吧台区",1455,"农"],["彩虹池","吧台区",1404,"商"],
+["等候桌椅","露天区",1423,"文"],["收音机","露天区",1442,"娱"],["风扇","露天区",1389,"农"],["招待小姐","露天区",1407,"商"],["报纸架","露天区",1425,"文"],["遮阳伞","露天区",1443,"娱"],
+["自行车区","停车场",1461,"农"],["摩托车区","停车场",1402,"商"],["小轿车区","停车场",1420,"文"],["灯饰大树","停车场",1437,"娱"],["护院犬","停车场",1454,"农"],
+["麻将桌","棋牌房",1390,"商"],["纸牌","棋牌房",1406,"文"],["小吃玻璃桌","棋牌房",1423,"娱"],["发财装置","棋牌房",1439,"农"],["旗袍姑娘","棋牌房",1455,"商"],
+["摇滚马桶","厕所",1471,"文"],["彩虹喷泉马桶","厕所",1403,"娱"],["洗手台","厕所",1418,"农"],["外墙灯饰","厕所",1433,"商"],["神秘隔间","厕所",1448,"文"],["清洁工","厕所",1463,"娱"],
+["真皮沙发套装","豪华包厢",1391,"农"],["火树银花","豪华包厢",1405,"商"],["霓虹灯","豪华包厢",1419,"文"],["丝绒沙发套装","豪华包厢",1434,"娱"],["卡拉装饰牌","豪华包厢",1448,"农"],["k歌设备","豪华包厢",1462,"商"],
+["交谊舞厅","交谊舞厅",1477,"文"],["阳台装饰","交谊舞厅",1397,"娱"],["留声机","交谊舞厅",1410,"农"],["繁花彩灯","交谊舞厅",1424,"商"],["舞动特效地板","交谊舞厅",1437,"文"],
+["一号卡座","卡座区",1451,"娱"],["二号卡座","卡座区",1464,"农"],["三号卡座","卡座区",1477,"商"],["饮料小姐","卡座区",1391,"文"],["情调灯光","卡座区",1403,"娱"],["豪华装饰","卡座区",1416,"农"],
+["走秀台子","夜店",1428,"农"],["钢管舞","夜店",1441,"商"],["真的钢管舞","夜店",1453,"文"],["豪华灯柱","夜店",1466,"娱"],["豪华门饰","夜店",1478,"农"],["幻彩灯光","夜店",1491,"商"]
+];
+const ZONES=["全部","前台区","舞池区","舞台区","吧台区","露天区","停车场","棋牌房","厕所","豪华包厢","交谊舞厅","卡座区","夜店"];
+const KINDS=["全部","农","商","文","娱"];
+const STORAGE_KEY="dance_hall_state_v1";
+const IDB_NAME="dance_hall_file_handle";
+const state={dark:true,zone:"全部",kind:"全部",expand:false,values:{}};
+const keyOf=r=>r[0]+"|"+r[1];
+const VALID_KEYS=new Set(SOURCE.map(keyOf));
+const statusEl=document.getElementById("saveStatus");
+let fileHandle=null, fileSupported=typeof window.showSaveFilePicker==="function";
+function timeNow(){return new Date().toTimeString().slice(0,8);}
+function setStatus(t){if(statusEl)statusEl.textContent=t;}
+function payload(){return JSON.stringify({version:1,updatedAt:new Date().toISOString(),values:state.values},null,2);}
+function saveLocal(){try{localStorage.setItem(STORAGE_KEY,payload());}catch(e){}}
+function resumeStatus(){
+  if(fileHandle)setStatus("自动保存 · 已关联 "+fileHandle.name+" · "+timeNow());
+  else if(fileSupported)setStatus("自动保存 · 未关联文件，请点「保存到文件」 · "+timeNow());
+  else setStatus("自动保存 · 本机浏览器（可用 HTML 快照留存） · "+timeNow());
+}
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    try{const req=indexedDB.open(IDB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore("handles");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}
+    catch(e){reject(e);}
+  });
+}
+async function idbSetHandle(h){
+  try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction("handles","readwrite");tx.objectStore("handles").put(h,"costFile");tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}catch(e){}
+}
+async function idbGetHandle(){
+  try{const db=await idbOpen();const h=await new Promise((res,rej)=>{const tx=db.transaction("handles","readonly");const req=tx.objectStore("handles").get("costFile");req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});db.close();return h||null;}catch(e){return null;}
+}
+async function writeFile(){
+  if(!fileHandle)return false;
+  try{const w=await fileHandle.createWritable();await w.write(payload());await w.close();setStatus("已自动保存 · "+fileHandle.name+" · "+timeNow());return true;}
+  catch(e){setStatus("自动写入失败，请重新点「保存到文件」");return false;}
+}
+async function autoSave(){saveLocal();if(fileHandle)return await writeFile();resumeStatus();}
+function cleanValues(src){
+  const out={};
+  if(src&&typeof src==="object")for(const [k,v] of Object.entries(src)){
+    if(VALID_KEYS.has(k)&&Number(v)>0)out[k]=Number(v);
+  }
+  return out;
+}
+function loadInitial(){
+  let snap=null;
+  try{snap=window.__DANCE_HALL_SNAPSHOT__||null;}catch(e){}
+  let data=null;
+  if(snap&&snap.values)data=cleanValues(snap.values);
+  if(!data){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)data=cleanValues(JSON.parse(raw).values);}catch(e){}}
+  if(data){state.values=data;saveLocal();return Object.keys(data).length;}
+  return 0;
+}
+function pill(label,active,fn){
+  const b=document.createElement("button");b.type="button";b.textContent=label;
+  b.className="pill"+(active?" on":"");b.addEventListener("click",fn);return b;
+}
+function buildAll(){
+  return SOURCE.map(r=>{
+    const k=keyOf(r);
+    return {key:k,name:r[0],zone:r[1],kind:r[3],value:state.values[k]!==undefined?state.values[k]:r[2]};
+  }).sort((a,b)=>a.value-b.value);
+}
+function render(){
+  const app=document.getElementById("app");
+  app.className=state.dark?"dark":"light";
+  document.getElementById("themeBtn").innerHTML=state.dark?'<i class="fa-solid fa-sun ico"></i>切换浅色':'<i class="fa-solid fa-moon ico"></i>切换深色';
+  document.getElementById("zonePills").replaceChildren(...ZONES.map(z=>pill(z,state.zone===z,()=>{state.zone=z;render();})));
+  document.getElementById("kindPills").replaceChildren(...KINDS.map(k=>pill(k,state.kind===k,()=>{state.kind=k;render();})));
+
+  const all=buildAll();
+  const sorted=all.filter(x=>(state.zone==="全部"||x.zone===state.zone)&&(state.kind==="全部"||x.kind===state.kind));
+  const top=sorted[0];
+  const same=sorted.filter(x=>x.zone===top.zone);
+  const avg=same.reduce((s,x)=>s+x.value,0)/same.length;
+  const gap=Math.round(avg-top.value);
+
+  document.getElementById("guideScope").textContent="按数值从低到高 · "+state.zone+" · "+state.kind;
+  document.getElementById("hero").innerHTML=top.name+' <span class="muted" style="font-size:12px;font-weight:400;">· '+top.zone+' · '+top.kind+'</span>';
+  document.getElementById("heroStats").innerHTML=
+    '<span>当前数值 <b class="num" style="color:var(--gold);">'+top.value.toLocaleString()+'</b></span>'+
+    '<span>同区域均值 <b class="num">'+avg.toFixed(1)+'</b></span>'+
+    '<span>低于均值 <b class="num" style="color:var(--green);">'+gap.toLocaleString()+'</b></span>'+
+    '<span>全表最低 <b class="num">'+all[0].value.toLocaleString()+'</b></span>';
+  
+
+  const bestKind={};
+  ["农","商","文","娱"].forEach(k=>{bestKind[k]=all.filter(x=>x.kind===k)[0];});
+  document.getElementById("overview").innerHTML=["农","商","文","娱"].map(k=>
+    '<div class="kpi"><div class="muted" style="font-size:11px;">'+k+' 类最低</div><div style="font-size:14px;font-weight:600;margin-top:3px;">'+bestKind[k].name+'</div><div class="muted num" style="font-size:11px;">'+bestKind[k].zone+' · '+bestKind[k].value.toLocaleString()+'</div></div>'
+  ).join("");
+
+  document.getElementById("countLabel").textContent="共 "+sorted.length+" 项";
+  const shown=state.expand?sorted:sorted.slice(0,10);
+  document.getElementById("expandBtn").textContent=state.expand?"收起榜单":"展开全部 "+sorted.length+" 项";
+  document.getElementById("expandBtn").style.display=sorted.length>10?"inline-flex":"none";
+  document.getElementById("rows").innerHTML=shown.map(x=>{
+    const rank=sorted.indexOf(x)+1;
+    const isTop=rank===1;
+    return '<tr class="row'+(isTop?" top":"")+'">'+
+      '<td style="padding:8px;color:var(--muted);" class="num">'+rank+'</td>'+
+      '<td style="padding:8px;color:var(--muted);">'+x.zone+'</td>'+
+      '<td style="padding:8px;"><div style="font-weight:'+(isTop?"600":"500")+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+x.name+'</div></td>'+
+      '<td style="padding:8px;"><input class="cost-input" data-value="'+x.key+'" type="number" min="1" step="1" value="'+x.value+'"></td>'+
+      '<td style="padding:8px;color:var(--muted);">'+x.kind+'</td>'+
+      '<td style="padding:8px;">'+(isTop?'<span class="tag on"><i class="fa-solid fa-star ico"></i>最低</span>':'<span class="tag">—</span>')+'</td></tr>';
+  }).join("");
+}
+function download(name,content,type){
+  const blob=(content instanceof Blob)?content:new Blob([content],{type:type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function crc32(bytes){
+  let c=0xffffffff;
+  for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xedb88320&-(c&1));}
+  return (c^0xffffffff)>>>0;
+}
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],centrals=[];let offset=0;
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=typeof f.data==="string"?enc.encode(f.data):f.data,crc=crc32(data);
+    const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);lh.set(name,30);
+    chunks.push(lh,data);
+    const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
+    ch.set(name,46);centrals.push(ch);
+    offset+=lh.length+data.length;
+  });
+  const centralSize=centrals.reduce((s,c)=>s+c.length,0);
+  const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+  return new Blob([...chunks,...centrals,eocd],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function exportExcel(){
+  const all=buildAll(),kinds=["农","商","文","娱"],files=[],sheets=[],wbRels=[],overrides=[];
+  const cols=["序号","区域","项目名称","当前数值","类型","评级"];
+  const cell=(ref,v,inline)=>inline?'<c r="'+ref+'" t="inlineStr"><is><t>'+esc(v)+'</t></is></c>':'<c r="'+ref+'"><v>'+v+'</v></c>';
+  kinds.forEach((k,idx)=>{
+    const rowsList=all.filter(x=>x.kind===k);
+    const top=rowsList[0]&&rowsList[0].name;
+    let rows='<row r="1">'+cols.map((h,i)=>cell(String.fromCharCode(65+i)+"1",h,true)).join("")+'</row>';
+    rowsList.forEach((x,i)=>{
+      const r=i+2;
+      rows+='<row r="'+r+'">'+cell("A"+r,i+1,false)+cell("B"+r,x.zone,true)+cell("C"+r,x.name,true)
+        +cell("D"+r,Math.round(x.value),false)+cell("E"+r,x.kind,true)
+        +cell("F"+r,x.name===top?"最低":"—",true)+'</row>';
+    });
+    const sheetId=idx+1,rid="rId"+sheetId,fileName="sheet"+sheetId+".xml";
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows+'</sheetData></worksheet>';
+    sheets.push('<sheet name="'+esc(k)+'" sheetId="'+sheetId+'" r:id="'+rid+'"/>');
+    wbRels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/'+fileName+'"/>');
+    overrides.push('<Override PartName="/xl/worksheets/'+fileName+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+    files.push({name:"xl/worksheets/"+fileName,data:sheet});
+  });
+  const stylesRid="rId"+(kinds.length+1);
+  wbRels.push('<Relationship Id="'+stylesRid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>');
+  const typesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    +overrides.join("")
+    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    +'<sheets>'+sheets.join("")+'</sheets></workbook>';
+  const wbRelsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+wbRels.join("")+'</Relationships>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>'
+    +'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+    +'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>';
+  download("歌舞厅-加点测算.xlsx",zipStore([
+    {name:"[Content_Types].xml",data:typesXml},
+    {name:"_rels/.rels",data:rels},
+    {name:"xl/workbook.xml",data:wb},
+    {name:"xl/_rels/workbook.xml.rels",data:wbRelsXml},
+    {name:"xl/styles.xml",data:styles},
+    ...files
+  ]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  setStatus("已导出 Excel（按类型分表）· "+timeNow());
+}
+function exportHtmlSnapshot(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("script[data-tabbit-widget-diagnostics]").forEach(n=>n.remove());
+  const st=clone.querySelector("#saveStatus");if(st)st.textContent="";
+  const inject=document.createElement("script");
+  const safe=payload().replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+  inject.textContent="window.__DANCE_HALL_SNAPSHOT__="+safe+";";
+  clone.querySelector("head").insertBefore(inject,clone.querySelector("head").firstChild);
+  download("歌舞厅-加点测算-快照.html","<!doctype html>\n"+clone.outerHTML,"text/html;charset=utf-8");
+  setStatus("已导出 HTML 快照（离线可用）· "+timeNow());
+}
+document.getElementById("rows").addEventListener("change",e=>{
+  const t=e.target;if(!t||!t.dataset||!t.dataset.value)return;
+  const v=Number(t.value);if(!(v>0))return;
+  state.values[t.dataset.value]=v;autoSave();render();setStatus("已保存 · "+timeNow());
+});
+document.getElementById("themeBtn").addEventListener("click",()=>{state.dark=!state.dark;render();});
+document.getElementById("expandBtn").addEventListener("click",()=>{state.expand=!state.expand;render();});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.values={};autoSave();render();setStatus("已恢复初始数值 · "+timeNow());
+});
+document.getElementById("saveFileBtn").addEventListener("click",async()=>{
+  if(!fileSupported){
+    download("歌舞厅-加点数据.json",payload(),"application/json;charset=utf-8");
+    setStatus("当前环境不支持关联文件，已下载 JSON 备份 · 可用 HTML 快照");
+    return;
+  }
+  try{
+    fileHandle=await window.showSaveFilePicker({suggestedName:"歌舞厅-加点数据.json",types:[{description:"JSON 数据文件",accept:{"application/json":[".json"]}}]});
+    await idbSetHandle(fileHandle);await writeFile();
+  }catch(err){
+    if(err&&err.name==="AbortError")setStatus("已取消关联文件");
+    else setStatus("关联文件失败，请点「导出 JSON」备份");
+  }
+});
+document.getElementById("exportExcelBtn").addEventListener("click",exportExcel);
+document.getElementById("exportHtmlBtn").addEventListener("click",exportHtmlSnapshot);
+document.getElementById("exportJsonBtn").addEventListener("click",()=>{
+  download("歌舞厅-加点数据.json",payload(),"application/json;charset=utf-8");
+  setStatus("已导出 JSON 备份 · "+timeNow());
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(String(reader.result));
+      const data=cleanValues(parsed.values||parsed);
+      if(!Object.keys(data).length){setStatus("导入失败，请确认是 JSON 备份文件");return;}
+      const restore=confirm("导入歌舞厅数据：点「确定」覆盖当前数值，点「取消」合并到现有数据");
+      if(restore)state.values=data;
+      else Object.assign(state.values,data);
+      autoSave();render();setStatus("已导入数据 · "+timeNow());
+    }catch(err){setStatus("导入失败，请确认是 JSON 备份文件");}
+  };
+  reader.readAsText(file);e.target.value="";
+});
+(async function init(){
+  const n=loadInitial();render();
+  const saved=await idbGetHandle();
+  if(saved){
+    try{const perm=await saved.queryPermission({mode:"readwrite"});if(perm==="granted"){fileHandle=saved;setStatus("自动保存 · 已关联 "+saved.name+" · "+timeNow());return;}}catch(e){}
+  }
+  resumeStatus();
+  if(n)setStatus("已恢复上次保存 · "+n+" 条修改 · "+timeNow());
+})();
+</script>

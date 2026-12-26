@@ -1,0 +1,268 @@
+<style>
+:root{
+--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
+--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
+--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
+--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);
+--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);
+--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-16:rgba(0,0,0,.16);
+--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.35);--intensity-60:rgba(0,0,0,.6);
+--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+@media (prefers-color-scheme:dark){
+:root{
+--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--tooltip-bg:#BABABA;
+--primary-foreground:#000;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);
+--text-tertiary:rgba(255,255,255,.35);--intensity-0:rgba(255,255,255,0);
+--intensity-3:rgba(255,255,255,.03);--intensity-4:rgba(255,255,255,.04);
+--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);
+--intensity-12:rgba(255,255,255,.12);--intensity-16:rgba(255,255,255,.16);
+--intensity-20:rgba(255,255,255,.2);--intensity-35:rgba(255,255,255,.35);
+--intensity-60:rgba(255,255,255,.6);--input-shadow:rgba(0,0,0,.28)
+}
+}
+*{box-sizing:border-box}
+button,a,[role=button],select,input[type=range]{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+#ledger{--bg:#221E1B;--panel:#2A2522;--card:#332D29;--hover:#3B342F;--line:rgba(255,255,255,.09);--ink:#F3EDE6;--muted:rgba(243,237,230,.55);--soft:rgba(243,237,230,.36);--accent:#F3A04C;--accent-fg:#1E1A17;--blue:#58B2DC;--good:#40B43E;--bad:#E65C53;--warn:#EBA400;background:var(--bg);color:var(--ink);border-radius:14px;border:.5px solid rgba(255,255,255,.08);padding:20px;width:100%;font-size:12px;line-height:1.45}
+#ledger.light{--bg:#F5F1EC;--panel:#FFFDF9;--card:#FFFFFF;--hover:#F4EFE8;--line:rgba(40,30,20,.1);--ink:#2C2621;--muted:rgba(44,38,33,.58);--soft:rgba(44,38,33,.4);--accent:#E58522;--accent-fg:#fff}
+#ledger input,#ledger select{background:var(--card);color:var(--ink);border:.5px solid var(--line);border-radius:8px;height:34px;padding:0 10px;font-size:12px;outline:none;font-family:inherit}
+#ledger input:focus,#ledger select:focus{border-color:var(--accent)}
+#ledger button{border:.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;height:34px;padding:0 12px;font-size:12px;font-weight:500;font-family:inherit;transition:background .15s,border-color .15s}
+#ledger button:hover{background:var(--hover);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#ledger .btnP{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+#ledger .btnP:hover{background:var(--accent);opacity:.9}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mark{display:flex;gap:4px;font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--accent)}
+.brand h2{margin:0;font-size:17px;font-weight:600;letter-spacing:.01em}
+.brand .sub{color:var(--muted);font-size:11px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}#ledger .toolBtn{display:inline-flex;align-items:center;gap:5px;padding:0 9px;font-size:11px;white-space:nowrap}#ledger .toolBtn svg{width:13px;height:13px;color:var(--accent);flex:none}#ledger .toolBtn .tTag{font-size:9.5px;color:var(--accent);font-weight:400}#ledger .toolState{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}#ledger .toolState .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+.grid{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:14px}
+.pTitle{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.pTitle em{color:var(--accent);font-weight:600;font-size:11px}
+.artistList{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto}
+#ledger .aRow{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 8px 0 10px;border:1px solid transparent;border-radius:9px;background:var(--card);color:var(--ink);text-align:left;font-size:12px}
+#ledger .aRow:hover{background:var(--hover);border-color:var(--line)}
+#ledger .aRow.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+#ledger .aRow .aIcon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;color:var(--muted)}
+#ledger .aRow.on .aIcon{color:var(--accent)}
+#ledger .aRow .aName{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ledger .aRow .aActs{display:inline-flex;align-items:center;gap:2px;opacity:0;transition:opacity .15s}
+#ledger .aRow:hover .aActs,#ledger .aRow.on .aActs{opacity:1}
+#ledger .aRow .aAct{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);box-shadow:none}
+#ledger .aRow .aAct:hover{border:0;background:var(--hover);color:var(--accent)}
+#ledger .aRow.on .aAct{color:var(--accent)}
+#ledger .aRow input.cellin{height:32px}
+.aRow small{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.aRow small.sideA{color:var(--accent)}
+.aRow small.ok{color:var(--good)}
+.wideBtn{width:100%;height:38px;font-size:12px}
+.groupLabel{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--soft);letter-spacing:.06em;margin:14px 0 8px}
+.groupLabel::after{content:"";flex:1;height:.5px;background:var(--line)}
+.actGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actBtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;height:54px;padding:0 10px;text-align:left;border-radius:10px}
+.actBtn b{font-size:12px;font-weight:500;line-height:1.2}
+.actBtn small{font-size:10px;color:var(--soft);font-weight:400;line-height:1.2}
+.actBtn:hover small{color:var(--muted)}
+.linkBtn{display:block;width:100%;margin-top:10px;height:28px;border:0;background:transparent;color:var(--soft);font-size:11px;text-align:center}
+.linkBtn:hover{background:transparent;color:var(--accent);text-decoration:underline}
+.note{font-size:10px;color:var(--soft);margin-top:10px;line-height:1.6;padding-top:10px;border-top:.5px solid var(--line)}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sec{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:16px}
+.secTitle{font-size:14px;font-weight:600;margin:0 0 12px}
+.secTitle em{color:var(--accent);font-weight:600}
+.metricGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.metric{background:var(--card);border:.5px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.metric .k{font-size:11px;color:var(--muted);margin-bottom:5px}
+.metric .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.metric .s{font-size:10px;color:var(--soft);margin-top:4px}
+.paramGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11px;color:var(--muted)}
+.field input{width:100%}
+.tblHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tblHead .hint{font-size:11px;color:var(--muted)}
+.tblWrap{width:100%;overflow-x:auto;border:.5px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:940px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;font-size:11px;white-space:nowrap;border-bottom:.5px solid var(--line)}
+th{background:var(--card);color:var(--muted);font-weight:500;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+th:first-child{background:var(--card)}
+tbody tr:hover td{background:var(--intensity-4)}
+td.name{font-weight:500}
+td.sideA{color:var(--accent);font-weight:600}
+td.ok{color:var(--good)}
+#ledger .cap{display:inline-flex;align-items:stretch;height:34px;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#1C1815;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+#ledger .cap button{flex:1;height:100%;min-width:46px;padding:0 12px;border:0;border-radius:0;background:transparent;color:rgba(243,237,230,.48);font-size:12px;font-family:inherit;font-weight:400;line-height:1;box-shadow:none;transition:background .15s,color .15s}
+#ledger .cap button:hover{border:0;background:transparent;color:rgba(243,237,230,.75)}
+#ledger .cap button.on{border:0;background:linear-gradient(180deg,rgba(243,160,76,.30),rgba(243,160,76,.18));color:#F3A04C;font-weight:700}
+#ledger .cap button.on:hover{border:0;background:linear-gradient(180deg,rgba(243,160,76,.34),rgba(243,160,76,.22));color:#F3A04C}
+#ledger.light .cap{border:1px solid rgba(40,30,20,.16);background:rgba(40,30,20,.06);box-shadow:inset 0 1px 2px rgba(40,30,20,.10)}
+#ledger.light .cap button{border:0;background:transparent;color:rgba(44,38,33,.48)}
+#ledger.light .cap button:hover{border:0;background:transparent;color:rgba(44,38,33,.75)}
+#ledger.light .cap button.on{border:0;background:rgba(229,133,34,.18);color:#D97716;font-weight:700}
+#ledger.light .cap button.on:hover{background:rgba(229,133,34,.24);color:#D97716}
+#ledger .cellin{height:34px;width:76px;border:.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px;font-size:12px;font-family:inherit;text-align:right;outline:none}
+.cellin:focus{border-color:var(--accent)}
+.status{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:10px;color:var(--muted)}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.artistList{max-height:180px}}
+</style>
+<div id="ledger">
+  <div class="top">
+    <div class="brand"><span class="mark">S G Z H D</span><h2>农田店铺 · 加点测算</h2><span class="sub">按原顺序 · 10% / 20% 逐行混搭 · 每轮平均加点</span></div>
+    <div class="tools"><button class="toolBtn" data-act="save" title="保存文件"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3"/><rect x="8" y="13" width="8" height="8"/></svg>保存文件</button><button class="toolBtn" data-act="auto" title="自动保存"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>自动保存<span class="tTag" id="autoState">已开启</span></button><button class="toolBtn" data-act="exportJson" title="导出 JSON"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>导出 JSON</button><button class="toolBtn" data-act="importJson" title="导入 JSON"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v3h16v-3"/></svg>导入 JSON</button><button class="toolBtn" data-act="exportHtml" title="导出 HTML"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/><path d="m14 4-4 16"/></svg>导出 HTML</button><button class="toolBtn" data-act="exportExcel" title="导出 Excel"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>导出 Excel</button><span class="toolState"><span class="dot" id="saveDot"></span><span id="saveInfo">保存状态：已就绪</span></span><input type="file" id="impFile" accept=".json,application/json" style="display:none"><button class="btnP" data-act="add">＋ 新增角色</button><button data-act="theme">切换浅色</button></div>
+  </div>
+  <div class="grid">
+    <div class="side">
+      <div class="panel">
+        <div class="pTitle">角色数据 <em id="countTag">2</em></div>
+        <div class="artistList" id="roleList"></div>
+        <button class="wideBtn" style="margin-top:10px" data-act="copy">复制当前角色</button>
+      </div>
+      <div class="sec">
+        <h3 class="secTitle">本轮<em>平均加点目标</em> · 逐轮下调</h3>
+        <div class="paramGrid">
+          <div class="field"><label>本轮平均加到的消耗比（显示收入 ÷ 消耗）</label><input id="ratio" type="number" step="0.0001" min="0.01" value="25" /></div>
+        </div>
+        <div class="status"><span class="dot"></span><span>平均加点目标动态变化，按实际加点进度逐轮校准，本轮消耗比仅为参考值；后续平均消耗比下降时，在此同步下调即可。目标消耗 = 显示收入 ÷ 本轮目标，净收入与当前净消耗比仍按每行 10% / 20% 换算，便于混搭采集时对照。</span></div>
+      </div>
+      <div class="panel">
+        <div class="pTitle">批量设档 <em>可再逐行改</em></div>
+        <div class="actGrid">
+          <button class="actBtn" data-act="c10a"><b>初研全设 10%</b><small>初步研究列</small></button>
+          <button class="actBtn" data-act="c20a"><b>初研全设 20%</b><small>初步研究列</small></button>
+          <button class="actBtn" data-act="c10b"><b>精突全设 10%</b><small>精准突破列</small></button>
+          <button class="actBtn" data-act="c20b"><b>精突全设 20%</b><small>精准突破列</small></button>
+        </div>
+        <div class="groupLabel">一次性操作</div>
+        <button class="btnP wideBtn" data-act="apply">把目标写入当前消耗</button>
+        <button class="linkBtn" data-act="reset">恢复原表初始数值</button>
+        <div class="note">每行独立按 10% / 20%，混搭采集时逐行校准净收入；目标消耗按本轮平均目标直接由显示收入算出。</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="sec">
+        <h3 class="secTitle">当前<em>概览</em></h3>
+        <div class="metricGrid" id="overview"></div>
+      </div>
+      <div class="sec">
+        <div class="tblHead"><h3 class="secTitle" style="margin:0">全部店铺<em>加点计划</em></h3><span class="hint">按原表顺序 · 每行切 10% / 20% · 可直接改消耗与收入</span></div>
+        <div class="tblWrap"><table><thead><tr><th>店铺</th><th>采集档位</th><th>当前消耗/万</th><th>显示收入</th><th>净收入</th><th>当前显示消耗比</th><th>当前净消耗比</th><th>目标消耗/万</th><th>加点量</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+const seed=[
+["早餐",690,15200,1261,27700],["小卖部",620,13600,1195,26200],
+["游戏",514,11300,1133,25000],["书摊",401,9886.3,995,24416],
+["照相",396,9852.51,1026,25506],["网吧",370,9218.13,1003,24634],
+["厕所",331,8394.09,965,24089],["理发",308,8185.9,922,24089],
+["音像店",292,7955.91,947,24961],["婚介所",268,7294.28,910,24198],
+["麦肯基",254,6874.63,894,23871],["互联网",236,6407.02,898,23762],
+["物流驿站",216,5826.05,902,24416],["直播公司",143,3876.04,851,23217]
+];
+function baseRows(){let a=[];seed.forEach((r,i)=>{a.push({id:i*2,shop:r[0],mode:"初步研究",cost:r[1],income:r[2],coef:1.2,first:true});a.push({id:i*2+1,shop:r[0],mode:"精准突破",cost:r[3],income:r[4],coef:1.2,first:false});});return a;}
+function makeRole(name,src){return{name:name,rows:src?src.rows.map(x=>Object.assign({},x)):baseRows(),ratio:src?src.ratio:25,edit:false};}
+let roles=[makeRole("田魅"),makeRole("雪琪")],cur=0;
+const nf2=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+const nf3=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:3});
+const nf4=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:4});
+const fmt=(v,d=3)=>Number.isFinite(v)?(d===4?nf4.format(v):d===2?nf2.format(v):nf3.format(v)):'—';
+const el=id=>document.getElementById(id),root=el('ledger'),ratio=el('ratio');
+const KEY='farm_shop_ledger_v1';let autoSave=true;let saveTimer=null;
+function setSave(msg,ok){const i=el('saveInfo'),d=el('saveDot');if(i)i.textContent='保存状态：'+msg;if(d)d.style.background=ok===false?'var(--bad)':'var(--good)';}
+function snapshot(){return{ver:1,roles:roles.map(v=>({name:v.name,ratio:v.ratio,rows:v.rows.map(r=>Object.assign({},r))})),cur:cur,light:root.classList.contains('light'),auto:autoSave};}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true;}catch(e){return false;}}
+function restore(data){if(!data||!Array.isArray(data.roles)||!data.roles.length)return false;roles=data.roles.map(v=>({name:String(v.name||'角色'),ratio:Number(v.ratio)||25,rows:(Array.isArray(v.rows)&&v.rows.length?v.rows:baseRows()).map(r=>Object.assign({},r)),edit:false}));cur=Math.min(Math.max(0,Number(data.cur)||0),roles.length-1);if(data.light)root.classList.add('light');if(typeof data.auto==='boolean')autoSave=data.auto;return true;}
+(function init(){try{const tag=document.getElementById('ledger-data');if(tag&&tag.textContent.trim()){restore(JSON.parse(tag.textContent));}else{const raw=localStorage.getItem(KEY);if(raw)restore(JSON.parse(raw));}}catch(e){}})();
+function saveNow(){const ok=writeLocal();setSave(ok?'已保存':'保存失败',ok);}
+function scheduleSave(){if(!autoSave)return;clearTimeout(saveTimer);setSave('保存中',true);saveTimer=setTimeout(saveNow,260);}
+function dl(content,name,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportJson(){dl(JSON.stringify(snapshot(),null,2),'农田店铺加点测算.json','application/json;charset=utf-8');setSave('已导出 JSON',true);}
+function exportHtml(){const clone=document.documentElement.cloneNode(true);clone.querySelectorAll('script[data-tabbit-widget-diagnostics]').forEach(s=>s.remove());const head=clone.querySelector('head')||clone.insertBefore(document.createElement('head'),clone.firstChild);let tag=head.querySelector('#ledger-data');if(!tag){tag=document.createElement('script');tag.id='ledger-data';tag.type='application/json';head.insertBefore(tag,head.firstChild);}tag.textContent=JSON.stringify(snapshot()).replace(/</g,'\\u003c');dl('<!doctype html>'+clone.outerHTML,'农田店铺 · 加点测算.html','text/html;charset=utf-8');setSave('已导出 HTML',true);}
+function exportExcel(){const u=roles[cur],R=Number(u.ratio);let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="9">'+u.name+' · 本轮平均目标 '+R+'</td></tr><tr><th>店铺</th><th>采集档位</th><th>当前消耗/万</th><th>显示收入</th><th>净收入</th><th>当前显示消耗比</th><th>当前净消耗比</th><th>目标消耗/万</th><th>加点量</th></tr>';u.rows.forEach(r=>{const c=calcRow(r,R);h+='<tr><td>'+r.shop+'</td><td>'+r.mode+' '+(r.coef===1.1?'10%':'20%')+'</td><td>'+r.cost+'</td><td>'+r.income+'</td><td>'+c.net.toFixed(2)+'</td><td>'+c.dispRatio.toFixed(4)+'</td><td>'+c.netRatio.toFixed(4)+'</td><td>'+(Number.isFinite(c.target)?c.target.toFixed(3):'')+'</td><td>'+(Number.isFinite(c.delta)?c.delta.toFixed(3):'')+'</td></tr>';});h+='</table></body></html>';dl('\ufeff'+h,'农田店铺 · '+u.name+'.xls','application/vnd.ms-excel');setSave('已导出 Excel',true);}
+function calcRow(r,R){const net=r.income/r.coef,dispRatio=r.income/r.cost,netRatio=net/r.cost,target=Number.isFinite(R)&&R>0?r.income/R:NaN,delta=target-r.cost;return{net,dispRatio,netRatio,target,delta};}
+function render(noSave){
+  const u=roles[cur],R=Number(u.ratio);
+  el('countTag').textContent=roles.length;
+  if(document.activeElement!==ratio)ratio.value=u.ratio;
+  const ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2 2 7v1h20V7L12 2zm-8 8v9h3v-6h4v6h2v-9H4zm12 0v9h4v-9h-4z"/></svg>';
+  const PEN='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+  const TRASH='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+  let list='';
+  roles.forEach((v,i)=>{
+    if(v.edit){list+='<div class="aRow on"><input class="cellin" style="width:100%;text-align:left" data-edit="'+i+'" value="'+v.name.replace(/"/g,'&quot;')+'"></div>';return;}
+    list+='<div class="aRow'+(i===cur?' on':'')+'" data-sel="'+i+'"><span class="aIcon">'+ICON+'</span><span class="aName">'+v.name+'</span><span class="aActs"><button type="button" class="aAct" data-act="renameOne" data-sel="'+i+'" title="重命名">'+PEN+'</button><button type="button" class="aAct" data-act="delOne" data-sel="'+i+'" title="删除角色">'+TRASH+'</button></span></div>';
+  });
+  el('roleList').innerHTML=list;
+  const ed=root.querySelector('[data-edit]');if(ed){ed.focus();ed.select();}
+  const ae=document.activeElement,keepId=ae&&ae.dataset?ae.dataset.id:null,keepK=ae&&ae.dataset?ae.dataset.k:null;
+  let up=0,down=0,sumUp=0,n10=0,n20=0,html='';
+  u.rows.forEach(r=>{
+    const c=calcRow(r,R);
+    if(r.coef===1.1)n10++;else n20++;
+    if(c.delta>0.0001){up++;sumUp+=c.delta;}else if(c.delta<-0.0001){down++;}
+    html+='<tr>'
+      +'<td class="name">'+(r.first?r.shop:'<span style="padding-left:12px;color:var(--muted);font-weight:400">'+r.mode+'</span>')+'</td>'
+      +'<td><span class="cap"><button type="button" data-act="coef" data-id="'+r.id+'" data-v="1.1" class="'+(r.coef===1.1?'on':'')+'">10%</button><button type="button" data-act="coef" data-id="'+r.id+'" data-v="1.2" class="'+(r.coef===1.2?'on':'')+'">20%</button></span></td>'
+      +'<td><input class="cellin" type="number" step="0.01" data-id="'+r.id+'" data-k="cost" value="'+r.cost+'"></td>'
+      +'<td><input class="cellin" type="number" step="0.01" data-id="'+r.id+'" data-k="income" value="'+r.income+'"></td>'
+      +'<td>'+fmt(c.net,2)+'</td><td>'+fmt(c.dispRatio,3)+'</td><td>'+fmt(c.netRatio,4)+'</td>'
+      +'<td class="sideA">'+fmt(c.target,3)+'</td>'
+      +'<td class="'+(c.delta>0.0001?'sideA':c.delta<-0.0001?'ok':'')+'">'+(c.delta>0.0001?'+':'')+fmt(c.delta,3)+'</td></tr>';
+  });
+  el('rows').innerHTML=html;
+  if(keepId!==null){const s=el('rows').querySelector('[data-id="'+keepId+'"][data-k="'+keepK+'"]');if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}}
+  el('overview').innerHTML=[
+    ['10% / 20% 混搭',n10+' / '+n20+' 行','逐行独立采集档位'],
+    ['需加点',up+' 项','目标消耗高于当前消耗'],
+    ['合计加点量','+'+fmt(sumUp,1),'一次性点到位总量'],
+    ['已偏高',down+' 项','当前消耗已超过目标'],
+    ['本轮目标消耗比',fmt(R,4),'随平均加点逐轮下调']
+  ].map(m=>'<div class="metric"><div class="k">'+m[0]+'</div><div class="v">'+m[1]+'</div><div class="s">'+m[2]+'</div></div>').join('');
+  const as=el('autoState');if(as)as.textContent=autoSave?'已开启':'已关闭';
+  if(!noSave)scheduleSave();
+}
+el('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){const r=roles[cur].rows[Number(t.dataset.id)];r[t.dataset.k]=Number(t.value);render();}});
+ratio.addEventListener('input',()=>{roles[cur].ratio=Number(ratio.value);render();});
+el('roleList').addEventListener('input',e=>{if(e.target.dataset.edit!==undefined){roles[Number(e.target.dataset.edit)].name=e.target.value;}});
+el('roleList').addEventListener('keydown',e=>{if(e.target.dataset.edit!==undefined&&(e.key==='Enter'||e.key==='Escape')){e.target.blur();}});
+el('roleList').addEventListener('focusout',e=>{if(e.target.dataset.edit!==undefined){const i=Number(e.target.dataset.edit);if(!e.target.value.trim())e.target.value='角色'+(i+1);roles[i].name=e.target.value.trim();roles[i].edit=false;render();}});
+root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-sel]');if(!b)return;
+  const a=b.dataset.act,u=roles[cur],R=Number(u.ratio);
+  if(a==='renameOne'){const idx=Number(b.dataset.sel);roles.forEach(x=>x.edit=false);cur=idx;roles[idx].edit=true;render();return;}
+  if(a==='delOne'){const idx=Number(b.dataset.sel);if(roles.length<=1)return;roles.splice(idx,1);if(cur>=roles.length)cur=roles.length-1;else if(cur>idx)cur--;render();return;}
+  if(b.dataset.sel!==undefined){roles.forEach(x=>x.edit=false);cur=Number(b.dataset.sel);render();return;}
+  if(a==='add'){roles.push(makeRole('角色'+(roles.length+1)));cur=roles.length-1;render();return;}
+  if(a==='copy'){roles.splice(cur+1,0,makeRole(u.name+' 副本',u));cur++;render();return;}
+  if(a==='rename'){roles.forEach(x=>x.edit=false);u.edit=true;render();return;}
+  if(a==='del'){if(roles.length<=1)return;roles.splice(cur,1);if(cur>=roles.length)cur=roles.length-1;render();return;}
+  if(a==='coef'){u.rows[Number(b.dataset.id)].coef=Number(b.dataset.v);render();return;}
+  if(a==='c10a')u.rows.forEach(r=>{if(r.first)r.coef=1.1;});
+  else if(a==='c20a')u.rows.forEach(r=>{if(r.first)r.coef=1.2;});
+  else if(a==='c10b')u.rows.forEach(r=>{if(!r.first)r.coef=1.1;});
+  else if(a==='c20b')u.rows.forEach(r=>{if(!r.first)r.coef=1.2;});
+  else if(a==='apply'){if(R>0)u.rows.forEach(r=>r.cost=Number((r.income/R).toFixed(4)));}
+  else if(a==='reset'){const nm=u.name;roles[cur]=makeRole(nm);}
+  else if(a==='theme'){const light=root.classList.toggle('light');b.textContent=light?'切换深色':'切换浅色';}
+  else if(a==='save'){saveNow();return;}
+  else if(a==='auto'){autoSave=!autoSave;setSave(autoSave?'自动已开启':'自动已关闭',autoSave);if(autoSave)saveNow();render();return;}
+  else if(a==='exportJson'){exportJson();return;}
+  else if(a==='importJson'){el('impFile').click();return;}
+  else if(a==='exportHtml'){exportHtml();return;}
+  else if(a==='exportExcel'){exportExcel();return;}
+  render();
+});
+el('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(restore(d)){if(!autoSave)saveNow();setSave('已导入 JSON',true);render();}else setSave('导入失败：格式不对',false);}catch(err){setSave('导入失败',false);}e.target.value='';};rd.readAsText(f);});
+render(true);
+setSave('已就绪',true);
+})();
+</script>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>购买清单 · 价格记录</title>
+<style>
+:root{
+--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
+--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
+--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
+--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);
+--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);
+--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-16:rgba(0,0,0,.16);
+--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.35);--intensity-60:rgba(0,0,0,.6);
+--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+@media (prefers-color-scheme:dark){
+:root{
+--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--tooltip-bg:#BABABA;
+--primary-foreground:#000;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);
+--text-tertiary:rgba(255,255,255,.35);--intensity-0:rgba(255,255,255,0);
+--intensity-3:rgba(255,255,255,.03);--intensity-4:rgba(255,255,255,.04);
+--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);
+--intensity-12:rgba(255,255,255,.12);--intensity-16:rgba(255,255,255,.16);
+--intensity-20:rgba(255,255,255,.2);--intensity-35:rgba(255,255,255,.35);
+--intensity-60:rgba(255,255,255,.6);--input-shadow:rgba(0,0,0,.28)
+}
+}
+html,body{margin:0;padding:0;width:100%;max-width:100%;background:#221E1B}
+*{box-sizing:border-box}
+#wish{--bg:#221E1B;--panel:#2A2522;--card:#332D29;--hover:#3B342F;--line:rgba(255,255,255,.09);--ink:#F3EDE6;--muted:rgba(243,237,230,.55);--soft:rgba(243,237,230,.36);--accent:#F3A04C;--accent-fg:#1E1A17;--blue:#58B2DC;--good:#40B43E;--bad:#E65C53;--warn:#EBA400;background:var(--bg);color:var(--ink);width:100%;max-width:100%;min-width:0;border-radius:14px;border:.5px solid rgba(255,255,255,.08);padding:20px;font-size:12px;line-height:1.45}
+#wish.light{--bg:#F5F1EC;--panel:#FFFDF9;--card:#FFFFFF;--hover:#F4EFE8;--line:rgba(40,30,20,.1);--ink:#2C2621;--muted:rgba(44,38,33,.58);--soft:rgba(44,38,33,.4);--accent:#E58522;--accent-fg:#fff}
+#wish button,a,[role=button],select,input[type=range]{cursor:pointer}
+#wish button:disabled{cursor:not-allowed;opacity:.55}
+#wish input,#wish select{background:var(--card);color:var(--ink);border:.5px solid var(--line);border-radius:8px;height:34px;padding:0 10px;font-size:12px;outline:none;font-family:inherit;max-width:100%}
+#wish input:focus,#wish select:focus{border-color:var(--accent)}
+#wish button{border:.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;height:34px;padding:0 12px;font-size:12px;font-weight:500;font-family:inherit;transition:background .15s,border-color .15s}
+#wish button:hover{background:var(--hover);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#wish .btnP{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+#wish .btnP:hover{background:var(--accent);opacity:.9}
+#wish .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:.5px solid var(--line);width:100%;max-width:100%;min-width:0}
+#wish .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
+#wish .brand h2{margin:0;font-size:17px;font-weight:600;letter-spacing:.01em}
+#wish .brand .sub{color:var(--muted);font-size:11px}
+#wish .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;min-width:0;max-width:100%}
+#wish .toolBtn{display:inline-flex;align-items:center;gap:5px;padding:0 9px;font-size:11px;white-space:nowrap}
+#wish .toolBtn svg{width:13px;height:13px;color:var(--accent);flex:none}
+#wish .toolBtn .tTag{font-size:9.5px;color:var(--accent);font-weight:400}
+#wish .toolState{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap;padding-left:2px}
+#wish .toolState .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+#wish .grid{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start;width:100%;max-width:100%;min-width:0}
+#wish .side{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%}
+#wish .main{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%}
+#wish .panel,#wish .sec{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:14px;width:100%;max-width:100%;min-width:0}
+#wish .sec{padding:16px}
+#wish .pTitle{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+#wish .pTitle em{color:var(--accent);font-weight:600;font-size:11px;font-style:normal}
+#wish .secTitle{font-size:14px;font-weight:600;margin:0 0 12px}
+#wish .secTitle em{color:var(--accent);font-weight:600;font-style:normal}
+#wish .platList{display:flex;flex-direction:column;gap:4px}
+#wish .platBtn{display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;padding:0 10px;border:1px solid transparent;border-radius:9px;background:var(--card);color:var(--ink);font-size:12px;font-weight:500}
+#wish .platBtn:hover{background:var(--hover);border-color:var(--line)}
+#wish .platBtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+#wish .platBtn small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+#wish .platBtn.on small{color:var(--accent)}
+#wish .linkBtn{display:block;width:100%;margin-top:10px;height:28px;border:0;background:transparent;color:var(--soft);font-size:11px;text-align:center}
+#wish .linkBtn:hover{background:transparent;color:var(--accent);text-decoration:underline}
+#wish .note{font-size:10px;color:var(--soft);margin-top:10px;line-height:1.6;padding-top:10px;border-top:.5px solid var(--line)}
+#wish .metricGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;width:100%;max-width:100%}
+#wish .metric{background:var(--card);border:.5px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+#wish .metric .k{font-size:11px;color:var(--muted);margin-bottom:5px}
+#wish .metric .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#wish .metric .s{font-size:10px;color:var(--soft);margin-top:4px}
+#wish .tblHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;width:100%;max-width:100%;min-width:0}
+#wish .tblHead .hint{font-size:11px;color:var(--muted)}
+#wish .tblWrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border:.5px solid var(--line);border-radius:10px}
+#wish table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#wish #tblDetail{min-width:790px}
+#wish #tblCmp{min-width:640px}
+#wish th,#wish td{padding:8px 10px;text-align:left;font-size:11.5px;white-space:nowrap;border-bottom:.5px solid var(--line)}
+#wish th{background:var(--card);color:var(--muted);font-weight:500;position:sticky;top:0}
+#wish td.num,#wish th.num{text-align:right}
+#wish td.center,#wish th.center{text-align:center}
+#wish tbody tr:hover td{background:var(--intensity-4)}
+#wish .cellin{height:34px;border:.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px;font-size:12px;font-family:inherit;outline:none}
+#wish .cellin:focus{border-color:var(--accent)}
+#wish .namein{width:170px}
+#wish .specin{width:140px}
+#wish .pricein{width:96px;text-align:right}
+#wish .timein{width:168px}
+#wish .selin{width:96px}
+#wish .delBtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--soft)}
+#wish .delBtn:hover{background:var(--hover);color:var(--bad)}
+#wish .delBtn svg{width:13px;height:13px;fill:currentColor}
+#wish .empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:12px}
+#wish .empty b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-bottom:6px}
+#wish .cmpName{font-weight:600}
+#wish .cmpSpec{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--card);color:var(--muted);font-size:10px;font-weight:400}
+#wish td.low{color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#wish .tagLow{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;background:var(--accent);color:var(--accent-fg);font-size:9px;font-weight:700;vertical-align:1px}
+#wish .dash{color:var(--soft)}
+#wish .gap{color:var(--accent);font-weight:600}
+#wish .cmpNote{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.6}
+@media(max-width:740px){
+  #wish{padding:12px}
+  #wish .top{align-items:flex-start}
+  #wish .tools{width:100%;justify-content:flex-end}
+  #wish .toolState{white-space:normal;text-align:right}
+  #wish .grid{grid-template-columns:130px minmax(0,1fr);gap:10px}
+  #wish .panel,#wish .sec{padding:10px}
+  #wish .metricGrid{grid-template-columns:minmax(0,1fr)}
+  #wish .tblHead .hint{width:100%}
+}
+@media(max-width:430px){
+  #wish .grid{grid-template-columns:110px minmax(0,1fr);gap:8px}
+  #wish .toolBtn{padding:0 7px;font-size:10.5px}
+  #wish .platBtn{padding:0 7px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="wish">
+  <div class="top">
+    <div class="brand"><h2>购买清单 · 价格记录</h2><span class="sub">商品名 / 规格 / 平台 / 价格 / 时间 · 同款比价随手记</span></div>
+    <div class="tools">
+      <button class="toolBtn" data-act="save" title="保存文件"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3"/><rect x="8" y="13" width="8" height="8"/></svg>保存文件</button>
+      <button class="toolBtn" data-act="auto" title="自动保存"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>自动保存<span class="tTag" id="autoState">已开启</span></button>
+      <button class="toolBtn" data-act="exportJson" title="导出 JSON"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>导出 JSON</button>
+      <button class="toolBtn" data-act="importJson" title="导入 JSON"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v3h16v-3"/></svg>导入 JSON</button>
+      <button class="toolBtn" data-act="exportHtml" title="导出 HTML"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/><path d="m14 4-4 16"/></svg>导出 HTML</button>
+      <span class="toolState"><span class="dot" id="saveDot"></span><span id="saveInfo">保存状态：已就绪</span></span>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <button class="btnP" data-act="add">＋ 新增记录</button>
+      <button data-act="theme">切换浅色</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="side">
+      <div class="panel">
+        <div class="pTitle">平台筛选 <em id="totalTag">0</em></div>
+        <div class="platList" id="platList"></div>
+        <button class="linkBtn" data-act="clear">清空全部记录</button>
+        <div class="note">筛选仅影响下方明细台账；「同款比价」始终汇总全部平台。</div>
+      </div>
+      <div class="panel">
+        <div class="pTitle">快速平台 <em>新增默认</em></div>
+        <div class="platList" id="quickPlat">
+          <button class="platBtn" data-act="quick" data-plat="淘宝">淘宝</button>
+          <button class="platBtn" data-act="quick" data-plat="京东">京东</button>
+          <button class="platBtn" data-act="quick" data-plat="拼多多">拼多多</button>
+        </div>
+        <div class="note">点某个平台再新增，会直接带入该平台，省一次切换。</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="sec">
+        <h3 class="secTitle">当前<em>概览</em></h3>
+        <div class="metricGrid" id="overview"></div>
+      </div>
+      <div class="sec">
+        <div class="tblHead"><h3 class="secTitle" style="margin:0">同款<em>平台比价</em></h3><span class="hint">按「商品名 + 规格」归组 · 取各平台最新价</span></div>
+        <div class="tblWrap"><table id="tblCmp"><thead><tr><th>商品 / 规格</th><th class="num">淘宝</th><th class="num">京东</th><th class="num">拼多多</th><th class="center">最低平台</th><th class="num">最大价差</th></tr></thead><tbody id="cmpRows"></tbody></table></div>
+        <div class="cmpNote">只有至少两个平台有报价的商品才会进入比价表；同一商品同一平台多次记录时，按记录时间取最新一条。</div>
+      </div>
+      <div class="sec">
+        <div class="tblHead"><h3 class="secTitle" style="margin:0">商品<em>价格台账</em></h3><span class="hint">商品名、规格、价格、时间可直接点开修改</span></div>
+        <div class="tblWrap"><table id="tblDetail"><thead><tr><th>商品名</th><th>规格</th><th>平台</th><th class="num">价格 / 元</th><th>记录时间</th><th class="center">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+const PLATS=['淘宝','京东','拼多多'];
+const KEY='wish_price_ledger_v1';
+const el=id=>document.getElementById(id),root=el('wish');
+function nowLocal(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+function fmtTime(t){return String(t||'').replace('T',' ');}
+function fmtInput(t){return String(t||'').replace(/\//g,'-').replace(' ','T').slice(0,16);}
+function cleanPrice(v){return String(v||'').replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');}
+let items=[],filter='全部',quickPlat='淘宝',autoSave=true,saveTimer=null;
+function setSave(msg,ok){const i=el('saveInfo'),d=el('saveDot');if(i)i.textContent='保存状态：'+msg;if(d)d.style.background=ok===false?'var(--bad)':'var(--good)';}
+function snapshot(){return{ver:1,items:items.map(x=>Object.assign({},x)),filter:filter,quickPlat:quickPlat,light:root.classList.contains('light'),auto:autoSave};}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true;}catch(e){return false;}}
+function restore(d){if(!d||!Array.isArray(d.items))return false;items=d.items.map(x=>({id:Number(x.id)||0,name:String(x.name||''),spec:String(x.spec||''),platform:PLATS.includes(x.platform)?x.platform:'淘宝',price:Number(x.price)||0,time:fmtInput(x.time||nowLocal())}));filter=PLATS.includes(d.filter)?d.filter:'全部';quickPlat=PLATS.includes(d.quickPlat)?d.quickPlat:'淘宝';if(d.light)root.classList.add('light');if(typeof d.auto==='boolean')autoSave=d.auto;return true;}
+(function init(){try{const tag=el('wish-data');if(tag&&tag.textContent.trim())restore(JSON.parse(tag.textContent));else{const raw=localStorage.getItem(KEY);if(raw)restore(JSON.parse(raw));}}catch(e){}})();
+function syncBodyBg(){document.body.style.background=root.classList.contains('light')?'#F5F1EC':'#221E1B';}
+function saveNow(){const ok=writeLocal();setSave(ok?'已保存':'保存失败',ok);}
+function scheduleSave(){if(!autoSave)return;clearTimeout(saveTimer);setSave('保存中',true);saveTimer=setTimeout(saveNow,260);}
+function dl(content,name,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function ensureHead(clone){
+  let head=clone.querySelector('head');
+  if(!head){head=document.createElement('head');clone.insertBefore(head,clone.firstChild);}
+  let charset=head.querySelector('meta[charset]');
+  if(!charset){charset=document.createElement('meta');charset.setAttribute('charset','utf-8');head.insertBefore(charset,head.firstChild);}
+  let meta=head.querySelector('meta[name="viewport"]');
+  if(!meta){meta=document.createElement('meta');head.insertBefore(meta,charset.nextSibling);}
+  meta.setAttribute('name','viewport');
+  meta.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
+  let title=head.querySelector('title');
+  if(!title){title=document.createElement('title');head.appendChild(title);}
+  title.textContent='购买清单 · 价格记录';
+  return head;
+}
+function exportJson(){dl(JSON.stringify(snapshot(),null,2),'购买清单 · 价格记录.json','application/json;charset=utf-8');setSave('已导出 JSON',true);}
+function exportHtml(){const clone=document.documentElement.cloneNode(true);clone.querySelectorAll('script[data-tabbit-widget-diagnostics]').forEach(s=>s.remove());const head=ensureHead(clone);let tag=head.querySelector('#wish-data');if(!tag){tag=document.createElement('script');tag.id='wish-data';tag.type='application/json';head.insertBefore(tag,head.firstChild);}tag.textContent=JSON.stringify(snapshot()).replace(/</g,String.fromCharCode(92)+'u003c');clone.body.style.background=root.classList.contains('light')?'#F5F1EC':'#221E1B';dl('<!doctype html>\n'+clone.outerHTML,'购买清单 · 价格记录.html','text/html;charset=utf-8');setSave('已导出 HTML',true);}
+const nf2=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>Number.isFinite(v)?nf2.format(v):'0.00';
+function compareGroups(){
+  const map=new Map();
+  items.forEach(x=>{
+    const nm=String(x.name||'').trim(),sp=String(x.spec||'').trim();
+    const key=JSON.stringify([nm,sp]);
+    if(!map.has(key))map.set(key,{name:nm||'未命名商品',spec:sp,prices:{}});
+    const g=map.get(key),p=x.platform,t=String(x.time||'');
+    if(!g.prices[p]||t>=g.prices[p].time)g.prices[p]={price:Number(x.price)||0,time:t};
+  });
+  const out=[];
+  map.forEach(g=>{
+    const pairs=PLATS.filter(p=>g.prices[p]).map(p=>({p:p,v:g.prices[p].price}));
+    if(pairs.length<2)return;
+    const min=Math.min.apply(null,pairs.map(a=>a.v)),max=Math.max.apply(null,pairs.map(a=>a.v));
+    const lows=pairs.filter(a=>a.v===min).map(a=>a.p);
+    out.push({name:g.name,spec:g.spec,prices:g.prices,globalMin:min,globalMax:max,gap:max-min,lows:lows});
+  });
+  out.sort((a,b)=>(b.gap-a.gap)||a.name.localeCompare(b.name,'zh-CN'));
+  return out;
+}
+function renderStats(){
+  el('totalTag').textContent=items.length;
+  const counts={'全部':items.length};PLATS.forEach(p=>counts[p]=items.filter(x=>x.platform===p).length);
+  el('platList').innerHTML=['全部'].concat(PLATS).map(p=>'<button type="button" class="platBtn'+(filter===p?' on':'')+'" data-act="filter" data-plat="'+p+'"><span>'+p+'</span><small>'+counts[p]+' 条</small></button>').join('');
+  root.querySelectorAll('#quickPlat .platBtn').forEach(b=>b.classList.toggle('on',b.dataset.plat===quickPlat));
+  const shown=filter==='全部'?items:items.filter(x=>x.platform===filter);
+  const groups=compareGroups();
+  const maxGap=groups.length?Math.max.apply(null,groups.map(g=>g.gap)):null;
+  el('overview').innerHTML=[
+    ['当前记录',shown.length+' 条',filter==='全部'?'全部平台':'仅 '+filter],
+    ['可比商品',groups.length+' 款','至少两个平台有报价'],
+    ['最低价',shown.length?('¥'+money(Math.min.apply(null,shown.map(x=>Number(x.price)||0)))):'—','当前筛选内'],
+    ['最大价差',maxGap===null?'—':'¥'+money(maxGap),'同款跨平台最大差'],
+    ['最近记录',shown.length?fmtTime(shown.map(x=>x.time).sort().pop()).slice(5,16):'—','按记录时间']
+  ].map(m=>'<div class="metric"><div class="k">'+m[0]+'</div><div class="v">'+m[1]+'</div><div class="s">'+m[2]+'</div></div>').join('');
+  if(!groups.length){
+    el('cmpRows').innerHTML='<tr><td colspan="6"><div class="empty"><b>暂无可比商品</b>同一商品名和规格，在两个及以上平台各记一条价格后会自动出现比价。</div></td></tr>';
+  }else{
+    el('cmpRows').innerHTML=groups.map(g=>{
+      const cells=PLATS.map(p=>{
+        const rec=g.prices[p];
+        if(!rec)return '<td class="num dash">—</td>';
+        const low=g.lows.includes(p);
+        return '<td class="num'+(low?' low':'')+'">¥'+money(rec.price)+(low?'<span class="tagLow">最低</span>':'')+'</td>';
+      }).join('');
+      return '<tr><td><span class="cmpName">'+g.name+'</span>'+(g.spec?'<span class="cmpSpec">'+g.spec+'</span>':'')+'</td>'+cells
+        +'<td class="center">'+g.lows.join(' / ')+'</td>'
+        +'<td class="num gap">'+'¥'+money(g.gap)+'</td></tr>';
+    }).join('');
+  }
+  const as=el('autoState');if(as)as.textContent=autoSave?'已开启':'已关闭';
+  const tb=root.querySelector('[data-act="theme"]');if(tb)tb.textContent=root.classList.contains('light')?'切换深色':'切换浅色';
+}
+function renderRows(){
+  const shown=filter==='全部'?items:items.filter(x=>x.platform===filter);
+  const TRASH='<svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+  if(!shown.length){
+    el('rows').innerHTML='<tr><td colspan="6"><div class="empty"><b>还没有价格记录</b>点右上角「＋ 新增记录」，或用左侧快速平台新增第一条。</div></td></tr>';
+  }else{
+    el('rows').innerHTML=shown.map(x=>'<tr>'
+      +'<td><input class="cellin namein" type="text" data-id="'+x.id+'" data-k="name" value="'+String(x.name).replace(/"/g,'&quot;')+'"></td>'
+      +'<td><input class="cellin specin" type="text" data-id="'+x.id+'" data-k="spec" placeholder="规格" value="'+String(x.spec||'').replace(/"/g,'&quot;')+'"></td>'
+      +'<td><select class="cellin selin" data-id="'+x.id+'" data-k="platform">'+PLATS.map(p=>'<option value="'+p+'"'+(x.platform===p?' selected':'')+'>'+p+'</option>').join('')+'</select></td>'
+      +'<td class="num"><input class="cellin pricein" type="text" inputmode="decimal" autocomplete="off" data-id="'+x.id+'" data-k="price" value="'+x.price+'"></td>'
+      +'<td><input class="cellin timein" type="datetime-local" data-id="'+x.id+'" data-k="time" value="'+fmtInput(x.time)+'"></td>'
+      +'<td class="center"><button type="button" class="delBtn" data-act="del" data-id="'+x.id+'" title="删除">'+TRASH+'</button></td>'
+      +'</tr>').join('');
+  }
+}
+function render(noSave){
+  renderStats();
+  renderRows();
+  if(!noSave)scheduleSave();
+}
+el('rows').addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.k)return;
+  const it=items.find(x=>x.id===Number(t.dataset.id));if(!it)return;
+  if(t.dataset.k==='price'){it.price=Number(cleanPrice(t.value))||0;}
+  else if(t.dataset.k==='platform'){it.platform=t.value;}
+  else{it[t.dataset.k]=t.value;}
+  renderStats();
+  scheduleSave();
+});
+el('rows').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.k==='time'){const it=items.find(x=>x.id===Number(t.dataset.id));if(it){it.time=t.value;renderStats();scheduleSave();}}
+});
+root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='filter'){filter=b.dataset.plat;render();return;}
+  if(a==='quick'){quickPlat=b.dataset.plat;render();return;}
+  if(a==='add'){
+    const id=items.length?Math.max.apply(null,items.map(x=>x.id))+1:1;
+    items.unshift({id:id,name:'新商品',spec:'',platform:quickPlat,price:0,time:nowLocal()});
+    filter='全部';render();
+    const inp=el('rows').querySelector('[data-id="'+id+'"][data-k="name"]');if(inp){inp.focus();inp.select();}
+    return;
+  }
+  if(a==='del'){items=items.filter(x=>x.id!==Number(b.dataset.id));render();return;}
+  if(a==='clear'){if(confirm('确定清空全部价格记录？')){items=[];filter='全部';render();}return;}
+  if(a==='theme'){root.classList.toggle('light');syncBodyBg();render();return;}
+  if(a==='save'){saveNow();return;}
+  if(a==='auto'){autoSave=!autoSave;setSave(autoSave?'自动已开启':'自动已关闭',autoSave);if(autoSave)saveNow();render();return;}
+  if(a==='exportJson'){exportJson();return;}
+  if(a==='importJson'){el('impFile').click();return;}
+  if(a==='exportHtml'){exportHtml();return;}
+});
+el('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(restore(d)){syncBodyBg();if(!autoSave)saveNow();setSave('已导入 JSON',true);render();}else setSave('导入失败：格式不对',false);}catch(err){setSave('导入失败',false);}e.target.value='';};rd.readAsText(f);});
+render(true);
+syncBodyBg();
+window.scrollTo(0,0);
+root.querySelectorAll('.tblWrap').forEach(function(w){w.scrollLeft=0;});
+setSave(writeLocal()?'已保存':'本地存储不可用',true);
+})();
+</script>
+</body>
+</html>

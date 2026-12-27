@@ -295,8 +295,10 @@ function buildInputs(){
 }
 function esc(s){return String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function renderSidebar(){
+  const f=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+  const i0=v=>f.format(Math.round(v));
   els.roles.innerHTML=state.records.map((r,i)=>'<div class="role'+(i===state.selected?' active':'')+'" data-select="'+i+'" role="button" tabindex="0">'+
-    '<span class="dot"></span><span class="rname">'+esc(r.name||'未命名')+'</span><span class="rval">'+money(currentIncome(r))+'</span>'+
+    '<span class="dot"></span><span class="rname">'+esc(r.name||'未命名')+'</span><span class="rval">'+i0(currentIncome(r))+'</span>'+
     '<button class="del" type="button" data-del="'+i+'" title="删除角色">×</button></div>').join('');
 }
 function renderInputs(){
@@ -319,25 +321,29 @@ function syncGuardInputs(){
   if(s)s.value=state.guard.reserve;
 }
 function renderGuard(){
+  const f=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+  const i0=v=>f.format(Math.round(v));
   const r=cur(),g=state.guard,x=guardCalc(r);
   if(els.guardMode.value!==g.mode)els.guardMode.value=g.mode;
   const ok=x.margin>=-0.005,flat=Math.abs(x.margin)<0.005,gap=round2(x.target-x.after);
   els.guardTiers.innerHTML='<div class="tier on">'+
     '<div class="t">1.05× <span style="font-size:11px;font-weight:400;color:var(--muted)">仅月卡 +5%</span></div>'+
-    '<div class="d">允许最高基础净收入 =（'+money(x.target)+' − '+money(x.reserve)+'）÷ 1.05</div>'+
-    '<div class="big">'+money(x.maxBase)+'</div>'+
-    '<div class="r"><span>目标上限</span><b>'+money(x.target)+'</b></div>'+
-    '<div class="r"><span>当前净收入</span><b>'+money(x.net)+'</b></div>'+
-    '<div class="r"><span>'+(ok?'还可增加':'需调减基础收入')+'</span><b class="'+(ok?'safe':'warn')+'">'+money(Math.abs(x.margin))+'</b></div>'+
-    '<div class="r"><span>月卡 +5% 后预计</span><b>'+money(x.after)+'</b></div>'+
-    '<div class="r"><span>月卡后距目标上限</span><b class="'+(gap>=0?'safe':'warn')+'">'+(gap>=0?'还差 ':'超出 ')+money(Math.abs(gap))+'</b></div>'+
+    '<div class="d">允许最高基础净收入 =（'+i0(x.target)+' − '+i0(x.reserve)+'）÷ 1.05</div>'+
+    '<div class="big">'+i0(x.maxBase)+'</div>'+
+    '<div class="r"><span>目标上限</span><b>'+i0(x.target)+'</b></div>'+
+    '<div class="r"><span>当前净收入</span><b>'+i0(x.net)+'</b></div>'+
+    '<div class="r"><span>'+(ok?'还可增加':'需调减基础收入')+'</span><b class="'+(ok?'safe':'warn')+'">'+i0(Math.abs(x.margin))+'</b></div>'+
+    '<div class="r"><span>月卡 +5% 后预计</span><b>'+i0(x.after)+'</b></div>'+
+    '<div class="r"><span>月卡后距目标上限</span><b class="'+(gap>=0?'safe':'warn')+'">'+(gap>=0?'还差 ':'超出 ')+i0(Math.abs(gap))+'</b></div>'+
     '<button class="go" type="button" data-guard-tier="1.05"'+(flat?' disabled':'')+'>'+(flat?'已在安全线上':(ok?'一键补齐到安全线':'按 1.05× 一键卡线'))+'</button></div>';
   els.guardNote.textContent='游戏卡收入只按「净收入」或「月卡 +5%」两种口径结算，因此只卡 1.05× 这一档；加成 10%、20% 属日常口径，不计入卡收入上限。点击按钮即把差额全部调整到「当前收入分项 › 店铺总收入」。卡线后月卡 +5% 收入 = 目标上限 − 安全余量 '+
-    money(x.reserve)+'，即 '+money(x.maxBase)+' × 1.05 = '+money(round2(x.maxBase*1.05))+'；当前需调减 '+money(Math.max(0,-x.margin))+'。';
+    i0(x.reserve)+'，即 '+i0(x.maxBase)+' × 1.05 = '+i0(round2(x.maxBase*1.05))+'；当前需调减 '+i0(Math.max(0,-x.margin))+'。';
 }
 function renderComputed(){
-  const intFmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
-  const intMoney=v=>intFmt.format(Math.round(v));
+  const f0=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+  const f1=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const i0=v=>f0.format(Math.round(v));
+  const i1=v=>f1.format(Math.round(v*10)/10);
   const r=cur(),c=calc(r),g=guardCalc(r);
   const peak=num(r.currentPeak),safe=round2(g.target-g.reserve),net=c.curTotal,m=state.monthMode;
   const bonus=m?0.05:0;
@@ -351,30 +357,34 @@ function renderComputed(){
   const shopDiff=round2(shopSafe-num(r.currentShop));
   els.kpis.innerHTML=vals.map((v,i)=>{
     const d=round2(benches[i]-v);
-    return '<div class="kpi'+(i===0?' base':'')+'"><div class="k">'+names[i]+(m?' · 含月卡 +5%':'')+'</div><div class="v">'+intMoney(v)+'</div><div class="s '+(d>=0?'safe':'over')+'">'+(d>=0?'距':'超')+benchNames[i]+' '+intMoney(Math.abs(d))+'</div></div>';
+    return '<div class="kpi'+(i===0?' base':'')+'"><div class="k">'+names[i]+(m?' · 含月卡 +5%':'')+'</div><div class="v">'+i0(v)+'</div><div class="s '+(d>=0?'safe':'over')+'">'+(d>=0?'距':'超')+benchNames[i]+' '+i0(Math.abs(d))+'</div></div>';
   }).join('')+
-    '<div class="kpi"><div class="k">当前店铺总收入安全值</div><div class="v">'+intMoney(shopSafe)+'</div><div class="s '+(shopDiff>=0?'safe':'over')+'">历史最高-500万'+(m?'÷1.05':'')+'（扣影视/关卡）· '+(shopDiff>=0?'距 ':'超 ')+intMoney(Math.abs(shopDiff))+'</div></div>';
+    '<div class="kpi"><div class="k">当前店铺总收入安全值</div><div class="v">'+i0(shopSafe)+'</div><div class="s '+(shopDiff>=0?'safe':'over')+'">历史最高-500万'+(m?'÷1.05':'')+'（扣影视/关卡）· '+(shopDiff>=0?'距 ':'超 ')+i0(Math.abs(shopDiff))+'</div></div>';
   const label=state.baseMode==='net'?'当前净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'当前净收入':'历史最高';
-  const cell=(title,val,hit,pct)=>'<div class="cell'+(hit?' hi':'')+'"><div class="k">'+title+'<br>基于'+(hit?'当前净收入 · 卡收入判定':label+' · 日常参考')+'</div><div class="v">'+money(val)+'</div>'+
-    '<div class="m '+(hit?(round2(safe-val)>=0?'safe':''):'neutral')+'">'+(hit?((round2(safe-val)>=0?'距安全线 ':'超安全线 ')+money(Math.abs(round2(safe-val)))):pre+' × '+pct+' · '+((round2(safe-val)>=0?'距安全线 ':'超安全线 ')+money(Math.abs(round2(safe-val)))))+'</div></div>';
+  const cell=(title,val,hit,pct)=>'<div class="cell'+(hit?' hi':'')+'"><div class="k">'+title+'<br>基于'+(hit?'当前净收入 · 卡收入判定':label+' · 日常参考')+'</div><div class="v">'+i0(val)+'</div>'+
+    '<div class="m '+(hit?(round2(safe-val)>=0?'safe':''):'neutral')+'">'+(hit?((round2(safe-val)>=0?'距安全线 ':'超安全线 ')+i0(Math.abs(round2(safe-val)))):pre+' × '+pct+' · '+((round2(safe-val)>=0?'距安全线 ':'超安全线 ')+i0(Math.abs(round2(safe-val)))))+'</div></div>';
   els.bonus.innerHTML='<div class="group-head"><em>卡收入判定</em> · 游戏只按净收入 / 月卡 +5% 两种口径结算，需压在安全线内</div>'+
     '<div class="bonus cardbonus">'+cell('净收入',c.curTotal,true,'105%')+cell('月卡 +5%',round2(c.curTotal*1.05),true,'105%')+'</div>'+
     '<div class="group-head"><em>日常加成参考</em> · 10%、20% 加成不计入卡收入上限，仅用于预判当天收益</div>'+
     '<div class="bonus dailybonus">'+cell('加成 10%',c.b10,false,'110%')+cell('加成 20%',c.b20,false,'120%')+
     cell('加成 10% + 月卡',c.b10m,false,'115%')+cell('加成 20% + 月卡',c.b20m,false,'125%')+'</div>';
-  els.split.innerHTML=[['店铺总收入',num(r.shop),0],['影视作品总收入',num(r.film),0],['关卡培训总收入',num(r.stage),0],['历史最高收入',c.histTotal,1]]
-    .map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
-  els.currentSplit.innerHTML=[['店铺总收入',num(r.currentShop),0],['影视作品总收入',num(r.currentFilm),0],['关卡培训总收入',num(r.currentStage),0],['当前总收入',c.curTotal,1]]
-    .map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+money(s[1])+'</div></div>').join('');
+  els.split.innerHTML=[
+    ['店铺总收入',i0(num(r.shop)),0],['影视作品总收入',i0(num(r.film)),0],
+    ['关卡培训总收入',i1(num(r.stage)),0],['历史最高收入',i1(c.histTotal),1]
+  ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+s[1]+'</div></div>').join('');
+  els.currentSplit.innerHTML=[
+    ['店铺总收入',i0(num(r.currentShop)),0],['影视作品总收入',i0(num(r.currentFilm)),0],
+    ['关卡培训总收入',i1(num(r.currentStage)),0],['当前总收入',i1(c.curTotal),1]
+  ].map(s=>'<div class="sc'+(s[2]?' total':'')+'"><div class="k">'+s[0]+'</div><div class="v">'+s[1]+'</div></div>').join('');
   els.tbody.innerHTML=state.records.map((x,i)=>{
     const q=calc(x),hg=guardCalc(x);
     return '<tr data-select="'+i+'" class="'+(i===state.selected?'sel':'')+'">'+
-    '<td>'+esc(x.name||'未命名')+'</td><td>'+money(num(x.lastBoardPeak))+'</td><td>'+esc(x.lastDate)+'</td>'+
-    '<td>'+money(num(x.lastGrowth))+'</td><td>'+money(num(x.currentPeak))+'</td><td>'+money(q.monthlyPeak)+'</td>'+
-    '<td>'+money(q.curTotal)+'</td><td>'+money(q.monthly)+'</td><td>'+money(q.b10)+'</td><td>'+money(q.b20)+'</td>'+
-    '<td>'+money(q.b10m)+'</td><td>'+money(q.b20m)+'</td><td>'+money(hg.maxBase)+'</td>'+
-    '<td>'+money(round2(Math.max(0,-hg.margin)))+'</td></tr>';
+    '<td>'+esc(x.name||'未命名')+'</td><td>'+i0(num(x.lastBoardPeak))+'</td><td>'+esc(x.lastDate)+'</td>'+
+    '<td>'+i0(num(x.lastGrowth))+'</td><td>'+i0(num(x.currentPeak))+'</td><td>'+i0(q.monthlyPeak)+'</td>'+
+    '<td>'+i0(q.curTotal)+'</td><td>'+i0(q.monthly)+'</td><td>'+i0(q.b10)+'</td><td>'+i0(q.b20)+'</td>'+
+    '<td>'+i0(q.b10m)+'</td><td>'+i0(q.b20m)+'</td><td>'+i0(hg.maxBase)+'</td>'+
+    '<td>'+i0(Math.max(0,-hg.margin))+'</td></tr>';
   }).join('');
   renderGuard();
 }

@@ -336,6 +336,8 @@ function renderGuard(){
     money(x.reserve)+'，即 '+money(x.maxBase)+' × 1.05 = '+money(round2(x.maxBase*1.05))+'；当前需调减 '+money(Math.max(0,-x.margin))+'。';
 }
 function renderComputed(){
+  const intFmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+  const intMoney=v=>intFmt.format(Math.round(v));
   const r=cur(),c=calc(r),g=guardCalc(r);
   const peak=num(r.currentPeak),safe=round2(g.target-g.reserve),net=c.curTotal,m=state.monthMode;
   const bonus=m?0.05:0;
@@ -349,9 +351,9 @@ function renderComputed(){
   const shopDiff=round2(shopSafe-num(r.currentShop));
   els.kpis.innerHTML=vals.map((v,i)=>{
     const d=round2(benches[i]-v);
-    return '<div class="kpi'+(i===0?' base':'')+'"><div class="k">'+names[i]+(m?' · 含月卡 +5%':'')+'</div><div class="v">'+money(v)+'</div><div class="s '+(d>=0?'safe':'over')+'">'+(d>=0?'距':'超')+benchNames[i]+' '+money2(Math.abs(d))+'</div></div>';
+    return '<div class="kpi'+(i===0?' base':'')+'"><div class="k">'+names[i]+(m?' · 含月卡 +5%':'')+'</div><div class="v">'+intMoney(v)+'</div><div class="s '+(d>=0?'safe':'over')+'">'+(d>=0?'距':'超')+benchNames[i]+' '+intMoney(Math.abs(d))+'</div></div>';
   }).join('')+
-    '<div class="kpi"><div class="k">当前店铺总收入安全值</div><div class="v">'+money(shopSafe)+'</div><div class="s '+(shopDiff>=0?'safe':'over')+'">历史最高-500万'+(m?'÷1.05':'')+'（扣影视/关卡）· '+(shopDiff>=0?'距 ':'超 ')+money2(Math.abs(shopDiff))+'</div></div>';
+    '<div class="kpi"><div class="k">当前店铺总收入安全值</div><div class="v">'+intMoney(shopSafe)+'</div><div class="s '+(shopDiff>=0?'safe':'over')+'">历史最高-500万'+(m?'÷1.05':'')+'（扣影视/关卡）· '+(shopDiff>=0?'距 ':'超 ')+intMoney(Math.abs(shopDiff))+'</div></div>';
   const label=state.baseMode==='net'?'当前净收入':'目前历史最高记录';
   const pre=state.baseMode==='net'?'当前净收入':'历史最高';
   const cell=(title,val,hit,pct)=>'<div class="cell'+(hit?' hi':'')+'"><div class="k">'+title+'<br>基于'+(hit?'当前净收入 · 卡收入判定':label+' · 日常参考')+'</div><div class="v">'+money(val)+'</div>'+

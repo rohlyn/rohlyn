@@ -166,16 +166,16 @@ button,input{cursor:pointer;font-family:inherit}
   .data{margin:22px 0 0}
 }
 </style>
-</head>
-<body>
-<div id="app" data-theme="light">
+
+
+<div id="app" data-theme="dark">
   <div class="layout">
     <aside class="side">
       <div class="brand">角色收入台账</div>
       <div class="brand-en">S G Z H D</div>
       <button class="add" id="add" type="button">＋ 新增角色</button>
       <div class="label">角色列表</div>
-      <div class="roles" id="roles"></div>
+      <div class="roles" id="roles"><div class="role active" data-select="0" role="button" tabindex="0"><span class="dot"></span><span class="rname">Stella</span><span class="rval">92,404.76</span><button class="del" type="button" data-del="0" title="删除角色">×</button></div><div class="role" data-select="1" role="button" tabindex="0"><span class="dot"></span><span class="rname">Rholyn</span><span class="rval">74,705.71</span><button class="del" type="button" data-del="1" title="删除角色">×</button></div><div class="role" data-select="2" role="button" tabindex="0"><span class="dot"></span><span class="rname">鸭屎香</span><span class="rval">142,934.01</span><button class="del" type="button" data-del="2" title="删除角色">×</button></div></div>
       <div class="data">
         <div class="data-title">数据存储</div>
         <button class="save-btn" id="saveFile" type="button">保存到文件</button>
@@ -197,12 +197,12 @@ button,input{cursor:pointer;font-family:inherit}
         <h1 class="title"><span id="heading">Stella</span><small>收入与加成记录 · 输入即实时计算</small></h1>
         <div class="tools">
           <button class="theme" id="exportExcel" type="button">导出 Excel</button>
-          <button class="theme" id="themeBtn" type="button">切换深色</button>
+          <button class="theme" id="themeBtn" type="button">切换浅色</button>
         </div>
       </div>
       <section class="card">
         <div class="head"><h3>当前<em>概览</em></h3><span id="overviewNote">加成列以当前净收入为基数 · 叠加按加法</span></div>
-        <div class="kpis" id="kpis"></div>
+        <div class="kpis" id="kpis"><div class="kpi base"><div class="k">当前加成基数</div><div class="v">92,404.76</div><div class="s">当前净收入</div></div><div class="kpi"><div class="k">加成10% 历史最高</div><div class="v">107,277.5</div><div class="s">历史最高 × 110%</div></div><div class="kpi"><div class="k">加成20% 历史最高</div><div class="v">117,030</div><div class="s">历史最高 × 120%</div></div><div class="kpi"><div class="k">当前卡收入</div><div class="v">116,430</div><div class="s">(目前历史最高 - 500万) × 120%</div></div></div>
       </section>
       <section class="card" id="guardCard">
         <div class="head"><h3>月卡<em>卡线</em></h3><span>加成后不超无加成上限 · 允许最高基础净收入 =（目标上限 − 安全余量）÷ 倍率</span></div>
@@ -214,11 +214,11 @@ button,input{cursor:pointer;font-family:inherit}
               <option value="custom">自定义</option>
             </select>
           </div>
-          <div class="field"><label>自定义上限</label><input class="input" type="text" inputmode="decimal" data-guard-input="custom"></div>
-          <div class="field"><label>安全余量</label><input class="input" type="text" inputmode="decimal" data-guard-input="reserve"></div>
+          <div class="field"><label>自定义上限</label><input class="input" type="text" inputmode="decimal" data-guard-input="custom" value="97525"></div>
+          <div class="field"><label>安全余量</label><input class="input" type="text" inputmode="decimal" data-guard-input="reserve" value="500"></div>
         </div>
-        <div class="tiers" id="guardTiers"></div>
-        <div class="guardnote" id="guardNote"></div>
+        <div class="tiers" id="guardTiers"><div class="tier on"><div class="t">1.05× <span style="font-size:11px;font-weight:400;color:var(--muted);font-family:var(--sans)">仅月卡 +5%</span></div><div class="d">允许最高基础净收入 =（97,525 − 500）÷ 1.05</div><div class="big">92,404.76</div><div class="r"><span>目标上限</span><b>97,525</b></div><div class="r"><span>当前净收入</span><b>92,404.76</b></div><div class="r"><span>还可增加</span><b class="safe">0</b></div><div class="r"><span>加成后预计</span><b>97,025</b></div><button class="go" type="button" data-guard-tier="1.05" disabled="">已在安全线上</button></div><div class="tier"><div class="t">1.15× <span style="font-size:11px;font-weight:400;color:var(--muted);font-family:var(--sans)">月卡 + 加成10%</span></div><div class="d">允许最高基础净收入 =（97,525 − 500）÷ 1.15</div><div class="big">84,369.57</div><div class="r"><span>目标上限</span><b>97,525</b></div><div class="r"><span>当前净收入</span><b>92,404.76</b></div><div class="r"><span>需调减基础收入</span><b class="warn">8,035.19</b></div><div class="r"><span>加成后预计</span><b>106,265.47</b></div><button class="go" type="button" data-guard-tier="1.15">按 1.15× 一键卡线</button></div><div class="tier"><div class="t">1.25× <span style="font-size:11px;font-weight:400;color:var(--muted);font-family:var(--sans)">月卡 + 加成20%</span></div><div class="d">允许最高基础净收入 =（97,525 − 500）÷ 1.25</div><div class="big">77,620</div><div class="r"><span>目标上限</span><b>97,525</b></div><div class="r"><span>当前净收入</span><b>92,404.76</b></div><div class="r"><span>需调减基础收入</span><b class="warn">14,784.76</b></div><div class="r"><span>加成后预计</span><b>115,505.95</b></div><button class="go" type="button" data-guard-tier="1.25">按 1.25× 一键卡线</button></div></div>
+        <div class="guardnote" id="guardNote">点击任意档位即把差额全部调整到「当前收入分项 › 店铺总收入」。卡线后加成后收入 = 目标上限 − 安全余量 500，即 92,404.76 × 1.05 = 97,025；当前所选 1.05× 需调减 0。</div>
       </section>
       <section class="card">
         <div class="head"><h3>上期与<em>目前</em>记录</h3><span>直接编辑，数值实时联动</span></div>
@@ -238,17 +238,17 @@ button,input{cursor:pointer;font-family:inherit}
             <button class="basetab" type="button" data-base="peak">以历史最高为基数</button>
           </div>
         </div>
-        <div class="bonus" id="bonus"></div>
+        <div class="bonus" id="bonus"><div class="cell hi"><div class="k">月卡 +5%<br>基于当前净收入</div><div class="v">97,025</div><div class="m">当前净收入 × 105%</div></div><div class="cell"><div class="k">加成 10%<br>基于当前净收入</div><div class="v">101,645.24</div><div class="m">当前净收入 × 110%</div></div><div class="cell"><div class="k">加成 20%<br>基于当前净收入</div><div class="v">110,885.71</div><div class="m">当前净收入 × 120%</div></div><div class="cell"><div class="k">加成 10% + 月卡<br>基于当前净收入</div><div class="v">106,265.47</div><div class="m">当前净收入 × 115%</div></div><div class="cell"><div class="k">加成 20% + 月卡<br>基于当前净收入</div><div class="v">115,505.95</div><div class="m">当前净收入 × 125%</div></div></div>
       </section>
       <section class="card">
         <div class="head"><h3>历史最高<em>收入</em>分项</h3><span>三项相加得当前收入</span></div>
-        <div class="split splitform" id="splitForm"></div>
-        <div class="split" id="split"></div>
+        <div class="split splitform" id="splitForm"><div class="field"><label>店铺总收入</label><input class="input" type="text" inputmode="decimal" data-field="shop"></div><div class="field"><label>影视作品总收入</label><input class="input" type="text" inputmode="decimal" data-field="film"></div><div class="field"><label>关卡培训总收入</label><input class="input" type="text" inputmode="decimal" data-field="stage"></div></div>
+        <div class="split" id="split"><div class="sc"><div class="k">店铺总收入</div><div class="v">92,600</div></div><div class="sc"><div class="k">影视作品总收入</div><div class="v">4,802</div></div><div class="sc"><div class="k">关卡培训总收入</div><div class="v">121.6</div></div><div class="sc total"><div class="k">历史最高收入</div><div class="v">97,523.6</div></div></div>
       </section>
       <section class="card">
         <div class="head"><h3>当前<em>收入</em>分项</h3><span>三项相加得当前总收入</span></div>
-        <div class="split splitform" id="currentSplitForm"></div>
-        <div class="split" id="currentSplit"></div>
+        <div class="split splitform" id="currentSplitForm"><div class="field"><label>店铺总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentShop"></div><div class="field"><label>影视作品总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentFilm"></div><div class="field"><label>关卡培训总收入</label><input class="input" type="text" inputmode="decimal" data-field="currentStage"></div></div>
+        <div class="split" id="currentSplit"><div class="sc"><div class="k">店铺总收入</div><div class="v">87,477.16</div></div><div class="sc"><div class="k">影视作品总收入</div><div class="v">4,806</div></div><div class="sc"><div class="k">关卡培训总收入</div><div class="v">121.6</div></div><div class="sc total"><div class="k">当前总收入</div><div class="v">92,404.76</div></div></div>
       </section>
       <section class="card">
         <div class="head"><h3>全部角色<em>记录</em></h3><span id="tableNote">加成列以当前净收入为基数 · 叠加按加法</span></div>
@@ -260,14 +260,14 @@ button,input{cursor:pointer;font-family:inherit}
               <th>月卡 +5%</th><th>加成10%</th><th>加成20%</th><th>加成10%+月卡</th><th>加成20%+月卡</th>
               <th>卡线 1.05×</th><th>卡线 1.15×</th><th>卡线 1.25×</th><th>当前档需调减</th>
             </tr></thead>
-            <tbody id="tbody"></tbody>
+            <tbody id="tbody"><tr data-select="0" class="sel"><td>Stella</td><td>91,800</td><td>2026-12-22</td><td>5,725</td><td>97,525</td><td>102,401.25</td><td>92,404.76</td><td>97,025</td><td>101,645.24</td><td>110,885.71</td><td>106,265.47</td><td>115,505.95</td><td>92,404.76</td><td>84,369.57</td><td>77,620</td><td>0</td></tr><tr data-select="1" class=""><td>Rholyn</td><td>74,300</td><td>2026-12-22</td><td>4,641</td><td>78,941</td><td>82,888.05</td><td>74,705.71</td><td>78,441</td><td>82,176.28</td><td>89,646.85</td><td>85,911.57</td><td>93,382.14</td><td>74,705.71</td><td>68,209.57</td><td>62,752.8</td><td>0</td></tr><tr data-select="2" class=""><td>鸭屎香</td><td>144,334</td><td>2026-12-23</td><td>0</td><td>144,334</td><td>151,550.7</td><td>142,934.01</td><td>150,080.71</td><td>157,227.41</td><td>171,520.81</td><td>164,374.11</td><td>178,667.51</td><td>136,984.76</td><td>125,073.04</td><td>115,067.2</td><td>5,949.25</td></tr></tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
 </div>
-<script id="embedded-state" type="application/json">{"snapshotId":"my0asu9z46nou","theme":"light","baseMode":"net","selected":0,"records":[{"name":"Stella","lastBoardPeak":91800,"lastDate":"2026-12-22","lastGrowth":5725,"currentPeak":97525,"net":97227.6,"shop":92600,"film":4802,"stage":121.6,"currentShop":92300,"currentFilm":4806,"currentStage":121.6},{"name":"Rholyn","lastBoardPeak":74300,"lastDate":"2026-12-16","lastGrowth":4641,"currentPeak":78941,"net":78567,"shop":76300,"film":2554,"stage":100,"currentShop":75900,"currentFilm":2564,"currentStage":103}]}</script>
+<script id="embedded-state" type="application/json">{"snapshotId":"my0asu9z46nou","theme":"dark","baseMode":"net","selected":0,"guard":{"mode":"peak","custom":97525,"reserve":500,"tier":1.05},"records":[{"name":"Stella","lastBoardPeak":91800,"lastDate":"2026-12-22","lastGrowth":5725,"currentPeak":97525,"net":92404.76000000001,"shop":92600,"film":4802,"stage":121.6,"currentShop":87477.16,"currentFilm":4806,"currentStage":121.6},{"name":"Rholyn","lastBoardPeak":74300,"lastDate":"2026-12-22","lastGrowth":4641,"currentPeak":78941,"net":74705.71,"shop":76300,"film":2554,"stage":100,"currentShop":72014.41,"currentFilm":2587,"currentStage":104.3},{"name":"鸭屎香","lastBoardPeak":144334,"lastDate":"2026-12-23","lastGrowth":0,"shop":139200,"film":5088,"stage":46.01,"currentShop":137800,"currentFilm":5088,"currentStage":46.01,"currentPeak":144334,"net":142934.01}]}</script>
 <script>
 (function(){
 const BASE_KEY='incomeLedger_v1',AUTO_KEY='incomeLedger_autoWrite';
@@ -668,4 +668,6 @@ renderAll();
 initFileHandle();
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;261e52bcbaf04ee88c056ad9a59d50f3&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
 </body></html>

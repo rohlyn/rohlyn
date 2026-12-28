@@ -265,9 +265,10 @@ const ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
 const PEN='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
 function render(noSave){
-  const u=roles[cur],T=Number(u.ratio),B=Number(u.base);
+  const u=roles[cur],B=Number(u.base);
   el('countTag').textContent=roles.length;
-  if(document.activeElement!==ratio)ratio.value=u.ratio;
+  if(document.activeElement!==ratioF)ratioF.value=u.ratioF;
+  if(document.activeElement!==ratioP)ratioP.value=u.ratioP;
   if(document.activeElement!==base)base.value=u.base;
   let list='';
   roles.forEach((v,i)=>{
@@ -277,12 +278,12 @@ function render(noSave){
   el('roleList').innerHTML=list;
   const ed=root.querySelector('[data-edit]');if(ed){ed.focus();ed.select();}
   const ae=document.activeElement,keepId=ae&&ae.dataset?ae.dataset.id:null,keepK=ae&&ae.dataset?ae.dataset.k:null;
-  let up=0,down=0,sumUp=0,n10=0,n20=0,miss=0,ratioSum=0,ratioCnt=0,html='';
+    let up=0,down=0,sumUp=0,n10=0,n20=0,miss=0,rF=0,cF=0,rP=0,cP=0,html='';
   u.rows.forEach(r=>{
-    const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);
+    const T=Tof(u,r),A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);
     if(r.it===10)n10++;else n20++;
     if(num(r.pi)!==null&&num(r.pc)===null)miss++;
-    [A,Bc].forEach(c=>{if(c.delta>0.0001){up++;sumUp+=c.delta;}else if(c.delta<-0.0001){down++;}if(c.netRatio!==null){ratioSum+=c.netRatio;ratioCnt++;}});
+    [A,Bc].forEach(c=>{if(c.delta>0.0001){up++;sumUp+=c.delta;}else if(c.delta<-0.0001){down++;}if(c.netRatio!==null){if(r.cat==='农田'){rF+=c.netRatio;cF++;}else{rP+=c.netRatio;cP++;}}});
     const inp=k=>'<input class="cellin w70" type="number" step="0.01" data-id="'+r.id+'" data-k="'+k+'" value="'+(r[k]===null||r[k]===undefined?'':r[k])+'">';
     const cap=(s,tier)=>'<span class="cap"><button type="button" data-act="tier" data-id="'+r.id+'" data-s="'+s+'" data-v="10" class="'+(tier===10?'on':'')+'">10%</button><button type="button" data-act="tier" data-id="'+r.id+'" data-s="'+s+'" data-v="20" class="'+(tier===20?'on':'')+'">20%</button></span>';
     const cell=c=>'<td>'+fmt(c.net,2)+'</td><td>'+fmt(c.netRatio,4)+'</td><td class="sideA">'+fmt(c.target,3)+'</td><td class="'+(c.delta>0.0001?'sideA':c.delta<-0.0001?'ok':'')+'">'+(c.delta>0.0001?'+':'')+fmt(c.delta,3)+'</td>';
@@ -302,20 +303,22 @@ function render(noSave){
     ['合计加点量','+'+fmt(sumUp,1),'一次性点到位总量（万）','pos'],
     ['已偏高',down+' 项','当前消耗已超过目标值','bad'],
     ['待补精突消耗',miss+' 项','有收入但没填消耗','warn'],
-    ['当前平均净消耗比',fmt(ratioCnt?ratioSum/ratioCnt:0,4),'低于本轮加点目标 '+fmt(T,3)+' 时同步下调目标','']
+    ['农田平均净消耗比',fmt(cF?rF/cF:0,4),'农田目标 '+fmt(u.ratioF,3)+' · 低于目标时下调农田输入框',''],
+    ['牧场平均净消耗比',fmt(cP?rP/cP:0,4),'牧场目标 '+fmt(u.ratioP,3)+' · 低于目标时下调牧场输入框','']
   ].map(m=>'<div class="metric"><div class="k">'+m[0]+'</div><div class="v '+m[3]+'">'+m[1]+'</div><div class="s">'+m[2]+'</div></div>').join('');
   const as=el('autoState');if(as)as.textContent=autoSave?'已开启':'已关闭';
   if(!noSave)scheduleSave();
 }
 el('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){roles[cur].rows[Number(t.dataset.id)][t.dataset.k]=num(t.value);render();}});
-ratio.addEventListener('input',()=>{roles[cur].ratio=num(ratio.value);render();});
+ratioF.addEventListener('input',()=>{roles[cur].ratioF=num(ratioF.value);render();});
+ratioP.addEventListener('input',()=>{roles[cur].ratioP=num(ratioP.value);render();});
 base.addEventListener('input',()=>{roles[cur].base=num(base.value);render();});
 el('roleList').addEventListener('input',e=>{if(e.target.dataset.edit!==undefined)roles[Number(e.target.dataset.edit)].name=e.target.value;});
 el('roleList').addEventListener('keydown',e=>{if(e.target.dataset.edit!==undefined&&(e.key==='Enter'||e.key==='Escape'))e.target.blur();});
 el('roleList').addEventListener('focusout',e=>{if(e.target.dataset.edit!==undefined){const i=Number(e.target.dataset.edit);if(!e.target.value.trim())e.target.value='角色'+(i+1);roles[i].name=e.target.value.trim();roles[i].edit=false;render();}});
 root.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-sel]');if(!b)return;
-  const a=b.dataset.act,u=roles[cur],T=Number(u.ratio),B=Number(u.base);
+  const a=b.dataset.act,u=roles[cur],B=Number(u.base);
   if(a==='renameOne'){const idx=Number(b.dataset.sel);roles.forEach(x=>x.edit=false);cur=idx;roles[idx].edit=true;render();return;}
   if(a==='delOne'){const idx=Number(b.dataset.sel);if(roles.length<=1)return;roles.splice(idx,1);if(cur>=roles.length)cur=roles.length-1;else if(cur>idx)cur--;render();return;}
   if(b.dataset.sel!==undefined){roles.forEach(x=>x.edit=false);cur=Number(b.dataset.sel);render();return;}
@@ -326,9 +329,7 @@ root.addEventListener('click',e=>{
   else if(a==='c20a')u.rows.forEach(r=>r.it=20);
   else if(a==='c10b')u.rows.forEach(r=>r.pt=10);
   else if(a==='c20b')u.rows.forEach(r=>r.pt=20);
-  else if(a==='g20'){u.ratio=20;}
-  else if(a==='g85'){u.ratio=8.5;}
-  else if(a==='apply'){u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);if(A.target!==null)r.ic=Number(A.target.toFixed(4));if(Bc.target!==null)r.pc=Number(Bc.target.toFixed(4));});}
+  else if(a==='apply'){u.rows.forEach(r=>{const T=Tof(u,r),A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);if(A.target!==null)r.ic=Number(A.target.toFixed(4));if(Bc.target!==null)r.pc=Number(Bc.target.toFixed(4));});}
   else if(a==='reset'){const nm=u.name;roles[cur]=makeRole(nm);}
   else if(a==='theme'){const light=root.classList.toggle('light');b.textContent=light?'切换深色':'切换浅色';if(autoSave)saveNow();return;}
   else if(a==='save'){saveNow();return;}

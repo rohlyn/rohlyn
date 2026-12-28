@@ -251,7 +251,7 @@ function calc(r,cKey,tier,T,B){
   const show=cKey==='ic'?(p!==null?p*B:null):num(r.pi);
   const net=show!==null?show/coef:null;
   const netRatio=(c&&c>0&&net!==null)?net/c:null;
-  const target=(net!==null&&T>0)?show/T:null;
+  const target=(net!==null&&T>0)?net/T:null;
   const delta=(target!==null&&c!==null)?target-c:null;
   return{show,net,netRatio,target,delta};
 }

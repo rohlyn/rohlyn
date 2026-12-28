@@ -1,0 +1,195 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>show_widget</title>
+</head>
+<body>
+<style>
+:root{--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.35);--intensity-60:rgba(0,0,0,.6);--input-shadow:rgba(0,0,0,.08);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root{--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);--text-tertiary:rgba(255,255,255,.35);--intensity-0:rgba(255,255,255,0);--intensity-3:rgba(255,255,255,.03);--intensity-4:rgba(255,255,255,.04);--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);--intensity-12:rgba(255,255,255,.12);--intensity-20:rgba(255,255,255,.2);--intensity-35:rgba(255,255,255,.35);--intensity-60:rgba(255,255,255,.6);--input-shadow:rgba(0,0,0,.28)}}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+button{cursor:pointer}
+input{cursor:text}
+button:disabled{cursor:not-allowed;opacity:.55}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{display:none}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.num{text-align:right;padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--intensity-4);font-variant-numeric:tabular-nums;font-size:12px;color:var(--text-primary)}
+.th{padding:7px 10px;font-weight:500;color:var(--text-secondary);white-space:nowrap;text-align:right;font-size:11px;border-bottom:1px solid var(--intensity-8)}
+.thl{text-align:left}
+.td{padding:4px 8px;white-space:nowrap;border-bottom:1px solid var(--intensity-4)}
+.cin{padding:2px 4px}
+.in{width:100%;min-width:0;padding:5px 6px;border:none;border-radius:6px;background:transparent;text-align:right;font:inherit;font-size:12px;color:var(--text-primary);outline:none}
+.in:focus{background:var(--intensity-6)}
+.sbtn{height:32px;padding:0 12px;border:.5px solid var(--intensity-8);border-radius:8px;background:var(--intensity-4);color:var(--text-primary);font-size:12px;font-weight:500;transition:background .15s}
+.sbtn:hover{background:var(--intensity-8)}
+.pill{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:500}
+.cat1{background:rgba(134,193,102,.2);color:#557e2e}
+.cat2{background:rgba(233,139,42,.2);color:#b05f12}
+.kcard{background:var(--intensity-4);border-radius:10px;padding:12px 14px;min-width:0}
+.klabel{font-size:11px;color:var(--text-secondary);margin-bottom:6px}
+.kvalue{font-size:20px;line-height:1;font-weight:500;color:var(--text-primary)}
+.ksub{font-size:10px;color:var(--text-tertiary);margin-top:6px}
+tr.dim .nm,tr.dim .pill{opacity:.4}
+tr.dim .in{color:var(--text-tertiary)}
+tbody tr:hover{background:var(--intensity-3)}
+.gc1{background:color-mix(in srgb,var(--success) 12%,transparent);color:#3c7a2c}
+.gc2{background:color-mix(in srgb,var(--warning) 16%,transparent);color:#9a6206}
+@media (prefers-color-scheme:dark){.gc1{color:#7dc46a}.gc2{color:#e0a52e}.cat1{color:#9fd387}.cat2{color:#f0a866}}
+</style>
+<div style="display:block;width:100%;color:var(--text-primary);">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+<div style="font-size:17px;font-weight:500;">田人 · 研究加点测算</div>
+<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">角色 · 田人</span>
+<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">37 项 · 29 项已填</span>
+<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">数据 · 12-28 截图</span>
+</div>
+<div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">初步研究 + 精准突破 双线对照 · 目标比按原表预填（改进 8.5 / 技艺·精研 20），逐行可改</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+<button id="resetBtn" class="sbtn">恢复原表数值</button>
+<span style="font-size:11px;color:var(--text-tertiary);">所有白底单元格可直接修改，改动后消耗比、目标消耗、加点量即时重算</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px;">
+<div class="kcard"><div class="klabel">需加点</div><div class="kvalue" id="kNeed">—</div><div class="ksub">目标消耗高于当前消耗（初研+精突）</div></div>
+<div class="kcard"><div class="klabel">合计加点量</div><div class="kvalue" id="kSum">—</div><div class="ksub">一次性点到位总量（万）</div></div>
+<div class="kcard"><div class="klabel">已偏高</div><div class="kvalue" id="kOver">—</div><div class="ksub">当前消耗已超过目标</div></div>
+<div class="kcard"><div class="klabel">待补精突消耗</div><div class="kvalue" id="kMiss">—</div><div class="ksub">有收入但没填消耗，填入即出结果</div></div>
+</div>
+<div style="background:var(--card-bg);border:.5px solid var(--intensity-8);border-radius:14px;overflow:hidden;">
+<div style="overflow-x:auto;">
+<table style="width:100%;min-width:1020px;border-collapse:collapse;font-size:12px;">
+<thead>
+<tr style="background:var(--intensity-3);">
+<th class="th thl" rowspan="2" style="min-width:86px;">研究项</th>
+<th class="th" rowspan="2">类别</th>
+<th class="th" rowspan="2">人数</th>
+<th class="th" rowspan="2">目标比</th>
+<th class="th gc1" colspan="5">初步研究</th>
+<th class="th gc2" colspan="5">精准突破</th>
+</tr>
+<tr style="background:var(--intensity-3);">
+<th class="th">消耗/万</th><th class="th">收入</th><th class="th">消耗比</th><th class="th">目标消耗</th><th class="th">加点量</th>
+<th class="th">消耗/万</th><th class="th">收入</th><th class="th">消耗比</th><th class="th">目标消耗</th><th class="th">加点量</th>
+</tr>
+</thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+</div>
+<div style="font-size:11px;color:var(--text-tertiary);margin-top:10px;line-height:1.7;">口径与表格一致：消耗比 = 收入 ÷ 当前消耗；目标消耗 = 收入 ÷ 目标比（与原表"目标值"列一致）；加点量 = 目标消耗 − 当前消耗，绿色 = 还可加点，红色 = 已超目标。</div>
+<div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.7;">截图识别说明：冷藏改进 精突消耗≈924、醉烧改进 精突收入 21500、捶打改进 精突收入 12000、风干精研 精突消耗≈345、冷藏精研 精突消耗≈846、叫花精研 精突收入 9843，由消耗比/目标值反推，如与原表有出入直接改单元格即可。</div>
+<div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.7;">捶打技艺、烟熏精研、烤制精研、醉烧精研的精突消耗缺失（烟熏精研原表为"！！！！"），填入后即出加点量；灰色行（醉烧技艺、酸汤技艺、发酵技艺、风干/腌制/烟熏/酱制/冷藏进阶）在截图里被置灰，填入数值即自动启用。</div>
+</div>
+<script>
+const D=[["肉类储存","农田",5,122,2653,585,11700,20,1],["腌制改进","牧场",5,294,2653,1115,10500,8.5,1],["烟熏改进","牧场",6,353,3183,1492,15200,8.5,1],["酱制改进","牧场",6,351,3183,1640,15000,8.5,1],["冷藏改进","牧场",6,351,3183,924,9174,8.5,1],["烤制改进","牧场",7,409,3714,1299,12700,8.5,1],["风干技艺","农田",5,123,2653,204,4549,20,1],["醉烧改进","牧场",5,291,2653,2224,21500,8.5,1],["腌制技艺","农田",7,171,3714,1120,22500,20,1],["烟熏技艺","农田",6,146,3183,688,13700,20,1],["叫花改进","牧场",7,409,3714,1276,12600,8.5,1],["酱制技艺","农田",6,147,3183,514,10300,20,1],["酸汤改进","牧场",6,351,3183,1146,11400,8.5,1],["冷藏技艺","农田",6,147,3183,685,13700,20,1],["辣烧改进","牧场",5,292,2653,971,8980,8.5,1],["烤制技艺","农田",6,146,3183,958,19100,20,1],["醉烧技艺","农田",0,0,0,0,0,20,0],["发酵改进","牧场",4,234,2122,971,8924,8.5,1],["叫花技艺","农田",5,121,2653,333,6653,20,1],["酸汤技艺","农田",0,0,0,0,0,20,0],["捶打改进","牧场",5,292,2653,1271,12000,8.5,1],["辣烧技艺","农田",6,117,2653,629,12700,20,1],["发酵技艺","农田",0,0,0,0,0,20,0],["风干进阶","牧场",0,0,0,0,0,20,0],["捶打技艺","农田",4,93.3,2122,0,4972,20,1],["风干精研","农田",4,93.3,2122,345,7092,20,1],["腌制进阶","牧场",0,0,0,0,0,20,0],["腌制精研","农田",6,140,3183,646,13500,20,1],["烟熏精研","农田",4,94,2122,0,5626,20,1],["烟熏进阶","牧场",0,0,0,0,0,20,0],["酱制精研","农田",4,93,2122,447,9352,20,1],["冷藏精研","农田",5,116,2653,846,17400,20,1],["酱制进阶","牧场",0,0,0,0,0,20,0],["烤制精研","农田",4,93.3,2122,0,8997,20,1],["醉烧精研","农田",5,116,2653,0,8904,20,1],["冷藏进阶","牧场",0,0,0,0,0,20,0],["叫花精研","农田",5,293,2653,1007,9843,20,1]];
+let rows=D.map(d=>({name:d[0],cat:d[1],ppl:d[2],e:d[3],f:d[4],g:d[5],h:d[6],ratio:d[7],act:d[8]}));
+const CATC={"农田":"cat1","牧场":"cat2"};
+const tbody=document.getElementById('tb');
+let R=[];
+function build(){
+  tbody.innerHTML='';R=[];
+  rows.forEach((r,k)=>{
+    const tr=document.createElement('tr');
+    if(!r.act)tr.className='dim';
+    tr.innerHTML='<td class="td nm" style="font-weight:500;">'+r.name+'</td>'
+    +'<td class="td"><span class="pill '+CATC[r.cat]+'">'+r.cat+'</span></td>'
+    +'<td class="td cin"><input class="in ppl" data-k="'+k+'" data-f="ppl" type="number" step="any" value="'+(r.ppl||'')+'"></td>'
+    +'<td class="td cin"><input class="in rat" data-k="'+k+'" data-f="ratio" type="number" step="0.5" value="'+r.ratio+'"></td>'
+    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="e" type="number" step="any" value="'+(r.e||'')+'"></td>'
+    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="f" type="number" step="any" value="'+(r.f||'')+'"></td>'
+    +'<td class="num je"></td><td class="num ke"></td><td class="num de"></td>'
+    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="g" type="number" step="any" value="'+(r.g||'')+'"></td>'
+    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="h" type="number" step="any" value="'+(r.h||'')+'"></td>'
+    +'<td class="num jg"></td><td class="num kg"></td><td class="num dg"></td>';
+    tbody.appendChild(tr);
+    R.push({tr,je:tr.querySelector('.je'),ke:tr.querySelector('.ke'),de:tr.querySelector('.de'),jg:tr.querySelector('.jg'),kg:tr.querySelector('.kg'),dg:tr.querySelector('.dg')});
+  });
+}
+function setDelta(el,f,cur,ratio){
+  if(!(f>0)){el.textContent='—';el.style.color='var(--text-tertiary)';return;}
+  const t=f/ratio;
+  if(!(cur>0)){el.textContent='待填';el.style.color='var(--warning)';return;}
+  const d=t-cur;
+  if(d>1e-9){el.textContent='+'+d.toFixed(1);el.style.color='var(--success)';}
+  else if(d<-1e-9){el.textContent='-'+(-d).toFixed(1);el.style.color='var(--destructive)';}
+  else{el.textContent='0';el.style.color='var(--text-tertiary)';}
+}
+function renderRow(k){
+  const r=rows[k],e=R[k];
+  e.je.textContent=(r.f>0&&r.e>0)?(r.f/r.e).toFixed(2):'—';
+  e.ke.textContent=r.f>0?(r.f/r.ratio).toFixed(1):'—';
+  setDelta(e.de,r.f,r.e,r.ratio);
+  e.jg.textContent=(r.h>0&&r.g>0)?(r.h/r.g).toFixed(2):'—';
+  e.kg.textContent=r.h>0?(r.h/r.ratio).toFixed(1):'—';
+  setDelta(e.dg,r.h,r.g,r.ratio);
+}
+function renderKPIs(){
+  let need=0,over=0,miss=0,sum=0;
+  rows.forEach(r=>{
+    const blocks=[[r.f,r.e],[r.h,r.g]];
+    blocks.forEach(b=>{
+      if(!(b[0]>0))return;
+      if(!(b[1]>0)){if(b===blocks[1])miss++;return;}
+      const d=b[0]/r.ratio-b[1];
+      if(d>1e-9){need++;sum+=d;}
+      else if(d<-1e-9){over++;}
+    });
+  });
+  document.getElementById('kNeed').textContent=need+' 项';
+  document.getElementById('kOver').textContent=over+' 项';
+  document.getElementById('kMiss').textContent=miss+' 项';
+  const ks=document.getElementById('kSum');
+  ks.textContent='+'+sum.toFixed(1);
+  ks.style.color=sum>0?'var(--success)':'var(--text-primary)';
+}
+function renderAll(){rows.forEach((r,k)=>renderRow(k));renderKPIs();}
+tbody.addEventListener('input',ev=>{
+  const t=ev.target,f=t.getAttribute('data-f');
+  if(!f)return;
+  const k=Number(t.getAttribute('data-k')),v=parseFloat(t.value);
+  rows[k][f]=isNaN(v)?0:v;
+  if(!rows[k].act){rows[k].act=1;R[k].tr.classList.remove('dim');}
+  renderRow(k);renderKPIs();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  rows=D.map(d=>({name:d[0],cat:d[1],ppl:d[2],e:d[3],f:d[4],g:d[5],h:d[6],ratio:d[7],act:d[8]}));
+  build();renderAll();
+});
+build();renderAll();
+</script>
+<script data-tabbit-widget-diagnostics="true">
+(function(){
+  if (window.__tabbitWidgetDiagnosticsInstalled) return;
+  window.__tabbitWidgetDiagnosticsInstalled = true;
+  window.__TABBIT_WIDGET_ERRORS__ = window.__TABBIT_WIDGET_ERRORS__ || [];
+  function emit(level, args) {
+    var payload = {
+      type: "tabbit_widget_diagnostics",
+      level: level,
+      message: Array.prototype.slice.call(args || []).map(function(item) {
+        if (item && item.stack) return item.stack;
+        if (typeof item === "string") return item;
+        try { return JSON.stringify(item); } catch (_) { return String(item); }
+      }).join(" "),
+      timestamp: Date.now()
+    };
+    window.__TABBIT_WIDGET_ERRORS__.push(payload);
+    try { window.parent && window.parent.postMessage(payload, "*"); } catch (_) {}
+  }
+  var originalError = console.error;
+  console.error = function() {
+    emit("error", arguments);
+    return originalError && originalError.apply(console, arguments);
+  };
+  window.addEventListener("error", function(event) {
+    emit("error", [event.message || "Script error", event.filename || "", event.lineno || ""]);
+  });
+  window.addEventListener("unhandledrejection", function(event) {
+    emit("unhandledrejection", [event.reason || "Unhandled promise rejection"]);
+  });
+})();
+</script>
+</body>
+</html>

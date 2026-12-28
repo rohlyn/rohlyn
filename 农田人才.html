@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>田人 · 研究加点测算</title>
 <style>
-:root{--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;--text-primary:rgba(0,0,0,.8);--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-4:rgba(0,0,0,.04);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-@media(prefers-color-scheme:dark){:root{--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);--text-tertiary:rgba(255,255,255,.35);--intensity-4:rgba(255,255,255,.04)}}
+:root{--accent:#E58522;--background:#F4F4F6;--text-primary:rgba(0,0,0,.8);--intensity-4:rgba(0,0,0,.04);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--background:#232324;--text-primary:rgba(255,255,255,.8);--intensity-4:rgba(255,255,255,.04)}}
 *{box-sizing:border-box}
 body{margin:0;padding:18px;background:var(--background);color:var(--text-primary)}
 button,a,[role=button]{cursor:pointer}
@@ -135,13 +135,10 @@ td.autoInc{color:var(--muted);font-weight:500}
         <h3 class="secTitle">本轮<em>加点目标</em> · 逐轮下调</h3>
         <div class="paramGrid">
           <div class="field"><label>本轮平均加到的消耗比（显示收入 ÷ 目标值）</label><input id="ratio" type="number" step="0.0001" min="0.01" value="20"></div>
-          <div class="field"><label>5000 战力基准收入（每人加 5000 战力）</label><input id="base" type="number" step="0.01" min="0" value="530.5"></div>
+          <div class="field"><label>5000 战力基准显示收入（含加成，每人）</label><input id="base" type="number" step="0.01" min="0" value="530.5"></div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-          <button style="flex:1" data-act="g20">目标设 20</button>
-          <button style="flex:1" data-act="g85">目标设 8.5</button>
-        </div>
-        <div class="status"><span class="dot"></span><span>表中不再填目标比，两线「目标值」直接由「显示收入 ÷ 本轮加点目标」算出，随加点进度逐轮下调即可。初步研究的收入自动锁定为「人数 × 5000 战力基准收入」，改人数或基准收入即全表联动；例如 5 人 × 530.5 = 2652.5。</span></div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button style="flex:1" data-act="g20">目标设 20</button><button style="flex:1" data-act="g85">目标设 8.5</button></div>
+        <div class="status"><span class="dot"></span><span>表中不再填目标比，两线「目标值」直接由「显示收入 ÷ 本轮加点目标」算出。初步研究的显示收入 = 人数 × 基准显示收入，并按该行档位算回净收入（10% 档 ÷1.1、20% 档 ÷1.2），改人数、档位或基准收入都会全表联动；例如 5 人 × 530.5 = 2652.5，10% 档净收入 2411.36、20% 档净收入 2210.42。</span></div>
       </div>
       <div class="panel">
         <div class="pTitle">批量设档 <em>可再逐行改</em></div>
@@ -160,17 +157,17 @@ td.autoInc{color:var(--muted);font-weight:500}
     <div class="main">
       <div class="sec"><h3 class="secTitle">当前<em>概览</em></h3><div class="metricGrid" id="overview"></div></div>
       <div class="sec">
-        <div class="tblHead"><h3 class="secTitle" style="margin:0">全部研究项<em>加点计划</em></h3><span class="hint">按原表顺序 · 人数可改 · 初研收入自动锁定 · 两线各切 10% / 20%</span></div>
+        <div class="tblHead"><h3 class="secTitle" style="margin:0">全部研究项<em>加点计划</em></h3><span class="hint">按原表顺序 · 人数可改 · 初研收入自动锁定并按档位算回净收入</span></div>
         <div class="tblWrap">
           <table>
             <thead>
               <tr><th rowspan="2">类别</th><th rowspan="2">研究项</th><th rowspan="2">人数</th><th rowspan="2">初研档</th><th rowspan="2">精突档</th><th class="grp" colspan="7">初步研究</th><th class="grp" colspan="7">精准突破</th></tr>
-              <tr><th class="sub">当前消耗/万</th><th class="sub">收入（自动）</th><th class="sub">净收入</th><th class="sub">当前显示消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th><th class="sub">当前消耗/万</th><th class="sub">显示收入</th><th class="sub">净收入</th><th class="sub">当前显示消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th></tr>
+              <tr><th class="sub">当前消耗/万</th><th class="sub">显示收入（自动）</th><th class="sub">净收入</th><th class="sub">当前显示消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th><th class="sub">当前消耗/万</th><th class="sub">显示收入</th><th class="sub">净收入</th><th class="sub">当前显示消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th></tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="note">口径：初步研究收入 = 人数 × 5000 战力基准收入（只读，自动随人数与基准收入变化）；净收入 = 显示收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2）；当前显示消耗比 = 显示收入 ÷ 当前消耗；目标值 = 显示收入 ÷ 本轮加点目标；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破收入可手填；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
+        <div class="note">口径：初研显示收入 = 人数 × 5000 战力基准显示收入（只读，自动）；净收入 = 显示收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2），两线均按此算回；当前显示消耗比 = 显示收入 ÷ 当前消耗，当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 显示收入 ÷ 本轮加点目标（与 Excel 原表一致）；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破显示收入可手填；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
       </div>
     </div>
   </div>
@@ -225,9 +222,9 @@ const el=id=>document.getElementById(id),root=el('ledger'),ratio=el('ratio'),bas
 function baseRows(){return seed.map((s,i)=>({id:i,n:s[0],cat:s[1],p:s[2],ic:s[3],pc:s[4],pi:s[5],it:10,pt:10}));}
 function makeRole(name,src){return{name:name,rows:src?src.rows.map(x=>Object.assign({},x)):baseRows(),ratio:src?src.ratio:20,base:src?src.base:530.5,edit:false};}
 let roles=[makeRole("田人")],cur=0,autoSave=true,saveTimer=null;
-const KEY='farm_talent_ledger_v2';
+const KEY='farm_talent_ledger_v3';
 function setSave(msg,ok){const i=el('saveInfo'),d=el('saveDot');if(i)i.textContent='保存状态：'+msg;if(d)d.style.background=ok===false?'var(--bad)':'var(--good)';}
-function snapshot(){return{ver:2,roles:roles.map(v=>({name:v.name,ratio:v.ratio,base:v.base,rows:v.rows.map(r=>Object.assign({},r))})),cur:cur,light:root.classList.contains('light'),auto:autoSave};}
+function snapshot(){return{ver:3,roles:roles.map(v=>({name:v.name,ratio:v.ratio,base:v.base,rows:v.rows.map(r=>Object.assign({},r))})),cur:cur,light:root.classList.contains('light'),auto:autoSave};}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true;}catch(e){return false;}}
 function restore(d){if(!d||!Array.isArray(d.roles)||!d.roles.length)return false;roles=d.roles.map(v=>({name:String(v.name||'角色'),ratio:Number(v.ratio)||20,base:(v.base===0||v.base)?Number(v.base):530.5,rows:(Array.isArray(v.rows)&&v.rows.length?v.rows:baseRows()).map(r=>Object.assign({},r)),edit:false}));cur=Math.min(Math.max(0,Number(d.cur)||0),roles.length-1);root.classList.remove('light');if(d.light)root.classList.add('light');if(typeof d.auto==='boolean')autoSave=d.auto;return true;}
 (function init(){try{const tag=document.getElementById('ledger-data');if(tag&&tag.textContent.trim())restore(JSON.parse(tag.textContent));else{const raw=localStorage.getItem(KEY);if(raw)restore(JSON.parse(raw));}}catch(e){}})();
@@ -237,18 +234,18 @@ function dl(content,name,type){const blob=new Blob([content],{type:type}),url=UR
 function exportJson(){dl(JSON.stringify(snapshot(),null,2),'田人研究加点测算.json','application/json;charset=utf-8');setSave('已导出 JSON',true);}
 function exportHtml(){const clone=document.documentElement.cloneNode(true);let tag=clone.querySelector('#ledger-data');if(!tag){tag=document.createElement('script');tag.id='ledger-data';tag.type='application/json';clone.querySelector('head').appendChild(tag);}tag.textContent=JSON.stringify(snapshot()).replace(/</g,'\\u003c');dl('<!doctype html>'+clone.outerHTML,'田人 · 研究加点测算.html','text/html;charset=utf-8');setSave('已导出 HTML',true);}
 function calc(r,cKey,tier,T,B){
-  const c=num(r[cKey]);
-  const i=cKey==='ic' ? (num(r.p)!==null ? num(r.p)*B : null) : num(r.pi);
-  const coef=tier===20?1.2:1.1;
-  const net=i===null?null:i/coef;
-  const disp=(c&&c>0&&i!==null)?i/c:null;
+  const c=num(r[cKey]),p=num(r.p),coef=tier===20?1.2:1.1;
+  const show=cKey==='ic'?(p!==null?p*B:null):num(r.pi);
+  const netBase=B/coef;
+  const net=show!==null?show/coef:null;
+  const disp=(c&&c>0&&show!==null)?show/c:null;
   const netRatio=(c&&c>0&&net!==null)?net/c:null;
-  const target=(i!==null&&T>0)?i/T:null;
+  const target=(net!==null&&T>0)?show/T:null;
   const delta=(target!==null&&c!==null)?target-c:null;
-  return{i,net,disp,netRatio,target,delta};
+  return{show,netBase,net,disp,netRatio,target,delta};
 }
-function exportExcel(){const u=roles[cur],T=Number(u.ratio),B=Number(u.base);let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="19">'+u.name+' · 本轮加点目标 '+T+' · 5000战力基准收入 '+B+'</td></tr><tr><th>类别</th><th>研究项</th><th>人数</th><th>初研档</th><th>精突档</th><th>初研消耗/万</th><th>初研收入(自动)</th><th>初研净收入</th><th>初研显示消耗比</th><th>初研净消耗比</th><th>初研目标值/万</th><th>初研加点量</th><th>精突消耗/万</th><th>精突显示收入</th><th>精突净收入</th><th>精突显示消耗比</th><th>精突净消耗比</th><th>精突目标值/万</th><th>精突加点量</th></tr>';
-u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);h+='<tr><td>'+r.cat+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.it+'%</td><td>'+r.pt+'%</td><td>'+(r.ic??'')+'</td><td>'+fmt(A.i,2)+'</td><td>'+fmt(A.net,2)+'</td><td>'+fmt(A.disp,4)+'</td><td>'+fmt(A.netRatio,4)+'</td><td>'+fmt(A.target,3)+'</td><td>'+fmt(A.delta,3)+'</td><td>'+(r.pc??'')+'</td><td>'+(r.pi??'')+'</td><td>'+fmt(Bc.net,2)+'</td><td>'+fmt(Bc.disp,4)+'</td><td>'+fmt(Bc.netRatio,4)+'</td><td>'+fmt(Bc.target,3)+'</td><td>'+fmt(Bc.delta,3)+'</td></tr>';});
+function exportExcel(){const u=roles[cur],T=Number(u.ratio),B=Number(u.base);let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="19">'+u.name+' · 本轮加点目标 '+T+' · 5000战力基准显示收入 '+B+'</td></tr><tr><th>类别</th><th>研究项</th><th>人数</th><th>初研档</th><th>精突档</th><th>初研消耗/万</th><th>初研显示收入(自动)</th><th>初研净收入</th><th>初研显示消耗比</th><th>初研净消耗比</th><th>初研目标值/万</th><th>初研加点量</th><th>精突消耗/万</th><th>精突显示收入</th><th>精突净收入</th><th>精突显示消耗比</th><th>精突净消耗比</th><th>精突目标值/万</th><th>精突加点量</th></tr>';
+u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);h+='<tr><td>'+r.cat+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.it+'%</td><td>'+r.pt+'%</td><td>'+(r.ic??'')+'</td><td>'+fmt(A.show,2)+'</td><td>'+fmt(A.net,2)+'</td><td>'+fmt(A.disp,4)+'</td><td>'+fmt(A.netRatio,4)+'</td><td>'+fmt(A.target,3)+'</td><td>'+fmt(A.delta,3)+'</td><td>'+(r.pc??'')+'</td><td>'+(r.pi??'')+'</td><td>'+fmt(Bc.net,2)+'</td><td>'+fmt(Bc.disp,4)+'</td><td>'+fmt(Bc.netRatio,4)+'</td><td>'+fmt(Bc.target,3)+'</td><td>'+fmt(Bc.delta,3)+'</td></tr>';});
 h+='</table></body></html>';dl('\ufeff'+h,'田人研究加点 · '+u.name+'.xls','application/vnd.ms-excel');setSave('已导出 Excel',true);}
 const ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2 2 7v1h20V7L12 2zm-8 8v9h3v-6h4v6h2v-9H4zm12 0v9h4v-9h-4z"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -278,7 +275,7 @@ function render(noSave){
     html+='<tr><td>'+r.cat+'</td><td class="name">'+r.n+'</td>'
       +'<td><input class="cellin w56" type="number" step="1" data-id="'+r.id+'" data-k="p" value="'+(r.p??'')+'"></td>'
       +'<td>'+cap('i',r.it)+'</td><td>'+cap('p',r.pt)+'</td>'
-      +'<td>'+inp('ic')+'</td><td class="autoInc">'+fmt(A.i,2)+'</td>'+cell(A)
+      +'<td>'+inp('ic')+'</td><td class="autoInc">'+fmt(A.show,2)+'</td>'+cell(A)
       +'<td>'+inp('pc')+'</td><td>'+inp('pi')+'</td>'+cell(Bc)+'</tr>';
   });
   el('rows').innerHTML=html;
@@ -302,7 +299,7 @@ el('roleList').addEventListener('keydown',e=>{if(e.target.dataset.edit!==undefin
 el('roleList').addEventListener('focusout',e=>{if(e.target.dataset.edit!==undefined){const i=Number(e.target.dataset.edit);if(!e.target.value.trim())e.target.value='角色'+(i+1);roles[i].name=e.target.value.trim();roles[i].edit=false;render();}});
 root.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-sel]');if(!b)return;
-  const a=b.dataset.act,u=roles[cur],T=Number(u.ratio);
+  const a=b.dataset.act,u=roles[cur],T=Number(u.ratio),B=Number(u.base);
   if(a==='renameOne'){const idx=Number(b.dataset.sel);roles.forEach(x=>x.edit=false);cur=idx;roles[idx].edit=true;render();return;}
   if(a==='delOne'){const idx=Number(b.dataset.sel);if(roles.length<=1)return;roles.splice(idx,1);if(cur>=roles.length)cur=roles.length-1;else if(cur>idx)cur--;render();return;}
   if(b.dataset.sel!==undefined){roles.forEach(x=>x.edit=false);cur=Number(b.dataset.sel);render();return;}
@@ -315,11 +312,7 @@ root.addEventListener('click',e=>{
   else if(a==='c20b')u.rows.forEach(r=>r.pt=20);
   else if(a==='g20'){u.ratio=20;}
   else if(a==='g85'){u.ratio=8.5;}
-  else if(a==='apply'){u.rows.forEach(r=>{
-    const A=calc(r,'ic',r.it,T,Number(u.base)),Bc=calc(r,'pc',r.pt,T,Number(u.base));
-    if(A.target!==null)r.ic=Number(A.target.toFixed(4));
-    if(Bc.target!==null)r.pc=Number(Bc.target.toFixed(4));
-  });}
+  else if(a==='apply'){u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);if(A.target!==null)r.ic=Number(A.target.toFixed(4));if(Bc.target!==null)r.pc=Number(Bc.target.toFixed(4));});}
   else if(a==='reset'){const nm=u.name;roles[cur]=makeRole(nm);}
   else if(a==='theme'){const light=root.classList.toggle('light');b.textContent=light?'切换深色':'切换浅色';if(autoSave)saveNow();return;}
   else if(a==='save'){saveNow();return;}
@@ -337,4 +330,3 @@ setSave('已就绪',true);
 </script>
 </body>
 </html>
-

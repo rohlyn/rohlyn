@@ -19,17 +19,18 @@ button:disabled{cursor:not-allowed;opacity:.55}
 #ledger button:hover{background:var(--hover);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 #ledger .btnP{background:var(--accent);color:var(--accent-fg);border-color:transparent}
 #ledger .btnP:hover{background:var(--accent);opacity:.9}
-.top{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:.5px solid var(--line)}
-.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;flex:0 0 auto}
 .mark{font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--accent)}
 .brand h2{margin:0;font-size:17px;font-weight:600}
 .brand .sub{color:var(--muted);font-size:11px}
-.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end;flex:1 1 auto}
 #ledger .toolBtn{display:inline-flex;align-items:center;gap:5px;padding:0 9px;font-size:11px;white-space:nowrap}
 #ledger .toolBtn svg{width:13px;height:13px;color:var(--accent);flex:none}
 #ledger .toolBtn .tTag{font-size:9.5px;color:var(--accent)}
 #ledger .toolState{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}
 #ledger .toolState .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+@media(max-width:1080px){.top{flex-direction:column;align-items:stretch}.tools{justify-content:flex-start}}
 .grid{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .panel{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:14px}
@@ -76,20 +77,32 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .tblHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tblHead .hint{font-size:11px;color:var(--muted)}
 .tblWrap{width:100%;overflow-x:auto;border:.5px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:1740px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;min-width:1500px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;text-align:right;font-size:11px;white-space:nowrap;border-bottom:.5px solid var(--line);border-right:.5px solid var(--line)}
 th{background:var(--card);color:var(--muted);font-weight:500;position:sticky;top:0;z-index:3}
 th.grp{background:var(--panel);color:var(--accent);text-align:center;z-index:4}
 th.sub{top:32px;z-index:3}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left;position:sticky;background:var(--panel)}
 th:first-child,th:nth-child(2){background:var(--card);z-index:5}
+th:first-child,td:first-child{width:84px;min-width:84px}
+th:nth-child(2),td:nth-child(2){width:112px;min-width:112px}
 td:first-child{left:0;z-index:3}
-td:nth-child(2){left:66px;z-index:3;box-shadow:2px 0 6px rgba(0,0,0,.12)}
+td:nth-child(2){left:84px;z-index:3;box-shadow:2px 0 6px rgba(0,0,0,.12)}
 tbody tr:hover td{background:var(--intensity-4)}
+tbody tr:hover td:first-child,tbody tr:hover td:nth-child(2){background:var(--panel)}
 td.name{font-weight:500}
 td.sideA{color:var(--accent);font-weight:600}
 td.ok{color:var(--bad)}
 td.autoInc{color:var(--muted);font-weight:500}
+#ledger .pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:600;line-height:1.45;white-space:nowrap;border:.5px solid transparent}
+#ledger .pill.farm{color:#7CFFA8;background:rgba(46,235,120,.13);border-color:rgba(110,255,160,.65);box-shadow:0 0 11px rgba(46,235,120,.4),inset 0 0 7px rgba(46,235,120,.18);text-shadow:0 0 8px rgba(110,255,160,.75)}
+#ledger .pill.pasture{color:#FF8C82;background:rgba(255,72,62,.13);border-color:rgba(255,132,120,.65);box-shadow:0 0 11px rgba(255,72,62,.4),inset 0 0 7px rgba(255,72,62,.18);text-shadow:0 0 8px rgba(255,132,120,.75)}
+#ledger .pill.tech{font-weight:500;font-size:10px;padding:2px 8px}
+#ledger .pill.tech.farm{box-shadow:0 0 7px rgba(46,235,120,.25);text-shadow:0 0 6px rgba(110,255,160,.45)}
+#ledger .pill.tech.pasture{box-shadow:0 0 7px rgba(255,72,62,.25);text-shadow:0 0 6px rgba(255,132,120,.45)}
+#ledger.light .pill.farm{color:#0D7A3C;background:rgba(22,200,90,.12);border-color:rgba(18,180,80,.55);box-shadow:0 0 8px rgba(30,200,90,.22);text-shadow:none}
+#ledger.light .pill.pasture{color:#C42E26;background:rgba(255,70,60,.11);border-color:rgba(225,60,50,.55);box-shadow:0 0 8px rgba(255,70,60,.22);text-shadow:none}
+#ledger.light .pill.tech.farm,#ledger.light .pill.tech.pasture{box-shadow:none}
 #ledger .cap{display:inline-flex;align-items:stretch;height:34px;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#1C1815;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
 #ledger .cap button{flex:1;height:100%;min-width:46px;padding:0 12px;border:0;border-radius:0;background:transparent;color:rgba(243,237,230,.48);font-size:12px;line-height:1;box-shadow:none}
 #ledger .cap button:hover{color:rgba(243,237,230,.75)}
@@ -134,7 +147,7 @@ td.autoInc{color:var(--muted);font-weight:500}
       <div class="sec">
         <h3 class="secTitle">本轮<em>加点目标</em> · 逐轮下调</h3>
         <div class="paramGrid">
-          <div class="field"><label>本轮平均加到的消耗比（显示收入 ÷ 目标值）</label><input id="ratio" type="number" step="0.0001" min="0.01" value="20"></div>
+          <div class="field"><label>本轮平均加到的消耗比（净收入 ÷ 目标值）</label><input id="ratio" type="number" step="0.0001" min="0.01" value="20"></div>
           <div class="field"><label>5000 战力基准显示收入（含加成，每人）</label><input id="base" type="number" step="0.01" min="0" value="530.5"></div>
         </div>
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button style="flex:1" data-act="g20">目标设 20</button><button style="flex:1" data-act="g85">目标设 8.5</button></div>
@@ -161,13 +174,13 @@ td.autoInc{color:var(--muted);font-weight:500}
         <div class="tblWrap">
           <table>
             <thead>
-              <tr><th rowspan="2">类别</th><th rowspan="2">技术</th><th rowspan="2">人数</th><th rowspan="2">初步研究</th><th rowspan="2">精准突破</th><th class="grp" colspan="7">初步研究</th><th class="grp" colspan="7">精准突破</th></tr>
-              <tr><th class="sub">当前消耗/万</th><th class="sub">显示收入（自动）</th><th class="sub">净收入</th><th class="sub">当前消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th><th class="sub">当前消耗/万</th><th class="sub">显示收入</th><th class="sub">净收入</th><th class="sub">当前消耗比</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th></tr>
+              <tr><th rowspan="2">类别</th><th rowspan="2">技术</th><th rowspan="2">人数</th><th rowspan="2">初步研究</th><th rowspan="2">精准突破</th><th class="grp" colspan="5">初步研究</th><th class="grp" colspan="6">精准突破</th></tr>
+              <tr><th class="sub">当前消耗/万</th><th class="sub">净收入</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th><th class="sub">当前消耗/万</th><th class="sub">收入（手填）</th><th class="sub">净收入</th><th class="sub">当前净消耗比</th><th class="sub">目标值/万</th><th class="sub">加点量</th></tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="note">口径：初研显示收入 = 人数 × 5000 战力基准显示收入（只读，自动）；净收入 = 显示收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2），两线均按此算回；当前显示消耗比 = 显示收入 ÷ 当前消耗，当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 显示收入 ÷ 本轮加点目标（与 Excel 原表一致）；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破显示收入可手填；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
+        <div class="note">口径：初研显示收入 = 人数 × 5000 战力基准显示收入（内部自动计算，不再单列）；净收入 = 收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2）；当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 显示收入 ÷ 本轮加点目标（与 Excel 原表一致）；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破收入可手填并按该行档位算回净收入；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
       </div>
     </div>
   </div>
@@ -236,16 +249,14 @@ function exportHtml(){const clone=document.documentElement.cloneNode(true);let t
 function calc(r,cKey,tier,T,B){
   const c=num(r[cKey]),p=num(r.p),coef=tier===20?1.2:1.1;
   const show=cKey==='ic'?(p!==null?p*B:null):num(r.pi);
-  const netBase=B/coef;
   const net=show!==null?show/coef:null;
-  const disp=(c&&c>0&&show!==null)?show/c:null;
   const netRatio=(c&&c>0&&net!==null)?net/c:null;
   const target=(net!==null&&T>0)?show/T:null;
   const delta=(target!==null&&c!==null)?target-c:null;
-  return{show,netBase,net,disp,netRatio,target,delta};
+  return{show,net,netRatio,target,delta};
 }
-function exportExcel(){const u=roles[cur],T=Number(u.ratio),B=Number(u.base);let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="19">'+u.name+' · 本轮加点目标 '+T+' · 5000战力基准显示收入 '+B+'</td></tr><tr><th>类别</th><th>研究项</th><th>人数</th><th>初研档</th><th>精突档</th><th>初研消耗/万</th><th>初研显示收入(自动)</th><th>初研净收入</th><th>初研显示消耗比</th><th>初研净消耗比</th><th>初研目标值/万</th><th>初研加点量</th><th>精突消耗/万</th><th>精突显示收入</th><th>精突净收入</th><th>精突显示消耗比</th><th>精突净消耗比</th><th>精突目标值/万</th><th>精突加点量</th></tr>';
-u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);h+='<tr><td>'+r.cat+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.it+'%</td><td>'+r.pt+'%</td><td>'+(r.ic??'')+'</td><td>'+fmt(A.show,2)+'</td><td>'+fmt(A.net,2)+'</td><td>'+fmt(A.disp,4)+'</td><td>'+fmt(A.netRatio,4)+'</td><td>'+fmt(A.target,3)+'</td><td>'+fmt(A.delta,3)+'</td><td>'+(r.pc??'')+'</td><td>'+(r.pi??'')+'</td><td>'+fmt(Bc.net,2)+'</td><td>'+fmt(Bc.disp,4)+'</td><td>'+fmt(Bc.netRatio,4)+'</td><td>'+fmt(Bc.target,3)+'</td><td>'+fmt(Bc.delta,3)+'</td></tr>';});
+function exportExcel(){const u=roles[cur],T=Number(u.ratio),B=Number(u.base);let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="16">'+u.name+' · 本轮加点目标 '+T+' · 5000战力基准显示收入 '+B+'</td></tr><tr><th>类别</th><th>研究项</th><th>人数</th><th>初研档</th><th>精突档</th><th>初研消耗/万</th><th>初研净收入</th><th>初研净消耗比</th><th>初研目标值/万</th><th>初研加点量</th><th>精突消耗/万</th><th>精突收入(手填)</th><th>精突净收入</th><th>精突净消耗比</th><th>精突目标值/万</th><th>精突加点量</th></tr>';
+u.rows.forEach(r=>{u.rows.forEach(r=>{const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);h+='<tr><td>'+r.cat+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.it+'%</td><td>'+r.pt+'%</td><td>'+(r.ic??'')+'</td><td>'+fmt(A.net,2)+'</td><td>'+fmt(A.netRatio,4)+'</td><td>'+fmt(A.target,3)+'</td><td>'+fmt(A.delta,3)+'</td><td>'+(r.pc??'')+'</td><td>'+(r.pi??'')+'</td><td>'+fmt(Bc.net,2)+'</td><td>'+fmt(Bc.netRatio,4)+'</td><td>'+fmt(Bc.target,3)+'</td><td>'+fmt(Bc.delta,3)+'</td></tr>';});
 h+='</table></body></html>';dl('\ufeff'+h,'田人研究加点 · '+u.name+'.xls','application/vnd.ms-excel');setSave('已导出 Excel',true);}
 const ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2 2 7v1h20V7L12 2zm-8 8v9h3v-6h4v6h2v-9H4zm12 0v9h4v-9h-4z"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -268,14 +279,16 @@ function render(noSave){
     const A=calc(r,'ic',r.it,T,B),Bc=calc(r,'pc',r.pt,T,B);
     if(r.it===10)n10++;else n20++;
     if(num(r.pi)!==null&&num(r.pc)===null)miss++;
-    [A,Bc].forEach(c=>{if(c.delta>0.0001){up++;sumUp+=c.delta;}else if(c.delta<-0.0001){down++;}if(c.disp!==null){ratioSum+=c.disp;ratioCnt++;}});
+    [A,Bc].forEach(c=>{if(c.delta>0.0001){up++;sumUp+=c.delta;}else if(c.delta<-0.0001){down++;}if(c.netRatio!==null){ratioSum+=c.netRatio;ratioCnt++;}});
     const inp=k=>'<input class="cellin w70" type="number" step="0.01" data-id="'+r.id+'" data-k="'+k+'" value="'+(r[k]===null||r[k]===undefined?'':r[k])+'">';
     const cap=(s,tier)=>'<span class="cap"><button type="button" data-act="tier" data-id="'+r.id+'" data-s="'+s+'" data-v="10" class="'+(tier===10?'on':'')+'">10%</button><button type="button" data-act="tier" data-id="'+r.id+'" data-s="'+s+'" data-v="20" class="'+(tier===20?'on':'')+'">20%</button></span>';
-    const cell=c=>'<td>'+fmt(c.net,2)+'</td><td>'+fmt(c.disp,3)+'</td><td>'+fmt(c.netRatio,4)+'</td><td class="sideA">'+fmt(c.target,3)+'</td><td class="'+(c.delta>0.0001?'sideA':c.delta<-0.0001?'ok':'')+'">'+(c.delta>0.0001?'+':'')+fmt(c.delta,3)+'</td>';
-    html+='<tr><td>'+r.cat+'</td><td class="name">'+r.n+'</td>'
+    const cell=c=>'<td>'+fmt(c.net,2)+'</td><td>'+fmt(c.netRatio,4)+'</td><td class="sideA">'+fmt(c.target,3)+'</td><td class="'+(c.delta>0.0001?'sideA':c.delta<-0.0001?'ok':'')+'">'+(c.delta>0.0001?'+':'')+fmt(c.delta,3)+'</td>';
+    const cls=r.cat==='农田'?'farm':'pasture';
+    const pill=(txt,extra)=>'<span class="pill '+cls+(extra?' '+extra:'')+'">'+txt+'</span>';
+    html+='<tr><td>'+pill(r.cat)+'</td><td class="name">'+pill(r.n,'tech')+'</td>'
       +'<td><input class="cellin w56" type="number" step="1" data-id="'+r.id+'" data-k="p" value="'+(r.p??'')+'"></td>'
       +'<td>'+cap('i',r.it)+'</td><td>'+cap('p',r.pt)+'</td>'
-      +'<td>'+inp('ic')+'</td><td class="autoInc">'+fmt(A.show,2)+'</td>'+cell(A)
+      +'<td>'+inp('ic')+'</td>'+cell(A)
       +'<td>'+inp('pc')+'</td><td>'+inp('pi')+'</td>'+cell(Bc)+'</tr>';
   });
   el('rows').innerHTML=html;
@@ -286,7 +299,7 @@ function render(noSave){
     ['合计加点量','+'+fmt(sumUp,1),'一次性点到位总量（万）','pos'],
     ['已偏高',down+' 项','当前消耗已超过目标值','bad'],
     ['待补精突消耗',miss+' 项','有收入但没填消耗','warn'],
-    ['当前平均消耗比',fmt(ratioCnt?ratioSum/ratioCnt:0,3),'低于本轮加点目标 '+fmt(T,3)+' 时同步下调目标','']
+    ['当前平均净消耗比',fmt(ratioCnt?ratioSum/ratioCnt:0,4),'低于本轮加点目标 '+fmt(T,3)+' 时同步下调目标','']
   ].map(m=>'<div class="metric"><div class="k">'+m[0]+'</div><div class="v '+m[3]+'">'+m[1]+'</div><div class="s">'+m[2]+'</div></div>').join('');
   const as=el('autoState');if(as)as.textContent=autoSave?'已开启':'已关闭';
   if(!noSave)scheduleSave();

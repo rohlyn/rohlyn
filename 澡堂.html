@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>澡堂技师 · 加点测算</title>
+<style>
+:root{--bg:#F4F4F6;--ink:rgba(0,0,0,.8);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#232324;--ink:rgba(255,255,255,.8)}}
+*{box-sizing:border-box}em{font-style:normal}
+body{margin:0;padding:12px;background:var(--bg);color:var(--ink)}
+#ledger{--bg:#221E1B;--panel:#2A2522;--card:#332D29;--hover:#3B342F;--line:rgba(255,255,255,.09);--ink:#F3EDE6;--muted:rgba(243,237,230,.55);--soft:rgba(243,237,230,.36);--accent:#F3A04C;--accent-fg:#1E1A17;--good:#40B43E;--bad:#E65C53;background:var(--bg);color:var(--ink);border-radius:14px;padding:16px;font-size:12px;line-height:1.45;width:100%;max-width:100%}
+#ledger.light{--bg:#F5F1EC;--panel:#FFFDF9;--card:#FFF;--hover:#F4EFE8;--line:rgba(40,30,20,.1);--ink:#2C2621;--muted:rgba(44,38,33,.58);--soft:rgba(44,38,33,.4);--accent:#E58522;--accent-fg:#fff}
+button,input{cursor:pointer;font-family:inherit}
+#ledger input{background:var(--card);color:var(--ink);border:.5px solid var(--line);border-radius:8px;height:34px;padding:0 9px;font-size:12px;outline:none;text-align:right;min-width:0}
+#ledger .field input{text-align:left;width:100%}
+#ledger input:focus,#ledger button:focus{border-color:var(--accent)}
+#ledger button{border:.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;height:34px;padding:0 10px;font-size:12px;font-weight:500;white-space:nowrap}
+#ledger button:hover{background:var(--hover);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#ledger .btnP{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.ic{width:12px;height:12px;color:var(--accent);vertical-align:-2px;margin-right:4px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mark{font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--accent)}
+.brand h2{margin:0;font-size:17px;font-weight:600}.brand .sub{color:var(--muted);font-size:11px}
+.tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:100%}
+.toolBtn{font-size:11px;padding:0 8px;display:inline-flex;align-items:center;white-space:nowrap}
+.toolState{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}
+.toolState .dot,.status .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+@media(max-width:1280px){.top{flex-direction:column;align-items:stretch}.tools{justify-content:flex-start}}
+.grid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:12px;margin-top:14px;align-items:start;width:100%}
+.side,.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel,.sec{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:13px;min-width:0}.sec{padding:15px}
+.pTitle{font-size:12px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}
+.pTitle em,.secTitle em{color:var(--accent);font-weight:600;font-style:normal}.secTitle{font-size:14px;font-weight:600;margin:0 0 10px}
+.deptTarget{padding:12px}.deptTarget .secTitle{font-size:13px;margin-bottom:8px}.deptTarget .status{margin-top:8px;font-size:10px}
+.artistList,.deptList{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto}
+.aRow,.dRow{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:var(--card);color:var(--ink);text-align:left;font-size:12px;font-weight:600;min-width:0}
+.aRow:hover,.dRow:hover{background:var(--hover)}
+.aRow.on{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.dRow.on{background:var(--accent);border-color:transparent;color:var(--accent-fg)}
+.aRow .aName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aRow .aActs{display:inline-flex;gap:2px;opacity:0;flex:none}.aRow:hover .aActs{opacity:1}
+.aRow .aAct{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:13px}.aRow .aAct:hover{color:var(--accent)}
+.dRow span:last-child{margin-left:auto;font-size:10px;font-weight:500;opacity:.78}
+.wideBtn{width:100%;height:36px;margin-top:10px}
+.groupLabel{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--soft);letter-spacing:.06em;margin:12px 0 8px}.groupLabel::after{content:"";flex:1;height:.5px;background:var(--line)}
+.actGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}#ledger .actBtn{height:34px;padding:0 8px;text-align:left;white-space:normal;display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.15}
+#ledger .actBtn b{display:block;font-size:12px;line-height:1.25;white-space:nowrap}#ledger .actBtn small{display:block;font-size:10.5px;color:var(--soft);line-height:1.25;white-space:nowrap}
+.linkBtn{width:100%;margin-top:8px;height:28px;border:0;background:transparent;color:var(--soft);font-size:11px}.linkBtn:hover{color:var(--accent);text-decoration:underline}
+.note{font-size:11px;color:var(--soft);margin-top:10px;line-height:1.6;padding-top:10px;border-top:.5px solid var(--line)}
+.metricGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px}
+.metric{background:var(--card);border:.5px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.metric .k{font-size:11px;color:var(--muted);margin-bottom:4px}.metric .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.metric .v.pos{color:var(--accent)}.metric .v.bad{color:var(--bad)}.metric .v.warn{color:var(--warn)}.metric .s{font-size:10px;color:var(--soft);margin-top:3px}
+.paramGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:11px;color:var(--muted)}
+.tblHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tblHead .hint{font-size:11px;color:var(--muted)}
+.tblWrap{width:100%;max-height:68vh;overflow:auto;border:.5px solid var(--line);border-radius:10px}.tblScrollTop{overflow-x:auto;overflow-y:hidden;height:8px;margin-bottom:3px}.tblScrollTop>div{height:1px}
+#ledger .tblWrap::-webkit-scrollbar,#ledger .tblScrollTop::-webkit-scrollbar{height:8px;width:8px}
+#ledger .tblWrap::-webkit-scrollbar-thumb,#ledger .tblScrollTop::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 32%,transparent);border-radius:8px}
+#ledger tr.line-t td{background:rgba(243,160,76,.035)}#ledger tr.sep td{border-top:1px solid var(--line)}
+#ledger tr.flash td{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}#ledger tr.line-a.flash td:first-child{box-shadow:inset 3px 0 0 var(--accent),2px 0 6px rgba(0,0,0,.12)!important}
+#ledger td.lineTag{text-align:center;color:var(--ink);font-weight:600;font-size:12px}
+table{border-collapse:collapse;width:100%;min-width:1000px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;font-size:13px;white-space:nowrap;border-bottom:.5px solid var(--line);border-right:.5px solid var(--line)}
+th{background:var(--card);color:var(--ink);font-weight:600;position:sticky;top:0;z-index:3}
+th:first-child,td:first-child{text-align:left;position:sticky;background:var(--panel)}th:nth-child(2),td:nth-child(2){text-align:center;position:sticky;background:var(--panel)}
+th:first-child,th:nth-child(2){background:var(--card);z-index:5}
+th:first-child,td:first-child{width:106px;min-width:106px}th:nth-child(2),td:nth-child(2){width:64px;min-width:64px}
+th:nth-child(3),td:nth-child(3){width:84px;min-width:84px;text-align:center}th:nth-child(4),td:nth-child(4){width:124px;min-width:124px;text-align:center}th:nth-child(5),td:nth-child(5){width:124px;min-width:124px;text-align:center}
+td:first-child{left:0;z-index:3;box-shadow:2px 0 6px rgba(0,0,0,.12)}td:nth-child(2){left:106px;z-index:3;box-shadow:2px 0 6px rgba(0,0,0,.12)}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+td.name{font-weight:500}td.sideA{color:var(--accent);font-weight:600}td.ok{color:var(--bad)}td.autoInc{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+.pill.tech{color:var(--ink);background:var(--card);border-color:var(--line);font-size:14px}
+#ledger .deptTag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+#ledger .cap{display:inline-flex;align-items:stretch;width:100px;height:30px;padding:2px;margin:0;border:1px solid var(--line);border-radius:7px;background:var(--card);overflow:hidden;vertical-align:middle;box-shadow:none}
+#ledger .field .cap{display:flex;width:100%;height:34px;margin:0}
+#ledger .cap button{flex:1;height:auto!important;min-height:0!important;min-width:0;padding:0;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:none}
+#ledger .cap button:hover{background:var(--hover);color:var(--ink);border-color:transparent}
+#ledger .cap button.on,#ledger .cap button.on:hover{background:var(--accent);color:var(--accent-fg);font-weight:700;border-color:transparent}
+.cellIn{height:34px;width:78px;border:.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px;font-size:13px;text-align:right;outline:none}
+.cellIn.w70{width:74px;padding:0 6px}.cellIn.w56{width:60px;padding:0 6px}.cellIn.w110{width:110px;text-align:left}
+.status{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11px;color:var(--muted)}
+.guide{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+#ledger .gItem{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;min-height:38px;padding:6px 10px;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:12px;overflow:hidden}
+#ledger .gItem:hover{border-color:var(--accent);background:var(--hover)}
+#ledger .gItem.top{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
+#ledger .gItem .gIdx{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-weight:700;flex:none}
+#ledger .gItem.top .gIdx{background:var(--accent);color:var(--accent-fg)}
+#ledger .gItem .gName{font-weight:700;flex:1;min-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ledger .gItem .gSum{color:var(--accent);font-weight:700;flex:none}.gMeta{color:var(--muted);font-size:11px;white-space:nowrap;flex:none;margin-left:auto}
+#ledger .gBadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:10px;font-weight:700;flex:none}
+#ledger .gItem.top .gBadge{background:var(--accent);color:var(--accent-fg)}
+.guideEmpty{font-size:11px;color:var(--soft);margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.deptList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.deptList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m0 0 4 4m-4-4L8 7M4 17v3h16v-3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 4l-4 16"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+</svg>
+<div id="ledger">
+  <div class="top">
+    <div class="brand"><span class="mark">SGZHD</span><h2>澡堂技师 · 加点测算</h2><span class="sub">能力基准 10% / 20% 分档 · 六部门资源各自独立</span></div>
+    <div class="tools">
+      <button class="toolBtn" data-act="save"><svg class="ic"><use href="#i-save"/></svg>保存文件</button>
+      <button class="toolBtn" data-act="auto"><svg class="ic"><use href="#i-time"/></svg>自动保存 <span id="autoState" style="color:var(--accent)">已开启</span></button>
+      <button class="toolBtn" data-act="exportJson"><svg class="ic"><use href="#i-down"/></svg>导出 JSON</button>
+      <button class="toolBtn" data-act="importJson"><svg class="ic"><use href="#i-up"/></svg>导入 JSON</button>
+      <button class="toolBtn" data-act="exportHtml"><svg class="ic"><use href="#i-code"/></svg>导出 HTML</button>
+      <button class="toolBtn" data-act="exportExcel"><svg class="ic"><use href="#i-grid"/></svg>导出 Excel</button>
+      <span class="toolState"><span class="dot" id="saveDot"></span><span id="saveInfo">保存状态：已就绪</span></span>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <button class="btnP" data-act="add">＋ 新增角色</button>
+      <button data-act="theme">切换浅色</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="side">
+      <div class="panel">
+        <div class="pTitle"><span>角色数据</span><em id="countTag">1</em></div>
+        <div class="artistList" id="roleList"></div>
+        <button class="wideBtn" data-act="copy">复制当前角色</button>
+      </div>
+      <div class="panel">
+        <div class="pTitle"><span>固定部门</span><em>独立资源</em></div>
+        <div class="deptList" id="deptList"></div>
+      </div>
+      <div class="sec deptTarget">
+        <h3 class="secTitle" id="deptHead">男澡堂 · 本轮<em>加点目标</em></h3>
+        <div class="field"><label>净消耗比目标（净收入 ÷ 目标值）</label><input id="ratio" type="number" step="0.0001" min="0.01" value="2"></div>
+        <div class="status"><span class="dot"></span><span>六部门目标各自独立，默认按原表 20% 档换算成净口径。</span></div>
+      </div>
+      <div class="sec">
+        <h3 class="secTitle">5000<em>能力基准</em></h3>
+        <div class="paramGrid">
+          <div class="field"><label>10% 加成基准（每人）</label><input id="base10" type="number" step="0.001" min="0" value="489.3"></div>
+          <div class="field"><label>20% 加成基准（每人）</label><input id="base20" type="number" step="0.001" min="0" value="533.337"></div>
+          <div class="field"><label>当前采集加成</label><span class="cap"><button type="button" data-act="ctier" data-v="10">10%</button><button type="button" data-act="ctier" data-v="20">20%</button></span></div>
+        </div>
+        <div class="status"><span class="dot"></span><span>能力收入 = 人数 × 当前加成基准；净收入 = 收入 ÷ 对应系数。切换加成即重算。</span></div>
+      </div>
+      <div class="panel">
+        <div class="pTitle"><span>批量设加成</span><em>可再逐行改</em></div>
+        <div class="actGrid">
+          <button class="actBtn" data-act="c10"><b>天赋全设 10%</b><small>当前部门</small></button>
+          <button class="actBtn" data-act="c20"><b>天赋全设 20%</b><small>当前部门</small></button>
+        </div>
+        <div class="groupLabel">一次性操作</div>
+        <button class="btnP wideBtn" data-act="apply">把目标写入当前消耗</button>
+        <button class="linkBtn" data-act="reset">恢复原表初始数值</button>
+        <div class="note">只回填当前部门的能力与天赋消耗，其它部门不动。</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="sec"><h3 class="secTitle">当前<em>概览</em></h3><div class="metricGrid" id="overview"></div></div>
+      <div class="sec">
+        <div class="tblHead"><h3 class="secTitle" style="margin:0">加点<em>指引</em></h3><span class="hint">按净消耗比降序 · 最值得加点高亮 · 点击定位技师</span></div>
+        <div class="guide" id="guide"></div>
+      </div>
+      <div class="sec">
+        <div class="tblHead"><h3 class="secTitle" style="margin:0" id="tblHead"><span class="deptTag">男澡堂</span> · <em>技师加点</em></h3><span class="hint">按原表顺序 · 人数可改 · 能力随当前采集加成测算</span></div>
+        <div class="tblScrollTop" id="scrTop"><div id="scrTopInner"></div></div>
+        <div class="tblWrap">
+          <table><thead><tr><th>技师</th><th>人数</th><th>类别</th><th>加成</th><th>当前消耗/万</th><th>收入</th><th>净收入</th><th>当前净消耗比</th><th>目标值/万</th><th>加点量</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+        <div class="note">口径：能力收入 = 人数 × 当前加成基准；能力净收入 = 能力收入 ÷ 加成系数；天赋净收入 = 手填收入 ÷ 该行加成系数；当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 净收入 ÷ 本部门本轮目标；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。空白消耗与收入填入即出结果。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="text-align:center;font-size:10px;opacity:.45;margin:10px 0 0">由 <a href="https://tabbit-ai.com" style="color:inherit">Tabbit</a> 制作</div>
+<script>
+(function(){
+const S={
+"男澡堂":"2|1号,6,1070,50000,13539;2号,6,1700,50000,19701;6号,6,1360,3960,9679;9号,6,1360,50000,13893;8号,3,1010,2320,5642;12号,5,1030,4240,10257;16号,5,1340,50000,12751;18号,5,1050,50000,15467;7号,3,-,-,9597",
+"女澡堂":"1.5833333333|12号,4,1100,4920,9279;16号,6,1600,50000,13980;20号,5,1350,50000,11606;21号,5,1320,3280,6119;22号,3,1000,50000,9776;26号,6,1600,50000,19572;28号,3,790,10000,6171;29号,5,1310,50000,25152;88号,5,-,10000,11338",
+"桑拿部":"1.9166666667|30号,5,1270,4760,10547;31号,7,1680,50000,17798;32号,4,1000,2520,5606;36号,4,1010,4240,9412;38号,4,1000,3480,7718;130号,4,1010,4240,9390;132号,4,1000,3480,7719;136号,6,1440,50000,16009;138号,6,-,-,8980",
+"按摩部":"2.75|41号,6,1200,50000,21133;40号,5,1020,2281,7420;43号,4,660,10000,6914;42号,3,740,10000,5374;46号,5,1000,50000,20727;48号,5,1000,3920,12761;45号,4,660,10000,7499;140号,5,1010,2680,8702;142号,5,1000,50000,17800;47号,6,1010,50000,20147;146号,5,2000,-,12997",
+"中医部":"5|53号,4,260,1000,5423;55号,6,1000,2160,14154;50号,4,260,1000,8127;52号,3,200,1000,11384;56号,-,-,-,-;58号,-,-,-,-;59号,-,-,-,-;158号,-,-,-,-",
+"贵宾部":"2|668号,-,-,-,-;666号,-,-,-,-;688号,-,-,-,-;808号,-,-,-,-;818号,-,-,-,-;828号,-,-,-,-;868号,-,-,-,-;888号,-,-,-,-"
+};
+const DN=Object.keys(S),nf0=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1});
+const fmt=(v,d=1)=>Number.isFinite(v)?(d===0?nf0.format(v):nf1.format(v)):'—';
+const num=v=>(v===''||v===null||v===undefined||isNaN(+v))?null:+v;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const el=id=>document.getElementById(id),root=el('ledger'),ratio=el('ratio'),base10=el('base10'),base20=el('base20');
+const Bshow=u=>Number(u.curTier)===20?num(u.base20):num(u.base10);
+function rowsOf(k){const p=S[k].split('|');return{ratio:+p[0],rows:p[1].split(';').map((x,i)=>{const a=x.split(',');return{id:i,n:a[0],p:num(a[1]),ac:num(a[2]),tp:num(a[3]),ti:num(a[4]),tt:20};})};}
+function normRows(rs){return rs.map(r=>Object.assign({tt:20},r));}
+function makeRole(n,src){const o={name:n,base10:489.3,base20:533.337,curTier:src&&Number(src.curTier)===10?10:20,depts:{},edit:false};
+if(src){if(src.base10!==undefined)o.base10=num(src.base10);if(src.base20!==undefined)o.base20=num(src.base20);if(src.base!==undefined){if(Number(src.baseTier)===10&&o.base10===489.3)o.base10=num(src.base);if(Number(src.baseTier)===20&&o.base20===533.337)o.base20=num(src.base);}}
+DN.forEach(k=>{if(src&&src.depts&&src.depts[k])o.depts[k]={ratio:num(src.depts[k].ratio)??rowsOf(k).ratio,rows:normRows(src.depts[k].rows||rowsOf(k).rows)};else if(src&&!src.depts&&src.rows&&k===DN[0])o.depts[k]={ratio:num(src.ratio)??rowsOf(k).ratio,rows:normRows(src.rows)};else o.depts[k]=rowsOf(k);});return o;}
+let roles=[makeRole("田人")],cur=0,deptSel=DN[0],autoSave=true,saveTimer=null;
+const KEY='bath_talent_ledger_v4';
+function setSave(m,ok){el('saveInfo').textContent='保存状态：'+m;el('saveDot').style.background=ok===false?'var(--bad)':'var(--good)';}
+function snapshot(){return{ver:4,roles:roles.map(v=>({name:v.name,base10:v.base10,base20:v.base20,curTier:v.curTier,depts:v.depts})),cur:cur,deptSel:deptSel,light:root.classList.contains('light'),auto:autoSave};}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true;}catch(e){return false;}}
+function restore(d){if(!d||!Array.isArray(d.roles)||!d.roles.length)return false;roles=d.roles.map(v=>makeRole(String(v.name||'角色'),v));cur=Math.min(Math.max(0,Number(d.cur)||0),roles.length-1);deptSel=DN.indexOf(d.deptSel)>=0?d.deptSel:DN[0];root.classList.remove('light');if(d.light)root.classList.add('light');if(typeof d.auto==='boolean')autoSave=d.auto;return true;}
+(function init(){try{const tag=document.getElementById('ledger-data');if(tag&&tag.textContent.trim())restore(JSON.parse(tag.textContent));else{const raw=localStorage.getItem(KEY)||localStorage.getItem('bath_talent_ledger_v3')||localStorage.getItem('bath_talent_ledger_v2');if(raw)restore(JSON.parse(raw));}}catch(e){}})();
+function saveNow(){const ok=writeLocal();setSave(ok?'已保存':'保存失败',ok);}
+function scheduleSave(){if(!autoSave)return;clearTimeout(saveTimer);setSave('保存中',true);saveTimer=setTimeout(saveNow,260);}
+function dl(c,n,t){const b=new Blob([c],{type:t}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function exportJson(){dl(JSON.stringify(snapshot(),null,2),'澡堂技师加点测算.json','application/json;charset=utf-8');setSave('已导出 JSON',true);}
+function exportHtml(){const clone=document.documentElement.cloneNode(true);let tag=clone.querySelector('#ledger-data');if(!tag){tag=document.createElement('script');tag.id='ledger-data';tag.type='application/json';clone.querySelector('head').appendChild(tag);}tag.textContent=JSON.stringify(snapshot()).replace(/</g,'\\u003c');dl('<!doctype html>'+clone.outerHTML,'澡堂技师 · 加点测算.html','text/html;charset=utf-8');setSave('已导出 HTML',true);}
+function calc(r,key,tier,T,base){const c=num(r[key]),p=num(r.p),coef=tier===20?1.2:1.1;const show=key==='ac'?((p!==null&&base!==null)?p*base:null):num(r.ti);const net=show!==null?show/coef:null;const nr=(c&&c>0&&net!==null)?net/c:null;const target=(net!==null&&T>0)?net/T:null;const delta=(target!==null&&c!==null)?target-c:null;return{show,net,nr,target,delta};}
+function exportExcel(){const u=roles[cur],D=u.depts[deptSel],T=Number(D.ratio),Bs=Bshow(u);let h='<html><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="16">'+esc(u.name)+' · '+deptSel+' · 目标 '+T+' · 10%基准 '+u.base10+' · 20%基准 '+u.base20+' · 当前加成 '+u.curTier+'%</td></tr><tr><th>技师</th><th>人数</th><th>能力加成</th><th>天赋加成</th><th>能力消耗/万</th><th>能力收入</th><th>能力净收入</th><th>能力净消耗比</th><th>能力目标值/万</th><th>能力加点量</th><th>天赋消耗/万</th><th>天赋收入(手填)</th><th>天赋净收入</th><th>天赋净消耗比</th><th>天赋目标值/万</th><th>天赋加点量</th></tr>';
+D.rows.forEach(r=>{const A=calc(r,'ac',u.curTier,T,Bs),Bt=calc(r,'tp',r.tt,T,null);h+='<tr><td>'+esc(r.n)+'</td><td>'+(r.p??'')+'</td><td>'+u.curTier+'%</td><td>'+r.tt+'%</td><td>'+(r.ac??'')+'</td><td>'+fmt(A.show,0)+'</td><td>'+fmt(A.net,0)+'</td><td>'+fmt(A.nr,1)+'</td><td>'+fmt(A.target,1)+'</td><td>'+fmt(A.delta,1)+'</td><td>'+(r.tp??'')+'</td><td>'+(r.ti??'')+'</td><td>'+fmt(Bt.net,0)+'</td><td>'+fmt(Bt.nr,1)+'</td><td>'+fmt(Bt.target,1)+'</td><td>'+fmt(Bt.delta,1)+'</td></tr>';});
+h+='<\/table><\/body><\/html>';dl('\ufeff'+h,'澡堂技师 · '+deptSel+' · '+u.name+'.xls','application/vnd.ms-excel');setSave('已导出 Excel',true);}
+function render(noSave){const u=roles[cur],D=u.depts[deptSel],T=Number(D.ratio),Bs=Bshow(u);
+el('countTag').textContent=roles.length;el('deptHead').innerHTML=deptSel+' · 本轮<em>加点目标</em>';el('tblHead').innerHTML='<span class="deptTag">'+deptSel+'</span> · <em>技师加点</em>';
+if(document.activeElement!==ratio)ratio.value=D.ratio;if(document.activeElement!==base10)base10.value=u.base10??'';if(document.activeElement!==base20)base20.value=u.base20??'';
+root.querySelectorAll('[data-act="ctier"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.v)===Number(u.curTier)));
+let list='';roles.forEach((v,i)=>{if(v.edit){list+='<div class="aRow on"><input class="cellIn w110" data-edit="'+i+'" value="'+esc(v.name)+'" style="text-align:left;width:100%"></div>';return;}list+='<div class="aRow'+(i===cur?' on':'')+'" data-sel="'+i+'"><span class="aName">'+esc(v.name)+'</span><span class="aActs"><button class="aAct" data-act="renameOne" data-sel="'+i+'">✎</button><button class="aAct" data-act="delOne" data-sel="'+i+'">×</button></span></div>';});
+el('roleList').innerHTML=list;
+el('deptList').innerHTML=DN.map(k=>{const ppl=u.depts[k].rows.reduce((s,r)=>s+(num(r.p)||0),0);return '<button type="button" class="dRow'+(k===deptSel?' on':'')+'" data-dept="'+k+'"><span>'+k+'</span><span>'+fmt(ppl,0)+' 人</span></button>';}).join('');
+const ed=root.querySelector('[data-edit]');if(ed){ed.focus();ed.select();}
+const ae=document.activeElement,keepId=ae&&ae.dataset?ae.dataset.id:null,keepK=ae&&ae.dataset?ae.dataset.k:null;
+let up=0,down=0,sumUp=0,n10=0,n20=0,miss=0,rSum=0,rCnt=0,html='',guideArr=[];
+D.rows.forEach(r=>{const A=calc(r,'ac',u.curTier,T,Bs),Bt=calc(r,'tp',r.tt,T,null);
+if(r.tt===10)n10++;else n20++;if(r.ti!==null&&r.tp===null)miss++;
+[A,Bt].forEach(c=>{if(c.delta>0.05){up++;sumUp+=c.delta;}else if(c.delta<-0.05){down++;}if(c.nr!==null){rSum+=c.nr;rCnt++;}});
+const lines=[{line:'能力',c:A},{line:'天赋',c:Bt}],addable=lines.filter(x=>x.c.delta>0.05),pool=addable.length?addable:lines,best=pool.slice().sort((a,b)=>(b.c.nr??-1)-(a.c.nr??-1))[0],need=addable.reduce((s,x)=>s+x.c.delta,0);
+if(best&&best.c.nr!==null)guideArr.push({id:r.id,n:r.n,score:best.c.nr,line:best.line,need,can:addable.length>0});
+const inp=k=>'<input class="cellIn w70" type="number" step="0.01" data-id="'+r.id+'" data-k="'+k+'" value="'+(r[k]===null||r[k]===undefined?'':r[k])+'">';
+const cap=tier=>'<span class="cap"><button type="button" data-act="tier" data-id="'+r.id+'" data-v="10" class="'+(tier===10?'on':'')+'">10%</button><button type="button" data-act="tier" data-id="'+r.id+'" data-v="20" class="'+(tier===20?'on':'')+'">20%</button></span>';
+const cells=c=>'<td>'+fmt(c.net,0)+'</td><td>'+fmt(c.nr,1)+'</td><td class="sideA">'+fmt(c.target,1)+'</td><td class="'+(c.delta>0.05?'sideA':c.delta<-0.05?'ok':'')+'">'+(c.delta>0.05?'+':'')+fmt(c.delta,1)+'</td>';
+const pill=(t,extra)=>'<span class="pill'+(extra?' '+extra:'')+'">'+t+'</span>';
+const head='<td class="name" rowspan="2">'+pill(r.n,'tech')+'</td><td rowspan="2"><input class="cellIn w56" type="number" step="1" data-id="'+r.id+'" data-k="p" value="'+(r.p??'')+'"></td>';
+html+='<tr class="line-a'+(r.id>0?' sep':'')+'" data-row="'+r.id+'">'+head+'<td class="lineTag">能力</td><td class="lineTag">'+u.curTier+'%</td><td>'+inp('ac')+'</td><td class="autoInc">'+fmt(A.show,0)+'</td>'+cells(A)+'</tr><tr class="line-t"><td class="lineTag">天赋</td><td>'+cap(r.tt)+'</td><td>'+inp('tp')+'</td><td>'+inp('ti')+'</td>'+cells(Bt)+'</tr>';});
+el('rows').innerHTML=html;
+if(keepId!==null&&keepK){const s=el('rows').querySelector('[data-id="'+keepId+'"][data-k="'+keepK+'"]');if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}}
+guideArr.sort((a,b)=>b.score-a.score);
+el('guide').innerHTML=guideArr.length?guideArr.map((x,i)=>'<button type="button" class="gItem'+(i===0&&x.can?' top':'')+'" data-act="guide" data-guide="'+x.id+'"><span class="gIdx">'+(i+1)+'</span><span class="gName">'+esc(x.n)+'</span><span class="gSum">'+x.line+' '+fmt(x.score,1)+'</span>'+(i===0&&x.can?'<span class="gBadge">最值得加点</span>':'')+'<span class="gMeta">'+(x.need>0.05?'需加 +'+fmt(x.need,1)+' 万':'已到目标')+'</span></button>').join(''):'<div class="guideEmpty">暂无可计算的技师，先填入消耗与收入。</div>';
+el('overview').innerHTML=[['天赋 10% / 20% 混搭',n10+' / '+n20+' 行','天赋逐行独立 · 能力按当前采集加成',''],['需加点',up+' 项','目标值高于当前消耗','pos'],['合计加点量','+'+fmt(sumUp,1),'一次性点到位总量（万）','pos'],['已偏高',down+' 项','当前消耗已超过目标值','bad'],['待补天赋消耗',miss+' 项','有收入但没填消耗','warn'],['本部门平均净消耗比',fmt(rCnt?rSum/rCnt:0,1),'本部门目标 '+fmt(T,1)+' · 调整左侧部门目标','']].map(m=>'<div class="metric"><div class="k">'+m[0]+'</div><div class="v '+m[3]+'">'+m[1]+'</div><div class="s">'+m[2]+'</div></div>').join('');
+const as=el('autoState');if(as)as.textContent=autoSave?'已开启':'已关闭';if(!noSave)scheduleSave();}
+el('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){roles[cur].depts[deptSel].rows[Number(t.dataset.id)][t.dataset.k]=num(t.value);render();}});
+ratio.addEventListener('input',()=>{roles[cur].depts[deptSel].ratio=num(ratio.value);render();});
+base10.addEventListener('input',()=>{roles[cur].base10=num(base10.value);render();});
+base20.addEventListener('input',()=>{roles[cur].base20=num(base20.value);render();});
+el('roleList').addEventListener('input',e=>{if(e.target.dataset.edit!==undefined)roles[Number(e.target.dataset.edit)].name=e.target.value;});
+el('roleList').addEventListener('keydown',e=>{if(e.target.dataset.edit!==undefined&&(e.key==='Enter'||e.key==='Escape'))e.target.blur();});
+el('roleList').addEventListener('focusout',e=>{if(e.target.dataset.edit!==undefined){const i=Number(e.target.dataset.edit);if(!e.target.value.trim())e.target.value='角色'+(i+1);roles[i].name=e.target.value.trim();roles[i].edit=false;render();}});
+root.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-sel],[data-dept],[data-guide]');if(!b)return;const a=b.dataset.act,u=roles[cur],D=u.depts[deptSel],T=Number(D.ratio),Bs=Bshow(u);
+if(a==='ctier'){u.curTier=Number(b.dataset.v);render();return;}
+if(a==='tier'){D.rows[Number(b.dataset.id)].tt=Number(b.dataset.v);render();return;}
+if(a==='guide'||b.dataset.guide!==undefined){const tr=el('rows').querySelector('[data-row="'+Number(b.dataset.guide)+'"]');if(tr){if(window.__flashGrp)window.__flashGrp.forEach(x=>x.classList.remove('flash'));const grp=[tr,tr.nextElementSibling].filter(Boolean);grp.forEach(x=>x.classList.add('flash'));window.__flashGrp=grp;tr.scrollIntoView({block:'center',behavior:'smooth'});}return;}
+if(b.dataset.dept!==undefined){deptSel=b.dataset.dept;render();return;}
+if(a==='renameOne'){const idx=Number(b.dataset.sel);roles.forEach(x=>x.edit=false);cur=idx;roles[idx].edit=true;render();return;}
+if(a==='delOne'){const idx=Number(b.dataset.sel);if(roles.length<=1)return;roles.splice(idx,1);if(cur>=roles.length)cur=roles.length-1;else if(cur>idx)cur--;render();return;}
+if(b.dataset.sel!==undefined){roles.forEach(x=>x.edit=false);cur=Number(b.dataset.sel);render();return;}
+if(a==='add'){roles.push(makeRole('角色'+(roles.length+1)));cur=roles.length-1;render();return;}
+if(a==='copy'){roles.splice(cur+1,0,makeRole(u.name+' 副本',u));cur++;render();return;}
+if(a==='c10')D.rows.forEach(r=>r.tt=10);
+else if(a==='c20')D.rows.forEach(r=>r.tt=20);
+else if(a==='apply'){D.rows.forEach(r=>{const A=calc(r,'ac',u.curTier,T,Bs),Bt=calc(r,'tp',r.tt,T,null);if(A.target!==null)r.ac=Number(A.target.toFixed(4));if(Bt.target!==null)r.tp=Number(Bt.target.toFixed(4));});}
+else if(a==='reset'){roles[cur]=makeRole(u.name);}
+else if(a==='theme'){const light=root.classList.toggle('light');b.textContent=light?'切换深色':'切换浅色';if(autoSave)saveNow();return;}
+else if(a==='save'){saveNow();return;}
+else if(a==='auto'){autoSave=!autoSave;setSave(autoSave?'自动已开启':'自动已关闭',autoSave);if(autoSave)saveNow();render();return;}
+else if(a==='exportJson'){exportJson();return;}
+else if(a==='importJson'){el('impFile').click();return;}
+else if(a==='exportHtml'){exportHtml();return;}
+else if(a==='exportExcel'){exportExcel();return;}
+render();});
+el('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(restore(d)){if(!autoSave)saveNow();setSave('已导入 JSON',true);render();}else setSave('导入失败：格式不对',false);}catch(err){setSave('导入失败',false);}e.target.value='';};rd.readAsText(f);});
+const wrap=root.querySelector('.tblWrap'),scrTop=el('scrTop'),scrInner=el('scrTopInner');
+function syncBar(){scrInner.style.width=wrap.scrollWidth+'px';scrTop.scrollLeft=wrap.scrollLeft;}
+wrap.addEventListener('scroll',()=>{scrTop.scrollLeft=wrap.scrollLeft;});
+scrTop.addEventListener('scroll',()=>{wrap.scrollLeft=scrTop.scrollLeft;});
+window.addEventListener('resize',syncBar);
+render(true);syncBar();setSave('已就绪',true);
+})();
+</script>
+<script data-tabbit-widget-diagnostics="true">
+(function(){
+  if (window.__tabbitWidgetDiagnosticsInstalled) return;
+  window.__tabbitWidgetDiagnosticsInstalled = true;
+  window.__TABBIT_WIDGET_ERRORS__ = window.__TABBIT_WIDGET_ERRORS__ || [];
+  function emit(level, args) {
+    var payload = {
+      type: "tabbit_widget_diagnostics",
+      level: level,
+      message: Array.prototype.slice.call(args || []).map(function(item) {
+        if (item && item.stack) return item.stack;
+        if (typeof item === "string") return item;
+        try { return JSON.stringify(item); } catch (_) { return String(item); }
+      }).join(" "),
+      timestamp: Date.now()
+    };
+    window.__TABBIT_WIDGET_ERRORS__.push(payload);
+    try { window.parent && window.parent.postMessage(payload, "*"); } catch (_) {}
+  }
+  var originalError = console.error;
+  console.error = function() {
+    emit("error", arguments);
+    return originalError && originalError.apply(console, arguments);
+  };
+  window.addEventListener("error", function(event) {
+    emit("error", [event.message || "Script error", event.filename || "", event.lineno || ""]);
+  });
+  window.addEventListener("unhandledrejection", function(event) {
+    emit("unhandledrejection", [event.reason || "Unhandled promise rejection"]);
+  });
+})();
+</script></body>
+</html>

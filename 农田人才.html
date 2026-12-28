@@ -151,7 +151,7 @@ td.autoInc{color:var(--muted);font-weight:500}
           <div class="field"><label>5000 战力基准显示收入（含加成，每人）</label><input id="base" type="number" step="0.01" min="0" value="530.5"></div>
         </div>
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button style="flex:1" data-act="g20">目标设 20</button><button style="flex:1" data-act="g85">目标设 8.5</button></div>
-        <div class="status"><span class="dot"></span><span>表中不再填目标比，两线「目标值」直接由「显示收入 ÷ 本轮加点目标」算出。初步研究的显示收入 = 人数 × 基准显示收入，并按该行档位算回净收入（10% 档 ÷1.1、20% 档 ÷1.2），改人数、档位或基准收入都会全表联动；例如 5 人 × 530.5 = 2652.5，10% 档净收入 2411.36、20% 档净收入 2210.42。</span></div>
+        <div class="status"><span class="dot"></span><span>表中不再填目标比，两线「目标值」直接由「净收入 ÷ 本轮加点目标」算出。初步研究的显示收入 = 人数 × 基准显示收入，并按该行档位算回净收入（10% 档 ÷1.1、20% 档 ÷1.2），改人数、档位或基准收入都会全表联动。</span></div>
       </div>
       <div class="panel">
         <div class="pTitle">批量设档 <em>可再逐行改</em></div>
@@ -180,7 +180,7 @@ td.autoInc{color:var(--muted);font-weight:500}
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="note">口径：初研显示收入 = 人数 × 5000 战力基准显示收入（内部自动计算，不再单列）；净收入 = 收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2）；当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 显示收入 ÷ 本轮加点目标（与 Excel 原表一致）；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破收入可手填并按该行档位算回净收入；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
+        <div class="note">口径：初研显示收入 = 人数 × 5000 战力基准显示收入（内部自动计算，不再单列）；净收入 = 收入 ÷ 档位系数（10% 档 ÷1.1，20% 档 ÷1.2）；当前净消耗比 = 净收入 ÷ 当前消耗；目标值 = 净收入 ÷ 本轮加点目标；加点量 = 目标值 − 当前消耗，<span style="color:var(--accent)">橙色</span> = 还可加点，<span style="color:var(--bad)">红色</span> = 已超目标。精准突破收入可手填并按该行档位算回净收入；原表捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入即出结果。</div>
       </div>
     </div>
   </div>

@@ -1,195 +1,396 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>show_widget</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>田人 · 研究加点测算</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#263449;--line:#334155;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--pos:#4ade80;--neg:#f87171;--warn:#fbbf24}
+body.light{--bg:#f1f5f9;--card:#fff;--card2:#f8fafc;--line:#cbd5e1;--txt:#0f172a;--mut:#64748b;--acc:#0284c7;--pos:#16a34a;--neg:#dc2626;--warn:#d97706}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;padding:18px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+h3{font-size:14px;margin:0 0 6px}
+.sub{color:var(--mut);margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.bar label{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+button,select,input{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#08121f;border-color:var(--acc);font-weight:600}
+input[type=number]{width:68px;text-align:right;padding:2px 4px}
+input.cell{width:60px;text-align:right;padding:2px 4px;min-width:52px}
+input.name{width:92px;padding:2px 4px}
+select.cell{padding:2px 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.panel p{margin:6px 0;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{color:var(--mut);font-size:12px}
+.card .v{font-size:20px;font-weight:700;margin-top:2px}
+.card .d{color:var(--mut);font-size:11px}
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:max-content;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px 6px;text-align:right;white-space:nowrap}
+th{background:var(--card2);position:sticky;top:0;z-index:2;font-weight:600;text-align:center}
+th.l,td.l{text-align:left}
+th.grp{background:var(--card);position:sticky;top:28px;z-index:3}
+tr:last-child td{border-bottom:none}
+td:last-child,th:last-child{border-right:none}
+.pos{color:var(--pos);font-weight:600}
+.neg{color:var(--neg);font-weight:600}
+.mute{color:var(--mut)}
+.warn{color:var(--warn)}
+.note{color:var(--mut);font-size:12px;line-height:1.7;margin-top:10px}
+.note code{background:var(--card2);padding:1px 4px;border-radius:4px}
+.tag{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--card2);color:var(--mut);font-size:11px}
+</style>
 </head>
 <body>
-<style>
-:root{--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.35);--intensity-60:rgba(0,0,0,.6);--input-shadow:rgba(0,0,0,.08);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-@media (prefers-color-scheme:dark){:root{--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);--text-tertiary:rgba(255,255,255,.35);--intensity-0:rgba(255,255,255,0);--intensity-3:rgba(255,255,255,.03);--intensity-4:rgba(255,255,255,.04);--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);--intensity-12:rgba(255,255,255,.12);--intensity-20:rgba(255,255,255,.2);--intensity-35:rgba(255,255,255,.35);--intensity-60:rgba(255,255,255,.6);--input-shadow:rgba(0,0,0,.28)}}
-*{box-sizing:border-box}
-button,input{font-family:inherit}
-button{cursor:pointer}
-input{cursor:text}
-button:disabled{cursor:not-allowed;opacity:.55}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{display:none}
-input[type=number]{-moz-appearance:textfield;appearance:textfield}
-.num{text-align:right;padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--intensity-4);font-variant-numeric:tabular-nums;font-size:12px;color:var(--text-primary)}
-.th{padding:7px 10px;font-weight:500;color:var(--text-secondary);white-space:nowrap;text-align:right;font-size:11px;border-bottom:1px solid var(--intensity-8)}
-.thl{text-align:left}
-.td{padding:4px 8px;white-space:nowrap;border-bottom:1px solid var(--intensity-4)}
-.cin{padding:2px 4px}
-.in{width:100%;min-width:0;padding:5px 6px;border:none;border-radius:6px;background:transparent;text-align:right;font:inherit;font-size:12px;color:var(--text-primary);outline:none}
-.in:focus{background:var(--intensity-6)}
-.sbtn{height:32px;padding:0 12px;border:.5px solid var(--intensity-8);border-radius:8px;background:var(--intensity-4);color:var(--text-primary);font-size:12px;font-weight:500;transition:background .15s}
-.sbtn:hover{background:var(--intensity-8)}
-.pill{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:500}
-.cat1{background:rgba(134,193,102,.2);color:#557e2e}
-.cat2{background:rgba(233,139,42,.2);color:#b05f12}
-.kcard{background:var(--intensity-4);border-radius:10px;padding:12px 14px;min-width:0}
-.klabel{font-size:11px;color:var(--text-secondary);margin-bottom:6px}
-.kvalue{font-size:20px;line-height:1;font-weight:500;color:var(--text-primary)}
-.ksub{font-size:10px;color:var(--text-tertiary);margin-top:6px}
-tr.dim .nm,tr.dim .pill{opacity:.4}
-tr.dim .in{color:var(--text-tertiary)}
-tbody tr:hover{background:var(--intensity-3)}
-.gc1{background:color-mix(in srgb,var(--success) 12%,transparent);color:#3c7a2c}
-.gc2{background:color-mix(in srgb,var(--warning) 16%,transparent);color:#9a6206}
-@media (prefers-color-scheme:dark){.gc1{color:#7dc46a}.gc2{color:#e0a52e}.cat1{color:#9fd387}.cat2{color:#f0a866}}
-</style>
-<div style="display:block;width:100%;color:var(--text-primary);">
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
-<div style="font-size:17px;font-weight:500;">田人 · 研究加点测算</div>
-<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">角色 · 田人</span>
-<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">37 项 · 29 项已填</span>
-<span class="pill" style="border:.5px solid var(--intensity-4);background:var(--intensity-4);color:var(--intensity-60);">数据 · 12-28 截图</span>
+<h1>田人 · 研究加点测算</h1>
+<div class="sub">按原顺序 · 初步研究 / 精准突破 10% / 20% 逐行混搭 · 本轮平均加点逐轮下调 · 数据取自农田人才.xlsx「田 人」表</div>
+
+<div class="bar">
+  <span id="saveState" class="tag">保存状态：已就绪</span>
+  <button id="autoBtn" class="primary">自动保存：已开启</button>
+  <span>|</span>
+  <label>角色 <select id="roleSel"></select></label>
+  <button id="addRole">＋ 新增角色</button>
+  <button id="copyRole">复制当前角色</button>
+  <button id="delRole">删除角色</button>
+  <span>|</span>
+  <button id="expJson">导出 JSON</button>
+  <button id="impJson">导入 JSON</button>
+  <button id="expHtml">导出 HTML</button>
+  <button id="expXls">导出 Excel</button>
+  <button id="theme">切换浅色</button>
+  <input type="file" id="fileJson" accept=".json,application/json" hidden>
 </div>
-<div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">初步研究 + 精准突破 双线对照 · 目标比按原表预填（改进 8.5 / 技艺·精研 20），逐行可改</div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-<button id="resetBtn" class="sbtn">恢复原表数值</button>
-<span style="font-size:11px;color:var(--text-tertiary);">所有白底单元格可直接修改，改动后消耗比、目标消耗、加点量即时重算</span>
+
+<div class="panel">
+  <h2>本轮<span class="warn">平均加点目标</span> · 逐轮下调</h2>
+  <div class="bar" style="margin:0;background:var(--card2)">
+    <label>目标消耗比 <input type="number" step="any" id="goal" style="width:76px"></label>
+    <label><input type="checkbox" id="follow"> 全部行跟随本轮目标</label>
+    <button id="applyGoal" class="primary">用本轮目标套用全部行</button>
+    <button id="set85">全部设 8.5</button>
+    <button id="set20">全部设 20</button>
+    <button id="resetCat">恢复原表分类目标比</button>
+  </div>
+  <p>目标消耗 = 显示收入 ÷ 生效目标比；每行可单独改目标比，勾选「全部行跟随」则由上方本轮目标统一控制。平均加点目标随实际加点进度逐轮校准，本轮消耗比仅为参考值；后续整体平均消耗比下降时，在此同步下调即可。</p>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px;">
-<div class="kcard"><div class="klabel">需加点</div><div class="kvalue" id="kNeed">—</div><div class="ksub">目标消耗高于当前消耗（初研+精突）</div></div>
-<div class="kcard"><div class="klabel">合计加点量</div><div class="kvalue" id="kSum">—</div><div class="ksub">一次性点到位总量（万）</div></div>
-<div class="kcard"><div class="klabel">已偏高</div><div class="kvalue" id="kOver">—</div><div class="ksub">当前消耗已超过目标</div></div>
-<div class="kcard"><div class="klabel">待补精突消耗</div><div class="kvalue" id="kMiss">—</div><div class="ksub">有收入但没填消耗，填入即出结果</div></div>
+
+<div class="panel">
+  <h3>批量设档 <span class="mute">可再逐行改</span></h3>
+  <div class="bar" style="margin:0;background:var(--card2)">
+    <button id="i10">初研全设 10%</button><button id="i20">初研全设 20%</button>
+    <button id="p10">精突全设 10%</button><button id="p20">精突全设 20%</button>
+    <span>|</span>
+    <span class="mute">档位按显示收入换算净收入：净收入 = 显示收入 × (1 − 档位%)，净消耗比 = 净收入 ÷ 当前消耗</span>
+  </div>
+  <h3 style="margin-top:12px">一次性操作</h3>
+  <div class="bar" style="margin:0;background:var(--card2)">
+    <button id="writeTarget" class="primary">把目标写入当前消耗</button>
+    <button id="restore">恢复原表数值</button>
+    <span class="mute">写入后重算消耗比与概览，进入下一轮；空白精突消耗行会由目标消耗自动补齐</span>
+  </div>
 </div>
-<div style="background:var(--card-bg);border:.5px solid var(--intensity-8);border-radius:14px;overflow:hidden;">
-<div style="overflow-x:auto;">
-<table style="width:100%;min-width:1020px;border-collapse:collapse;font-size:12px;">
-<thead>
-<tr style="background:var(--intensity-3);">
-<th class="th thl" rowspan="2" style="min-width:86px;">研究项</th>
-<th class="th" rowspan="2">类别</th>
-<th class="th" rowspan="2">人数</th>
-<th class="th" rowspan="2">目标比</th>
-<th class="th gc1" colspan="5">初步研究</th>
-<th class="th gc2" colspan="5">精准突破</th>
-</tr>
-<tr style="background:var(--intensity-3);">
-<th class="th">消耗/万</th><th class="th">收入</th><th class="th">消耗比</th><th class="th">目标消耗</th><th class="th">加点量</th>
-<th class="th">消耗/万</th><th class="th">收入</th><th class="th">消耗比</th><th class="th">目标消耗</th><th class="th">加点量</th>
-</tr>
-</thead>
-<tbody id="tb"></tbody>
-</table>
+
+<div class="cards" id="cards"></div>
+
+<div class="wrap">
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th class="l" rowspan="2">研究项</th><th rowspan="2">类别</th><th rowspan="2">人数</th>
+        <th rowspan="2">生效<br>目标比</th><th rowspan="2">档位<br>初/精</th>
+        <th class="grp" colspan="6">初步研究</th>
+        <th class="grp" colspan="6">精准突破</th>
+      </tr>
+      <tr>
+        <th>当前消耗/万</th><th>显示收入</th><th>净收入</th><th>当前显示消耗比</th><th>目标消耗/万</th><th>加点量</th>
+        <th>当前消耗/万</th><th>显示收入</th><th>净收入</th><th>当前显示消耗比</th><th>目标消耗/万</th><th>加点量</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
 </div>
+
+<div class="note">
+  口径：当前显示消耗比 = 显示收入 ÷ 当前消耗；目标消耗 = 显示收入 ÷ 生效目标比；加点量 = 目标消耗 − 当前消耗，<span class="pos">绿色</span> = 还可加点，<span class="neg">红色</span> = 已超目标。净收入与当前净消耗比按每行 10% / 20% 换算，便于混搭采集时逐行校准。<br>
+  全部白底单元格可直接修改，改动后即时重算。原表 37 项中，捶打技艺、烟熏精研、烤制精研、醉烧精研、叫花精研的精突消耗（及叫花精研精突收入）为空，填入后即出加点量；可在「把目标写入当前消耗」中按目标比自动补齐。截图识别反推值与 Excel 原表有出入时以原表为准（风干精研精突消耗 341、冷藏精研精突消耗 834、叫花精研精突收入为空，9843 属于冷藏进阶），如按反推口径直接改单元格即可。
 </div>
-<div style="font-size:11px;color:var(--text-tertiary);margin-top:10px;line-height:1.7;">口径与表格一致：消耗比 = 收入 ÷ 当前消耗；目标消耗 = 收入 ÷ 目标比（与原表"目标值"列一致）；加点量 = 目标消耗 − 当前消耗，绿色 = 还可加点，红色 = 已超目标。</div>
-<div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.7;">截图识别说明：冷藏改进 精突消耗≈924、醉烧改进 精突收入 21500、捶打改进 精突收入 12000、风干精研 精突消耗≈345、冷藏精研 精突消耗≈846、叫花精研 精突收入 9843，由消耗比/目标值反推，如与原表有出入直接改单元格即可。</div>
-<div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.7;">捶打技艺、烟熏精研、烤制精研、醉烧精研的精突消耗缺失（烟熏精研原表为"！！！！"），填入后即出加点量；灰色行（醉烧技艺、酸汤技艺、发酵技艺、风干/腌制/烟熏/酱制/冷藏进阶）在截图里被置灰，填入数值即自动启用。</div>
-</div>
+
+<script id="saved-state" type="application/json">{}</script>
 <script>
-const D=[["肉类储存","农田",5,122,2653,585,11700,20,1],["腌制改进","牧场",5,294,2653,1115,10500,8.5,1],["烟熏改进","牧场",6,353,3183,1492,15200,8.5,1],["酱制改进","牧场",6,351,3183,1640,15000,8.5,1],["冷藏改进","牧场",6,351,3183,924,9174,8.5,1],["烤制改进","牧场",7,409,3714,1299,12700,8.5,1],["风干技艺","农田",5,123,2653,204,4549,20,1],["醉烧改进","牧场",5,291,2653,2224,21500,8.5,1],["腌制技艺","农田",7,171,3714,1120,22500,20,1],["烟熏技艺","农田",6,146,3183,688,13700,20,1],["叫花改进","牧场",7,409,3714,1276,12600,8.5,1],["酱制技艺","农田",6,147,3183,514,10300,20,1],["酸汤改进","牧场",6,351,3183,1146,11400,8.5,1],["冷藏技艺","农田",6,147,3183,685,13700,20,1],["辣烧改进","牧场",5,292,2653,971,8980,8.5,1],["烤制技艺","农田",6,146,3183,958,19100,20,1],["醉烧技艺","农田",0,0,0,0,0,20,0],["发酵改进","牧场",4,234,2122,971,8924,8.5,1],["叫花技艺","农田",5,121,2653,333,6653,20,1],["酸汤技艺","农田",0,0,0,0,0,20,0],["捶打改进","牧场",5,292,2653,1271,12000,8.5,1],["辣烧技艺","农田",6,117,2653,629,12700,20,1],["发酵技艺","农田",0,0,0,0,0,20,0],["风干进阶","牧场",0,0,0,0,0,20,0],["捶打技艺","农田",4,93.3,2122,0,4972,20,1],["风干精研","农田",4,93.3,2122,345,7092,20,1],["腌制进阶","牧场",0,0,0,0,0,20,0],["腌制精研","农田",6,140,3183,646,13500,20,1],["烟熏精研","农田",4,94,2122,0,5626,20,1],["烟熏进阶","牧场",0,0,0,0,0,20,0],["酱制精研","农田",4,93,2122,447,9352,20,1],["冷藏精研","农田",5,116,2653,846,17400,20,1],["酱制进阶","牧场",0,0,0,0,0,20,0],["烤制精研","农田",4,93.3,2122,0,8997,20,1],["醉烧精研","农田",5,116,2653,0,8904,20,1],["冷藏进阶","牧场",0,0,0,0,0,20,0],["叫花精研","农田",5,293,2653,1007,9843,20,1]];
-let rows=D.map(d=>({name:d[0],cat:d[1],ppl:d[2],e:d[3],f:d[4],g:d[5],h:d[6],ratio:d[7],act:d[8]}));
-const CATC={"农田":"cat1","牧场":"cat2"};
-const tbody=document.getElementById('tb');
-let R=[];
-function build(){
-  tbody.innerHTML='';R=[];
-  rows.forEach((r,k)=>{
-    const tr=document.createElement('tr');
-    if(!r.act)tr.className='dim';
-    tr.innerHTML='<td class="td nm" style="font-weight:500;">'+r.name+'</td>'
-    +'<td class="td"><span class="pill '+CATC[r.cat]+'">'+r.cat+'</span></td>'
-    +'<td class="td cin"><input class="in ppl" data-k="'+k+'" data-f="ppl" type="number" step="any" value="'+(r.ppl||'')+'"></td>'
-    +'<td class="td cin"><input class="in rat" data-k="'+k+'" data-f="ratio" type="number" step="0.5" value="'+r.ratio+'"></td>'
-    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="e" type="number" step="any" value="'+(r.e||'')+'"></td>'
-    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="f" type="number" step="any" value="'+(r.f||'')+'"></td>'
-    +'<td class="num je"></td><td class="num ke"></td><td class="num de"></td>'
-    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="g" type="number" step="any" value="'+(r.g||'')+'"></td>'
-    +'<td class="td cin"><input class="in" data-k="'+k+'" data-f="h" type="number" step="any" value="'+(r.h||'')+'"></td>'
-    +'<td class="num jg"></td><td class="num kg"></td><td class="num dg"></td>';
-    tbody.appendChild(tr);
-    R.push({tr,je:tr.querySelector('.je'),ke:tr.querySelector('.ke'),de:tr.querySelector('.de'),jg:tr.querySelector('.jg'),kg:tr.querySelector('.kg'),dg:tr.querySelector('.dg')});
+// 原表「田 人」37 项：[名称, 类别, 人数, 初研消耗, 初研收入, 精突消耗, 精突收入, 原表目标比, 初研档, 精突档]
+const INITIAL = [
+["肉类储存","农田",5,122,2652.5,585,11700,20,10,10],
+["腌制改进","牧场",5,294,2652.5,1115,10500,8.5,10,10],
+["烟熏改进","牧场",6,353,3183,1492,15200,8.5,10,10],
+["酱制改进","牧场",6,351,3183,1640,15000,8.5,10,10],
+["冷藏改进","牧场",6,351,3183,924,9174,8.5,10,10],
+["烤制改进","牧场",7,409,3713.5,1299,12700,8.5,10,10],
+["风干技艺","农田",5,123,2652.5,204,4549,20,10,10],
+["醉烧改进","牧场",5,291,2652.5,2224,21500,8.5,10,10],
+["腌制技艺","农田",7,171,3713.5,1120,22500,20,10,10],
+["烟熏技艺","农田",6,146,3183,688,13700,20,10,10],
+["叫花改进","牧场",7,409,3713.5,1276,12600,8.5,10,10],
+["酱制技艺","农田",6,147,3183,514,10300,20,10,10],
+["酸汤改进","牧场",6,351,3183,1146,11400,8.5,10,10],
+["冷藏技艺","农田",6,147,3183,685,13700,20,10,10],
+["辣烧改进","牧场",5,292,2652.5,971,8980,8.5,10,10],
+["烤制技艺","农田",6,146,3183,958,19100,20,10,10],
+["醉烧技艺","农田",6,147,3183,519,10400,20,10,10],
+["发酵改进","牧场",4,234,2122,971,8924,8.5,10,10],
+["叫花技艺","农田",5,121,2652.5,333,6653,20,10,10],
+["酸汤技艺","农田",4,97,2122,415,8307,20,10,10],
+["捶打改进","牧场",5,292,2652.5,1271,12000,8.5,10,10],
+["辣烧技艺","农田",5,117,2652.5,629,12700,20,10,10],
+["发酵技艺","农田",6,140,3183,626,12600,20,10,10],
+["风干进阶","牧场",5,292,2652.5,1162,11500,8.5,10,10],
+["捶打技艺","农田",4,93.3,2122,null,4972,20,10,10],
+["风干精研","农田",4,93.7,2122,341,7092,20,10,10],
+["腌制进阶","牧场",5,292,2652.5,1172,11100,8.5,10,10],
+["腌制精研","农田",6,140,3183,646,13500,20,10,10],
+["烟熏精研","农田",4,94,2122,null,5626,20,10,10],
+["烟熏进阶","牧场",5,292,2652.5,865,8601,8.5,10,10],
+["酱制精研","农田",4,93,2122,447,9352,20,10,10],
+["冷藏精研","农田",5,116,2652.5,834,17400,20,10,10],
+["酱制进阶","牧场",3,175,1591.5,896,9628,8.5,10,10],
+["烤制精研","农田",4,93.3,2122,null,8997,20,10,10],
+["醉烧精研","农田",5,116,2652.5,null,8904,20,10,10],
+["冷藏进阶","牧场",5,292,2652.5,1007,9843,8.5,10,10],
+["叫花精研","农田",3,175,1591.5,null,null,20,10,10]
+];
+const KEYS = ["ic","ii","pc","pi","t","it","pt"];
+const num = v => (v===""||v===null||v===undefined||isNaN(+v)) ? null : +v;
+const fmt = (v,d=2) => (v===null||v===undefined||!isFinite(v)) ? "—" : (+v).toFixed(d).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
+const clone = o => JSON.parse(JSON.stringify(o));
+const mkRows = () => INITIAL.map(a=>({n:a[0],cat:a[1],p:a[2],ic:a[3],ii:a[4],pc:a[5],pi:a[6],t:a[7],it:a[8],pt:a[9]}));
+const mkRole = name => ({name,goal:8.5,follow:false,rows:mkRows()});
+
+const STORE = "tianren_calc_v2";
+let data = {roles:{},current:"田人"}, autoSave = true;
+
+function load(){
+  let raw = document.getElementById("saved-state").textContent.trim();
+  let obj = null;
+  try{ if(raw && raw!=="{}") obj = JSON.parse(raw); }catch(e){}
+  if(!obj){ try{ obj = JSON.parse(localStorage.getItem(STORE)); }catch(e){} }
+  if(obj && obj.roles && obj.current && obj.roles[obj.current]) data = obj;
+  else data = {roles:{"田人":mkRole("田人")},current:"田人"};
+  if(!data.roles[data.current]) data.current = Object.keys(data.roles)[0];
+}
+const state = () => data.roles[data.current];
+function save(){
+  try{
+    localStorage.setItem(STORE, JSON.stringify(data));
+    document.getElementById("saveState").textContent = "保存状态：已自动保存 " + new Date().toLocaleTimeString();
+  }catch(e){ document.getElementById("saveState").textContent = "保存状态：本地存储不可用"; }
+}
+function effT(r){ const s=state(); return s.follow ? (+s.goal||8.5) : (num(r.t)||+s.goal||8.5); }
+function calc(r,cKey,iKey,tier){
+  const c = num(r[cKey]), i = num(r[iKey]);
+  const ratio = (c&&c>0&&i!==null) ? i/c : null;
+  const net = (i!==null) ? i*(1-(tier||10)/100) : null;
+  const netRatio = (c&&c>0&&net!==null) ? net/c : null;
+  const target = (i!==null) ? i/effT(r) : null;
+  const add = (target!==null&&c!==null&&c>0) ? target-c : null;
+  return {ratio,net,netRatio,target,add};
+}
+function side(sideKey){
+  return sideKey==="i" ? {c:"ic",i:"ii",t:"it"} : {c:"pc",i:"pi",t:"pt"};
+}
+function cellVal(i,k,sideKey){
+  const r=state().rows[i], m=side(sideKey);
+  return calc(r,m.c,m.i,r[m.t]);
+}
+
+function renderRoleSel(){
+  const sel=document.getElementById("roleSel");
+  sel.innerHTML = Object.keys(data.roles).map(n=>`<option value="${n}" ${n===data.current?"selected":""}>${n}</option>`).join("");
+}
+function renderTable(){
+  const s=state();
+  document.getElementById("goal").value = s.goal;
+  document.getElementById("follow").checked = !!s.follow;
+  document.getElementById("tb").innerHTML = s.rows.map((r,i)=>{
+    const it = (k,w=60)=>`<input class="cell" style="width:${w}px" data-i="${i}" data-k="${k}" value="${r[k]??""}">`;
+    const sel = (k)=>`<select class="cell" data-i="${i}" data-k="${k}" ${s.follow&&k==="t"?"disabled":""}>${[10,20].map(v=>`<option value="${v}" ${+r[k]===v?"selected":""}>${v}%</option>`).join("")}</select>`;
+    return `<tr>
+      <td class="l"><input class="name" data-i="${i}" data-k="n" value="${r.n}"></td>
+      <td class="l">${r.cat}</td>
+      <td>${it("p",40)}</td>
+      <td>${s.follow?'<span class="warn">'+fmt(s.goal)+'</span>':it("t",48)}</td>
+      <td>${sel("it")} / ${sel("pt")}</td>
+      <td>${it("ic")}</td><td>${it("ii",68)}</td>
+      <td data-calc="net" data-i="${i}" data-s="i">—</td>
+      <td data-calc="ratio" data-i="${i}" data-s="i">—</td>
+      <td data-calc="target" data-i="${i}" data-s="i">—</td>
+      <td data-calc="add" data-i="${i}" data-s="i">—</td>
+      <td>${it("pc")}</td><td>${it("pi",68)}</td>
+      <td data-calc="net" data-i="${i}" data-s="p">—</td>
+      <td data-calc="ratio" data-i="${i}" data-s="p">—</td>
+      <td data-calc="target" data-i="${i}" data-s="p">—</td>
+      <td data-calc="add" data-i="${i}" data-s="p">—</td>
+    </tr>`;
+  }).join("");
+  updateCalc();
+}
+function updateCalc(){
+  const s=state();
+  let need=0, total=0, high=0, miss=0, ratioSum=0, ratioCnt=0;
+  s.rows.forEach((r,i)=>{
+    ["i","p"].forEach(sk=>{
+      const m=side(sk), v=calc(r,m.c,m.i,r[m.t]);
+      const set=(k,txt,cls)=>{
+        const el=document.querySelector(`[data-calc="${k}"][data-i="${i}"][data-s="${sk}"]`);
+        if(el){ el.textContent=txt; el.className=cls||""; }
+      };
+      set("net",fmt(v.net));
+      set("ratio",fmt(v.ratio));
+      set("target",fmt(v.target));
+      if(v.add===null){ set("add","—","mute"); }
+      else if(v.add>0.0001){
+        set("add","+"+fmt(v.add),"pos");
+        need++; total+=v.add;
+      } else if(v.add<-0.0001){ set("add",fmt(v.add),"neg"); high++; }
+      else set("add","0","mute");
+      if(v.ratio!==null){ ratioSum+=v.ratio; ratioCnt++; }
+    });
+    if(num(r.pi)!==null && num(r.pc)===null) miss++;
   });
+  const avg = ratioCnt? ratioSum/ratioCnt : null;
+  document.getElementById("cards").innerHTML = `
+    <div class="card"><div class="k">需加点</div><div class="v pos">${need} <small style="font-size:12px">项</small></div><div class="d">目标消耗高于当前消耗（初研+精突）</div></div>
+    <div class="card"><div class="k">合计加点量</div><div class="v pos">${fmt(total)} <small style="font-size:12px">万</small></div><div class="d">一次性点到位总量</div></div>
+    <div class="card"><div class="k">已偏高</div><div class="v neg">${high} <small style="font-size:12px">项</small></div><div class="d">当前消耗已超过目标</div></div>
+    <div class="card"><div class="k">待补精突消耗</div><div class="v warn">${miss} <small style="font-size:12px">项</small></div><div class="d">有收入但没填消耗，填入即出结果</div></div>
+    <div class="card"><div class="k">当前整体平均消耗比</div><div class="v">${fmt(avg)}</div><div class="d">低于本轮目标 ${fmt(s.goal)} 时同步下调目标</div></div>`;
 }
-function setDelta(el,f,cur,ratio){
-  if(!(f>0)){el.textContent='—';el.style.color='var(--text-tertiary)';return;}
-  const t=f/ratio;
-  if(!(cur>0)){el.textContent='待填';el.style.color='var(--warning)';return;}
-  const d=t-cur;
-  if(d>1e-9){el.textContent='+'+d.toFixed(1);el.style.color='var(--success)';}
-  else if(d<-1e-9){el.textContent='-'+(-d).toFixed(1);el.style.color='var(--destructive)';}
-  else{el.textContent='0';el.style.color='var(--text-tertiary)';}
-}
-function renderRow(k){
-  const r=rows[k],e=R[k];
-  e.je.textContent=(r.f>0&&r.e>0)?(r.f/r.e).toFixed(2):'—';
-  e.ke.textContent=r.f>0?(r.f/r.ratio).toFixed(1):'—';
-  setDelta(e.de,r.f,r.e,r.ratio);
-  e.jg.textContent=(r.h>0&&r.g>0)?(r.h/r.g).toFixed(2):'—';
-  e.kg.textContent=r.h>0?(r.h/r.ratio).toFixed(1):'—';
-  setDelta(e.dg,r.h,r.g,r.ratio);
-}
-function renderKPIs(){
-  let need=0,over=0,miss=0,sum=0;
-  rows.forEach(r=>{
-    const blocks=[[r.f,r.e],[r.h,r.g]];
-    blocks.forEach(b=>{
-      if(!(b[0]>0))return;
-      if(!(b[1]>0)){if(b===blocks[1])miss++;return;}
-      const d=b[0]/r.ratio-b[1];
-      if(d>1e-9){need++;sum+=d;}
-      else if(d<-1e-9){over++;}
+
+// 输入与修改
+document.addEventListener("input", e=>{
+  const el=e.target, i=el.dataset.i, k=el.dataset.k;
+  if(i===undefined||!k) return;
+  const s=state(), r=s.rows[+i]; if(!r) return;
+  if(["n","ic","ii","pc","pi","p","t"].includes(k)){
+    r[k] = (k==="n") ? el.value : num(el.value);
+    if(k==="t" && s.follow){ s.follow=false; document.getElementById("follow").checked=false; renderTable(); }
+  }
+  save(); updateCalc();
+});
+document.addEventListener("change", e=>{
+  const el=e.target, i=el.dataset.i, k=el.dataset.k;
+  if(i===undefined||!k) return;
+  const r=state().rows[+i]; if(!r) return;
+  if(["it","pt"].includes(k) || el.tagName==="SELECT"){ r[k]=+el.value; save(); updateCalc(); }
+});
+
+// 目标与批量
+document.getElementById("goal").addEventListener("input", e=>{ state().goal=num(e.target.value); save(); renderTable(); });
+document.getElementById("follow").addEventListener("change", e=>{ state().follow=e.target.checked; save(); renderTable(); });
+const applyT = v => { const s=state(); s.follow=false; s.rows.forEach(r=>r.t=v); save(); renderTable(); };
+document.getElementById("applyGoal").onclick = ()=>{ const s=state(); s.follow=false; s.rows.forEach(r=>r.t=+s.goal||8.5); save(); renderTable(); };
+document.getElementById("set85").onclick = ()=>applyT(8.5);
+document.getElementById("set20").onclick = ()=>applyT(20);
+document.getElementById("resetCat").onclick = ()=>{ state().rows.forEach((r,i)=>r.t=INITIAL[i][7]); save(); renderTable(); };
+const setTier = (k,v)=>{ state().rows.forEach(r=>r[k]=v); save(); renderTable(); };
+document.getElementById("i10").onclick=()=>setTier("it",10);
+document.getElementById("i20").onclick=()=>setTier("it",20);
+document.getElementById("p10").onclick=()=>setTier("pt",10);
+document.getElementById("p20").onclick=()=>setTier("pt",20);
+document.getElementById("writeTarget").onclick = ()=>{
+  const s=state();
+  s.rows.forEach(r=>{
+    ["ic","pc"].forEach((ck,idx)=>{
+      const m=side(idx===0?"i":"p"), v=calc(r,m.c,m.i,r[m.t]);
+      if(v.target!==null) r[ck]=Math.round(v.target*1000)/1000;
     });
   });
-  document.getElementById('kNeed').textContent=need+' 项';
-  document.getElementById('kOver').textContent=over+' 项';
-  document.getElementById('kMiss').textContent=miss+' 项';
-  const ks=document.getElementById('kSum');
-  ks.textContent='+'+sum.toFixed(1);
-  ks.style.color=sum>0?'var(--success)':'var(--text-primary)';
+  save(); renderTable();
+};
+document.getElementById("restore").onclick = ()=>{
+  if(!confirm("恢复当前角色的原表初始数值？")) return;
+  state().rows = mkRows(); save(); renderTable();
+};
+
+// 角色与存档
+document.getElementById("roleSel").onchange = e=>{ data.current=e.target.value; save(); renderRoleSel(); renderTable(); };
+document.getElementById("addRole").onclick = ()=>{
+  const n=prompt("新角色名称","角色"+(Object.keys(data.roles).length+1));
+  if(!n||data.roles[n]) return;
+  data.roles[n]=mkRole(n); data.current=n; save(); renderRoleSel(); renderTable();
+};
+document.getElementById("copyRole").onclick = ()=>{
+  const n=prompt("复制为新角色名称",data.current+" 副本");
+  if(!n||data.roles[n]) return;
+  const c=clone(state()); c.name=n; data.roles[n]=c; data.current=n; save(); renderRoleSel(); renderTable();
+};
+document.getElementById("delRole").onclick = ()=>{
+  if(Object.keys(data.roles).length<=1) return alert("至少保留一个角色");
+  if(!confirm("删除角色「"+data.current+"」？")) return;
+  delete data.roles[data.current];
+  data.current = Object.keys(data.roles)[0];
+  save(); renderRoleSel(); renderTable();
+};
+
+// 导出 / 导入
+function download(name, content, type){
+  const blob = new Blob([content],{type});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
-function renderAll(){rows.forEach((r,k)=>renderRow(k));renderKPIs();}
-tbody.addEventListener('input',ev=>{
-  const t=ev.target,f=t.getAttribute('data-f');
-  if(!f)return;
-  const k=Number(t.getAttribute('data-k')),v=parseFloat(t.value);
-  rows[k][f]=isNaN(v)?0:v;
-  if(!rows[k].act){rows[k].act=1;R[k].tr.classList.remove('dim');}
-  renderRow(k);renderKPIs();
-});
-document.getElementById('resetBtn').addEventListener('click',()=>{
-  rows=D.map(d=>({name:d[0],cat:d[1],ppl:d[2],e:d[3],f:d[4],g:d[5],h:d[6],ratio:d[7],act:d[8]}));
-  build();renderAll();
-});
-build();renderAll();
-</script>
-<script data-tabbit-widget-diagnostics="true">
-(function(){
-  if (window.__tabbitWidgetDiagnosticsInstalled) return;
-  window.__tabbitWidgetDiagnosticsInstalled = true;
-  window.__TABBIT_WIDGET_ERRORS__ = window.__TABBIT_WIDGET_ERRORS__ || [];
-  function emit(level, args) {
-    var payload = {
-      type: "tabbit_widget_diagnostics",
-      level: level,
-      message: Array.prototype.slice.call(args || []).map(function(item) {
-        if (item && item.stack) return item.stack;
-        if (typeof item === "string") return item;
-        try { return JSON.stringify(item); } catch (_) { return String(item); }
-      }).join(" "),
-      timestamp: Date.now()
-    };
-    window.__TABBIT_WIDGET_ERRORS__.push(payload);
-    try { window.parent && window.parent.postMessage(payload, "*"); } catch (_) {}
-  }
-  var originalError = console.error;
-  console.error = function() {
-    emit("error", arguments);
-    return originalError && originalError.apply(console, arguments);
+document.getElementById("expJson").onclick = ()=>download("田人研究加点.json", JSON.stringify(data,null,2), "application/json");
+document.getElementById("impJson").onclick = ()=>document.getElementById("fileJson").click();
+document.getElementById("fileJson").onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const o = JSON.parse(rd.result);
+      if(!o.roles || !o.current || !o.roles[o.current]) throw new Error("格式不正确");
+      data = o; save(); renderRoleSel(); renderTable();
+      alert("导入成功");
+    }catch(err){ alert("导入失败：" + err.message); }
   };
-  window.addEventListener("error", function(event) {
-    emit("error", [event.message || "Script error", event.filename || "", event.lineno || ""]);
+  rd.readAsText(f);
+  e.target.value = "";
+};
+document.getElementById("expHtml").onclick = ()=>{
+  const html = document.documentElement.outerHTML.replace(
+    /<script id="saved-state" type="application\/json">[\s\S]*?<\/script>/,
+    '<script id="saved-state" type="application/json">' + JSON.stringify(data).replace(/</g,"\\u003c") + '<\/script>'
+  );
+  download("田人研究加点测算.html", "<!DOCTYPE html>\n" + html, "text/html;charset=utf-8");
+};
+document.getElementById("expXls").onclick = ()=>{
+  const s = state();
+  const head = ["研究项","类别","人数","生效目标比","初研档","精突档","初研消耗/万","初研显示收入","初研净收入","初研显示消耗比","初研目标消耗/万","初研加点量","精突消耗/万","精突显示收入","精突净收入","精突显示消耗比","精突目标消耗/万","精突加点量"];
+  const lines = [head.join("\t")];
+  s.rows.forEach(r=>{
+    const A = calc(r,"ic","ii",r.it), B = calc(r,"pc","pi",r.pt);
+    lines.push([r.n,r.cat,r.p,effT(r),r.it+"%",r.pt+"%",
+      r.ic??"", r.ii??"", fmt(A.net), fmt(A.ratio), fmt(A.target), fmt(A.add),
+      r.pc??"", r.pi??"", fmt(B.net), fmt(B.ratio), fmt(B.target), fmt(B.add)].join("\t"));
   });
-  window.addEventListener("unhandledrejection", function(event) {
-    emit("unhandledrejection", [event.reason || "Unhandled promise rejection"]);
-  });
-})();
+  download("田人研究加点_" + data.current + ".xls", "\ufeff" + lines.join("\r\n"), "application/vnd.ms-excel");
+};
+document.getElementById("theme").onclick = ()=>{
+  const light = document.body.classList.toggle("light");
+  document.getElementById("theme").textContent = light ? "切换深色" : "切换浅色";
+  save();
+};
+
+// 启动
+load();
+renderRoleSel();
+renderTable();
 </script>
 </body>
 </html>

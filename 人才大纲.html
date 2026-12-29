@@ -1,0 +1,1656 @@
+<style>
+:root{
+--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
+--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
+--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
+--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-0:rgba(0,0,0,0);
+--intensity-3:rgba(0,0,0,.03);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);
+--intensity-8:rgba(0,0,0,.08);--intensity-12:rgba(0,0,0,.12);--intensity-16:rgba(0,0,0,.16);
+--intensity-20:rgba(0,0,0,.2);--intensity-35:rgba(0,0,0,.36);--intensity-60:rgba(0,0,0,.6);
+--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+@media (prefers-color-scheme:dark){
+:root{
+--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--tooltip-bg:#BABABA;
+--primary-foreground:#000;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);
+--text-tertiary:rgba(255,255,255,.35);--intensity-0:rgba(255,255,255,0);
+--intensity-3:rgba(255,255,255,.03);--intensity-4:rgba(255,255,255,.04);
+--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);
+--intensity-12:rgba(255,255,255,.12);--intensity-16:rgba(255,255,255,.16);
+--intensity-20:rgba(255,255,255,.2);--intensity-35:rgba(255,255,255,.35);
+--intensity-60:rgba(255,255,255,.6);--input-shadow:rgba(0,0,0,.28)
+}
+}
+*{box-sizing:border-box}
+button,a,[role=button],select,input[type=range]{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.zl{--bg:#232324;--panel:#2c2928;--card:#2e2e2e;--inset:#262627;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);
+--fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.09);--tx:rgba(255,255,255,.88);--tx2:rgba(255,255,255,.55);
+--tx3:rgba(255,255,255,.36);--pri:#F3A04C;--priFg:#1c1408;--acc:#E58522;--ok:#4CC38A;--bad:#E65C53;
+--sel:rgba(243,160,76,.16);display:block;width:100%;background:var(--bg);color:var(--tx);
+font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;line-height:1.45;
+border-radius:18px;padding:16px}
+.zl[data-theme="light"]{--bg:#F4F4F6;--panel:#FEFDFC;--card:#fff;--inset:#F7F7F8;--line:rgba(0,0,0,.09);
+--line2:rgba(0,0,0,.17);--fill:rgba(0,0,0,.04);--fill2:rgba(0,0,0,.08);--tx:rgba(0,0,0,.82);--tx2:rgba(0,0,0,.52);
+--tx3:rgba(0,0,0,.36);--priFg:#fff;--ok:#2F9E68;--bad:#D14B42;--sel:rgba(243,160,76,.14)}
+.zl button,.zl input,.zl select,.zl textarea{font-family:inherit}
+/* 农商文娱：文字 + 同色边框 + 极淡透明背景 */
+.t-ag,
+.t-sh,
+.t-wen,
+.t-yu {
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* 农：绿色 */
+.t-ag {
+  color: #65e6a5 !important;
+}
+
+/* 商：红色 */
+.t-sh {
+  color: #ff7890 !important;
+}
+
+/* 文：蓝色 */
+.t-wen {
+  color: #62cfff !important;
+}
+
+/* 娱：紫色 */
+.t-yu {
+  color: #c28cff !important;
+}
+
+/* 主表人才名字：只显示字体颜色，不加框 */
+.nm.t-ag,
+.nm.t-sh,
+.nm.t-wen,
+.nm.t-yu {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+/* 类型下拉框：保留同色边框和淡色背景 */
+.tsel.t-ag,
+.tsel.t-sh,
+.tsel.t-wen,
+.tsel.t-yu {
+  padding: 1px 5px;
+}
+
+/* 下方汇总表的类型标签：保留边框和淡色背景 */
+.tpname.t-ag,
+.tpname.t-sh,
+.tpname.t-wen,
+.tpname.t-yu {
+  display: inline-flex;
+  min-width: 26px;
+  justify-content: center;
+  padding: 2px 7px;
+}
+/* 类型标签不压缩文字 */
+.t-ag,
+.t-sh,
+.t-wen,
+.t-yu {
+  display: inline-block;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  height: auto;
+  min-height: 24px;
+  padding: 2px 7px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: visible;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* 人才主表名字不再被 .nm 的固定宽度限制 */
+.nm.t-ag,
+.nm.t-sh,
+.nm.t-wen,
+.nm.t-yu {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  min-width: max-content;
+  overflow: visible;
+  white-space: nowrap;
+  padding: 2px 7px;
+}
+
+/* 搭配指引里的名字标签 */
+.g-name .t-ag,
+.g-name .t-sh,
+.g-name .t-wen,
+.g-name .t-yu {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+  white-space: nowrap;
+  padding: 2px 7px;
+}
+
+.tsel{height:24px;width:100%;font-size:11px;padding:0 2px;text-align:center}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hd h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.2px}
+.hd p{font-size:11.5px;color:var(--tx2);margin:4px 0 0}
+.hd-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.zb{height:30px;padding:0 10px;border:.5px solid var(--line2);border-radius:10px;background:var(--fill);color:var(--tx);
+font-size:11.5px;font-weight:500;transition:background .15s,border-color .15s;white-space:nowrap}
+.zb:hover{background:var(--fill2)}
+.zb.pri{background:var(--pri);border-color:transparent;color:var(--priFg)}
+.zb.pri:hover{background:var(--acc)}
+.zb.mini{height:26px;padding:0 8px;font-size:11px}
+.zb.warnb{border-color:var(--bad);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;font-size:10.5px;white-space:nowrap;
+border:.5px solid color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+.sv{font-size:10.5px;color:var(--tx3);white-space:nowrap}
+.body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px;align-items:start}
+.main{min-width:0}
+.side{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.side-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:6px}
+.cnt{font-size:10.5px;color:var(--tx2);font-weight:400}
+.side-sec{border-top:.5px solid var(--line);margin-top:10px;padding-top:10px}
+.side-t{font-size:10.5px;color:var(--tx3);font-weight:500;margin-bottom:6px}
+.slist{display:flex;flex-direction:column;gap:3px}
+.sbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;height:28px;padding:0 9px;
+border:.5px solid transparent;border-radius:8px;background:var(--fill);color:var(--tx2);font-size:11.5px;font-weight:500;
+text-align:left;transition:background .15s,color .15s,border-color .15s}
+.sbtn:hover{background:var(--fill2);color:var(--tx)}
+.sbtn.on{background:var(--sel);border-color:color-mix(in srgb,var(--pri) 40%,transparent);color:var(--pri)}
+.sbtn .tcnt{font-size:10px;color:var(--tx3);font-weight:400}
+.sbtn.on .tcnt{color:var(--pri)}
+.plan{padding:6px 8px;border-radius:10px;border:.5px solid transparent;margin-bottom:4px}
+.plan.on{background:var(--sel);border-color:color-mix(in srgb,var(--pri) 38%,transparent)}
+.plan-top{display:flex;align-items:center;gap:2px}
+.plan-name{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--tx);font-size:12px;font-weight:500;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan.on .plan-name{color:var(--pri)}
+.plan-op{width:22px;height:22px;border:0;border-radius:6px;background:none;color:var(--tx3);font-size:12px;line-height:1;padding:0;flex:none}
+.plan-op:hover{background:var(--fill2);color:var(--tx)}
+.plan-op.del{width:auto;padding:0 6px;color:var(--bad);font-size:11px}
+.plan-sub{font-size:10px;color:var(--tx3);padding-top:2px}
+.rn-in{width:100%;height:26px;border:.5px solid var(--pri);border-radius:8px;background:var(--card);color:var(--tx);padding:0 6px;font-size:12px;outline:none}
+.side-note{font-size:10.5px;color:var(--tx3);line-height:1.55;border-top:.5px solid var(--line);padding-top:8px;margin-top:10px}
+.xp{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.xp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.xp-t{font-size:12px;font-weight:600}
+.xp-d{font-size:10.5px;color:var(--tx2);margin:0 0 8px;line-height:1.5}
+.xp-ta{width:100%;min-height:120px;max-height:220px;border:.5px solid var(--line2);border-radius:10px;background:var(--inset);color:var(--tx);
+padding:8px;font-size:11px;line-height:1.5;outline:none;resize:vertical;display:block}
+.xp-ta:focus{border-color:var(--pri)}
+.xp-f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.xp-fi{font-size:11px;color:var(--tx2);max-width:220px}
+.swrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sw{height:24px;padding:0 9px;border-radius:999px;border:.5px solid var(--line2);background:var(--fill);color:var(--tx3);font-size:11px;font-weight:500}
+.sw.on{background:var(--sel);border-color:color-mix(in srgb,var(--pri) 45%,transparent);color:var(--pri)}
+.cal-note{font-size:10.5px;color:var(--tx3);margin:5px 0 6px}
+.sdet{margin-top:2px}
+.sdet summary{font-size:10.5px;color:var(--tx2);cursor:pointer;outline:none;width:max-content}
+.sdet summary:hover{color:var(--tx)}
+.calbox{margin-top:8px;border-top:.5px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.cal-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--tx2)}
+.ck{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--tx2);white-space:nowrap}
+.ck input{margin:0;accent-color:var(--pri)}
+.cal-p{font-size:10.5px;color:var(--tx3);line-height:1.6;margin:2px 0 0}
+.inp{height:30px;border:.5px solid var(--line2);border-radius:10px;background:var(--fill);color:var(--tx);padding:0 8px;font-size:11.5px;outline:none;min-width:0}
+.inp:focus{border-color:var(--pri);background:var(--card)}
+.inp.sm{height:26px;width:70px}
+.guide{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.g-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.g-k{font-size:10.5px;font-weight:600;color:var(--tx2);letter-spacing:.4px}
+.g-meta{font-size:10.5px;color:var(--tx3)}
+.g-name{font-size:16px;font-weight:600;line-height:1.3}
+.g-lv{font-size:12px;color:var(--pri);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.g-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.gc{background:var(--fill);border-radius:8px;padding:6px 8px;min-width:0}
+.gc span{display:block;font-size:10px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc b{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tip{font-size:10.5px;color:var(--tx2);margin:0;line-height:1.6}
+.g-empty{font-size:11.5px;color:var(--tx3);padding:8px 0}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ovc{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.ovl{font-size:10.5px;color:var(--tx3);margin-bottom:3px}
+.ovv{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovs{font-size:10.5px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--tx3);padding:6px 2px 12px}
+.tblcard{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin-bottom:12px}
+.tc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tc-t{font-size:13px;font-weight:600}
+.tc-t em{font-style:normal;font-size:10.5px;color:var(--tx2);font-weight:400;margin-left:4px}
+.tc-n{font-size:10.5px;color:var(--tx3)}
+.tc-act{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
+.tc-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tc-tools .inp{height:28px}
+.grow{flex:1}
+#fLv{width:96px}
+#q{width:128px}
+.tblwrap{overflow-x:auto;border:.5px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+#tbl{min-width:1060px}
+#libTbl{min-width:620px}
+#sumTbl{min-width:660px}
+thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;padding:6px 6px;border-bottom:.5px solid var(--line);white-space:nowrap;background:var(--panel);vertical-align:bottom}
+thead th.num{text-align:right}
+.th2{display:block;font-size:9.5px;color:var(--tx3);font-weight:400;line-height:1.2}
+tbody td{padding:5px 6px;border-bottom:.5px solid var(--line);vertical-align:middle;min-width:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.rk{color:var(--tx3);font-size:11px}
+.nm{background:none;border:0;padding:0;font-size:12px;font-weight:600;text-align:left;max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm:hover{text-decoration:underline}
+.inp-sm{height:26px;width:100%;border:.5px solid var(--line2);border-radius:8px;background:var(--fill);color:var(--tx);font-size:11.5px;padding:0 6px;outline:none}
+.inp-sm:focus{border-color:var(--pri);background:var(--card)}
+.inp-sm.num{text-align:right}
+.eq2{display:flex;gap:3px;min-width:0}
+.eq2 .inp-sm{flex:1;min-width:0;width:0;height:24px;font-size:10.5px;padding:0 3px}
+.eqc .sub{color:var(--pri);opacity:.85}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.sub{font-size:10px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;margin-top:1px}
+.v{font-weight:600;font-variant-numeric:tabular-nums}
+.mv{font-weight:500;font-variant-numeric:tabular-nums;font-size:11.5px}
+tr.topgain td{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+tr.topgain .rk{color:var(--pri);font-weight:600}
+.drow td{background:var(--inset);padding:10px}
+.det-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.det-title{font-size:12px;font-weight:600}
+.det-note{font-size:10px;color:var(--tx3);flex:1;min-width:120px}
+.nm-in{width:92px;height:26px;font-weight:600}
+.warnline{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.eq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.eqbox{background:var(--card);border:.5px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.eqhd{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px}
+.eqt{font-weight:600}
+.eqg{color:var(--pri);font-weight:600;font-variant-numeric:tabular-nums}
+.eqg.mut{color:var(--tx3);font-weight:400}
+.eqsel{height:28px;width:100%;margin-bottom:6px;font-size:11px}
+.eqfields{display:flex;gap:6px}
+.eqf{flex:1;display:flex;flex-direction:column;gap:2px;font-size:10px;color:var(--tx3);min-width:0}
+.eqf .inp-sm{height:24px;font-size:11px;padding:0 4px;width:100%}
+.det-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.res{background:var(--card);border:.5px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.res span{display:block;font-size:10px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv{display:block;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hot{color:var(--pri)}
+.up{color:var(--ok)}
+.bad{color:var(--bad)}
+.okc{color:var(--ok)}
+.more{width:100%;margin-top:8px;height:32px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lh-l{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lh-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.libnote{font-size:10.5px;color:var(--tx3);margin:0 0 8px;line-height:1.55}
+.lsel{font-size:11px}
+.lx{min-width:22px;height:22px;border:0;border-radius:6px;background:none;color:var(--tx3);font-size:12px;padding:0 4px;flex:none}
+.lx:hover{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.lx.warnb{width:auto;padding:0 6px;font-size:10px;background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.ref{background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.ref summary{font-size:11px;color:var(--tx2);cursor:pointer;outline:none}
+.ref summary:hover{color:var(--tx)}
+.refwrap{overflow-x:auto;margin-top:8px}
+.refgrid{display:grid;grid-template-columns:44px repeat(14,minmax(56px,1fr));gap:4px;min-width:860px}
+.rl{font-size:10.5px;color:var(--tx2);display:flex;align-items:center;white-space:nowrap}
+.rc{background:var(--fill);border-radius:8px;text-align:center;font-size:11px;padding:4px 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc.lv{font-weight:600}
+.rci{width:100%;height:24px;border:.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--tx);font-size:11px;padding:0 2px;text-align:center;outline:none}
+.sumrow td{padding:7px 6px}
+.sumrow .tpname{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px}
+.sumrow.tot td{font-weight:600;border-top:.5px solid var(--line2)}
+.sumfoot{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--tx3);margin-top:8px;line-height:1.6}
+.sumfoot b{color:var(--tx2);font-weight:600}
+@media (max-width:760px){
+.body{grid-template-columns:minmax(0,1fr)}
+.g-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ov{grid-template-columns:minmax(0,1fr)}
+.eq3{grid-template-columns:minmax(0,1fr)}
+.det-res{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<div class="zl" id="zl" data-theme="dark">
+  <div class="hd">
+    <div class="hd-l">
+      <h1>载灵 · 天赋测算</h1>
+      <p>每个角色独立：人才 + 载具 / 房子 / AI 三库 · 人才分农商文娱四类 · 下方按类汇总</p>
+    </div>
+    <div class="hd-r">
+      <button class="zb" id="btnSave" type="button">保存到文件</button>
+      <span class="chip"><i class="dot"></i>自动保存 已开启</span>
+      <button class="zb" id="btnExJson" type="button">导出 JSON</button>
+      <button class="zb" id="btnImJson" type="button">导入 JSON</button>
+      <button class="zb" id="btnExHtml" type="button">导出 HTML</button>
+      <button class="zb" id="btnExCsv" type="button">导出 Excel</button>
+      <span class="sv" id="sv">保存状态：未记录</span>
+      <button class="zb pri" id="btnAdd" type="button">＋ 新增角色</button>
+      <button class="zb" id="btnTheme" type="button">切换浅色</button>
+    </div>
+  </div>
+  <div class="body">
+    <aside class="side">
+      <div class="side-h">角色数据 <span class="cnt" id="planCnt">1 个角色</span></div>
+      <div id="plans"></div>
+      <div class="side-sec">
+        <div class="side-t">页面</div>
+        <div class="slist" id="tabs">
+          <button class="sbtn nb on" data-tab="talents" type="button">人才配置 <span class="tcnt" id="cTal"></span></button>
+          <button class="sbtn nb" data-tab="veh" type="button">载具库 <span class="tcnt" id="cVeh"></span></button>
+          <button class="sbtn nb" data-tab="house" type="button">房子库 <span class="tcnt" id="cHouse"></span></button>
+          <button class="sbtn nb" data-tab="ai" type="button">AI 库 <span class="tcnt" id="cAi"></span></button>
+        </div>
+      </div>
+      <div class="side-sec">
+        <div class="side-t">计入战力</div>
+        <div class="swrow">
+          <button class="sw" data-inc="veh" type="button">载具</button>
+          <button class="sw" data-inc="house" type="button">房子</button>
+          <button class="sw" data-inc="ai" type="button">AI</button>
+        </div>
+        <div class="cal-note" id="calNote"></div>
+        <button class="zb mini" id="btnGauge" type="button">原表 G 口径</button>
+        <details class="sdet">
+          <summary>显示已含与收入系数</summary>
+          <div class="calbox">
+            <div class="cal-line">
+              <span>显示天赋里已含</span>
+              <label class="ck"><input type="checkbox" data-disp="veh" checked> 载具</label>
+              <label class="ck"><input type="checkbox" data-disp="house" checked> 房子</label>
+              <label class="ck"><input type="checkbox" data-disp="ai"> AI</label>
+            </div>
+            <div class="cal-line"><span>收入系数 K</span><input id="kIn" class="inp sm" type="number" step="1" value="975"></div>
+            <p class="cal-p">净天赋 = 显示天赋 − 已含项装备天赋；等级系数按等级自动取。默认三项全计入、显示已含载具与房子；点「原表 G 口径」切回不含 AI 的原始算法。</p>
+          </div>
+        </details>
+      </div>
+      <div class="side-sec">
+        <div class="side-t">排序指标</div>
+        <div class="slist" id="seg">
+          <button class="sbtn sg on" data-sort="gain" type="button">装备增量</button>
+          <button class="sbtn sg" data-sort="ratio" type="button">突破消耗比</button>
+          <button class="sbtn sg" data-sort="net" type="button">净天赋</button>
+          <button class="sbtn sg" data-sort="disp" type="button">显示天赋</button>
+        </div>
+      </div>
+      <div class="side-note">每个角色各自保存人才等级、类型、显示天赋、装备数值、搭配关系，以及独立的载具 / 房子 / AI 三个装备库；切换角色互不影响。类型：<span class="t-ag">农</span> / <span class="t-sh">商</span> / <span class="t-wen">文</span> / <span class="t-yu">娱</span>，改类型后名字颜色与下方汇总表立刻跟着变。</div>
+    </aside>
+    <main class="main">
+      <div id="xpanel" class="xp" hidden></div>
+      <div id="vTal">
+        <section class="guide">
+          <div class="g-head"><span class="g-k" id="gK">搭配指引</span><span class="g-meta" id="gMeta"></span></div>
+          <div id="gBody"></div>
+        </section>
+        <div class="ov" id="ov"></div>
+        <div class="ovn" id="ovn"></div>
+        <section class="tblcard">
+          <div class="tc-head">
+            <span class="tc-t">全部人才 <em id="tblCnt"></em></span>
+            <span class="tc-n">点「显示天赋」直接改 · 点名字展开搭配 · 类型列可直接切</span>
+            <span class="tc-act">
+              <button class="zb pri" id="btnAddTalent" type="button">＋ 新增人才</button>
+              <button class="zb pri" id="btnAuto" type="button">一键搭配 载具→房子→AI</button>
+              <button class="zb" id="btnUnAll" type="button">清空搭配</button>
+            </span>
+          </div>
+          <div class="tc-tools">
+            <select id="fLv" class="inp"><option value="all">全部等级</option></select>
+            <input id="q" class="inp" type="search" placeholder="搜索人才…">
+            <span class="grow"></span>
+            <button class="zb" id="btnReset" type="button">恢复当前角色原始数据</button>
+          </div>
+          <div class="tblwrap">
+            <table id="tbl">
+              <colgroup>
+                <col style="width:26px"><col style="width:74px"><col style="width:48px"><col style="width:54px"><col style="width:70px"><col style="width:46px">
+                <col style="width:88px"><col style="width:88px"><col style="width:88px">
+                <col style="width:56px"><col style="width:66px"><col style="width:62px"><col style="width:54px">
+                <col style="width:52px"><col style="width:48px"><col style="width:60px"><col style="width:60px"><col style="width:24px">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>#</th><th>人才</th><th class="num">类型</th><th>等级</th><th>显示天赋</th><th>自身%</th>
+                  <th>载具<span class="th2">天赋 / %</span></th>
+                  <th>房子<span class="th2">天赋 / %</span></th>
+                  <th>AI<span class="th2">天赋 / %</span></th>
+                  <th class="num">净天赋</th>
+                  <th class="num">装备增量</th>
+                  <th class="num">突破增幅</th>
+                  <th class="num">消耗比</th>
+                  <th class="num">+1天赋<span class="th2">收入增量</span></th>
+                  <th class="num">+1%<span class="th2">收入增量</span></th>
+                  <th class="num">收入10%</th>
+                  <th class="num">收入20%</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tb"></tbody>
+            </table>
+          </div>
+          <button class="zb more" id="btnMore" type="button">展开全部</button>
+        </section>
+        <div id="tsum"></div>
+        <details class="ref">
+          <summary>等级 · 系数 · 三件套 对照（三件套可改）</summary>
+          <div class="refwrap" id="refGrid"></div>
+        </details>
+      </div>
+      <div id="vLib" hidden>
+        <section class="tblcard">
+          <div class="lh">
+            <div class="lh-l">
+              <span class="tc-t" id="libTitle">载具库</span>
+              <span class="tc-n" id="libCnt"></span>
+            </div>
+            <div class="lh-r">
+              <input class="inp" id="libQ" type="search" placeholder="搜索名称…">
+              <button class="zb pri" id="btnLibAdd" type="button">＋ 新增载具</button>
+              <button class="zb" id="btnLibMatch" type="button">按增量匹配本层</button>
+              <button class="zb" id="btnLibClear" type="button">卸下本层全部</button>
+            </div>
+          </div>
+          <p class="libnote" id="libNote"></p>
+          <div class="tblwrap">
+            <table id="libTbl">
+              <colgroup><col style="width:150px"><col style="width:76px"><col style="width:76px"><col style="width:176px"><col style="width:112px"><col style="width:36px"></colgroup>
+              <thead><tr><th>名称</th><th class="num">天赋</th><th class="num">百分比</th><th>搭配人才（按增量排）</th><th class="num">最佳人选</th><th></th></tr></thead>
+              <tbody id="libBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+(function(){
+  var LEVELS=[{lv:100,c:0.0674},{lv:150,c:0.0978},{lv:200,c:0.1354},{lv:250,c:0.1803},{lv:300,c:0.2327},{lv:350,c:0.2924},{lv:400,c:0.36},{lv:450,c:0.435},{lv:500,c:0.5176},{lv:550,c:0.6079},{lv:600,c:0.7054},{lv:650,c:0.8113},{lv:700,c:0.9244},{lv:750,c:1.0456}];
+  var COSTS=[0,9,15,30,60,180,300,600,1200,1800,3000,9000,15000,0];
+  var RAW=[
+    ['黄飞鸿',700,13234,688.6,1239,425,355,110,186,5,161923],
+    ['紫霞',650,8705,386.6,1443,350,15,35,10,3,61556],
+    ['步惊云',650,6678,358.6,960,247,15,30,26,4,39854],
+    ['聂风',650,6188,217.6,1229,195,15,30,10,3,27240],
+    ['至尊宝',550,5239,376.1,1229,194,10,25,0,0,22137],
+    ['聂小倩',550,4850,279.6,1224,187,10,20,42,10,17295],
+    ['林冲',550,4765,473.6,1224,191,16,0,0,0,22148],
+    ['花疏雨',500,4224,27.0,157,193,0,0,0,0,6996],
+    ['乾隆',500,3372,304.5,25,191,9,0,10,3,10394],
+    ['高启强',500,3357,133.1,35,190,4,0,10,10,7352],
+    ['安塞腰鼓',500,3263,276.1,25,186,4,0,0,0,9493],
+    ['丽萍',500,3148,173.1,25,190,4,0,0,0,7546],
+    ['武则天',500,3126,143.6,25,188,0,0,0,0,6983],
+    ['鲁智深',500,3090,198.1,25,188,6,0,0,0,7775],
+    ['刘二狗',450,3065,138.5,25,184,0,0,0,0,5633],
+    ['武松',500,3034,334.1,25,187,12,0,26,4,9754],
+    ['肖卫平',450,2891,163.5,25,184,3,0,0,0,5628],
+    ['张冰棍',450,2803,135.5,25,183,0,0,0,0,5103],
+    ['刚毅',450,2711,198.6,25,182,3,0,0,0,5668],
+    ['街机高手',450,2569,192.0,16,138,0,0,0,0,4805],
+    ['李双',450,2578,120.5,25,175,0,0,0,0,4435],
+    ['菜雕师',450,2543,140.0,25,175,0,0,0,0,4591],
+    ['小陈哥',400,2490,86.0,12,120,0,0,0,0,2743],
+    ['张大力',400,2489,64.5,12,121,0,0,0,0,2558],
+    ['李书虫',400,2438,45.5,16,133,0,0,0,0,2444],
+    ['多情浪子',400,2350,161.1,16,130,0,0,0,0,3309],
+    ['倪冬梅',450,2471,282.5,25,174,0,0,26,5,5982],
+    ['火炬手',400,2414,132.0,16,131,0,0,0,0,3155],
+    ['阿星',450,2414,185.0,25,151,0,0,0,0,4578],
+    ['孙糖画',400,2391,53.5,16,131,0,0,0,0,2449],
+    ['非主流',400,2342,80.5,16,129,0,0,0,0,2609],
+    ['唐志强',400,2245,142.0,16,128,0,0,0,0,2990],
+    ['周大头',400,2319,102.0,14,119,0,0,0,0,2680],
+    ['红衣教主',500,2279,202.2,25,175,6,0,0,0,5629],
+    ['曾守信',400,2208,128.5,16,127,0,0,0,0,2826],
+    ['书文',400,2205,190.0,16,127,0,0,0,0,3310],
+    ['赵阿棉',350,2194,48.5,10,117,0,0,0,0,1703],
+    ['迈克周',350,2135,41.0,14,116,0,0,0,0,1604],
+    ['登山员',400,2136,24.6,16,126,0,0,0,0,1927],
+    ['郑经理',400,2164,194.6,12,127,0,0,0,0,3284],
+    ['陈医生',400,2114,105.1,16,126,0,0,0,0,2520],
+    ['白素贞',500,2092,214.1,25,174,6,0,0,0,5285],
+    ['渔三哥',350,2050,47.0,10,116,0,0,0,0,1576],
+    ['张良',400,2069,268.6,16,126,0,0,0,0,3684],
+    ['电工陈',350,2017,53.0,14,115,0,0,0,0,1581],
+    ['潘远航',400,2006,291.6,16,125,0,0,0,0,3731],
+    ['彪子',400,1963,168.0,10,115,0,0,0,0,2707],
+    ['宋江',450,1863,251.1,16,127,0,0,0,0,3875],
+    ['白铁匠',350,1716,31.5,12,114,0,0,0,0,1232],
+    ['何律师',350,1707,112.1,14,114,0,0,0,0,1628],
+    ['青丘神女',350,1784,52.1,14,113,0,0,0,0,1383],
+    ['一代大侠',400,1571,50.6,14,114,0,0,0,0,1496],
+    ['白起',350,1400,22.5,12,113,0,0,0,0,964],
+    ['小燕子',350,1036,54.0,12,113,0,0,0,0,809]
+  ];
+  var TYPE_BY_NAME={};
+  (function(){
+    var ag='花疏雨 刘二狗 李双 菜雕师 张大力 孙糖画 赵阿棉 登山员 渔三哥 白铁匠';
+    var sh='高启强 肖卫平 张冰棍 小陈哥 唐志强 周大头 曾守信 迈克周 郑经理 电工陈 彪子';
+    var wen='林冲 乾隆 武则天 鲁智深 武松 刚毅 李书虫 倪冬梅 书文 陈医生 张良 潘远航 宋江 何律师 白起 丽萍';
+    var yu='黄飞鸿 紫霞 步惊云 聂风 至尊宝 聂小倩 安塞腰鼓 街机高手 多情浪子 火炬手 阿星 非主流 红衣教主 白素贞 青丘神女 一代大侠 小燕子';
+    function put(s,t){var a=s.split(' ');for(var i=0;i<a.length;i++)if(a[i])TYPE_BY_NAME[a[i]]=t;}
+    put(ag,'农');put(sh,'商');put(wen,'文');put(yu,'娱');
+  })();
+  var TYPES=['农','商','文','娱'];
+  var TCLS={'农':'t-ag','商':'t-sh','文':'t-wen','娱':'t-yu'};
+  function typeOf(ch){var t=ch&&ch.type;return TYPES.indexOf(t)>=0?t:(TYPE_BY_NAME[ch&&ch.name]||'农');}
+  function tcls(t){return TCLS[t]||'t-ag';}
+  function baseType(name){return TYPE_BY_NAME[name]||'农';}
+  var BASE={};for(var bi=0;bi<RAW.length;bi++)BASE[RAW[bi][0]]=RAW[bi];
+  var TIERS=['veh','house','ai'];
+  var TN={veh:'载具',house:'房子',ai:'AI'};
+  var TK={veh:'vt',house:'ht',ai:'at'};
+  var PK={veh:'vp',house:'hp',ai:'ap'};
+  var EK={veh:'ev',house:'eh',ai:'ea'};
+  var F0=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+  var F1=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+  var F2=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function n(v){var x=parseFloat(v);return isFinite(x)?x:0;}
+  function f0(x){return F0.format(Math.round(x));}
+  function f1(x){return F1.format(x);}
+  function f2(x){return F2.format(x);}
+  function flex(x){return Math.abs(x-Math.round(x))<1e-9?F0.format(Math.round(x)):F1.format(x);}
+  function money(w){if(Math.abs(w)>=10000)return (w/10000).toFixed(2)+'亿';return F0.format(Math.round(w))+'万';}
+  function sgn(x){return (x>=0?'+':'')+f0(x);}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function two(x){return x<10?'0'+x:''+x;}
+  function hms(d){return two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());}
+  function stamp(){var d=new Date();return ''+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes());}
+  function round2(x){return Math.round(x*100)/100;}
+  function seedLib(tier,ti,pi,pre){
+    var seen={},arr=[];
+    for(var i=0;i<RAW.length;i++){
+      var t=RAW[i][ti],p=RAW[i][pi];
+      if(!t&&!p)continue;
+      var k=t+'/'+p;if(seen[k])continue;seen[k]=1;
+      arr.push({id:tier+'-s'+(arr.length+1),name:'',t:t,p:p});
+    }
+    arr.sort(function(a,b){return b.t-a.t||b.p-a.p;});
+    for(i=0;i<arr.length;i++)arr[i].name=pre+' '+two(i+1);
+    return arr;
+  }
+  function defLibs(){return {veh:seedLib('veh',4,5,'载具'),house:seedLib('house',6,7,'房子'),ai:seedLib('ai',8,9,'AI')};}
+  function baseChars(){
+    var out=[];
+    for(var i=0;i<RAW.length;i++){var r=RAW[i];out.push({name:r[0],type:baseType(r[0]),lvl:r[1],disp:r[2],own:r[3],vt:r[4],vp:r[5],ht:r[6],hp:r[7],at:r[8],ap:r[9],ev:'',eh:'',ea:''});}
+    return out;
+  }
+  function defPlan(name){return {name:name,K:975,inc:{veh:true,house:true,ai:true},inDisp:{veh:true,house:true,ai:false},libs:defLibs(),chars:baseChars()};}
+  function clonePlan(p){
+    var lb={};
+    for(var t=0;t<3;t++){var k=TIERS[t];lb[k]=(p.libs&&p.libs[k]?p.libs[k]:[]).map(function(it){return {id:it.id,name:it.name,t:it.t,p:it.p};});}
+    return {name:p.name,K:p.K,inc:{veh:p.inc.veh,house:p.inc.house,ai:p.inc.ai},inDisp:{veh:p.inDisp.veh,house:p.inDisp.house,ai:p.inDisp.ai},libs:lb,
+      chars:p.chars.map(function(c){return {name:c.name,type:typeOf(c),lvl:c.lvl,disp:c.disp,own:c.own,vt:c.vt,vp:c.vp,ht:c.ht,hp:c.hp,at:c.at,ap:c.ap,ev:c.ev||'',eh:c.eh||'',ea:c.ea||''};})};
+  }
+  var has=Object.prototype.hasOwnProperty;
+  function normLibs(L){
+    var out={},defs=null;
+    for(var t=0;t<3;t++){
+      var tier=TIERS[t],arr=[],used={};
+      var a=L&&Array.isArray(L[tier])?L[tier]:null;
+      if(!a){if(!defs)defs=defLibs();out[tier]=defs[tier];continue;}
+      for(var i=0;i<a.length&&arr.length<300;i++){
+        var x=a[i];if(!x)continue;
+        var o;
+        if(Array.isArray(x))o={id:String(x[0]||(tier+'-i'+i)),name:String(x[1]==null?'未命名':x[1]).slice(0,24),t:n(x[2]),p:n(x[3])};
+        else o={id:String(x.id||(tier+'-i'+i)),name:String(x.name==null?'未命名':x.name).slice(0,24),t:n(x.t),p:n(x.p)};
+        while(used[o.id])o.id+='_';
+        used[o.id]=1;arr.push(o);
+      }
+      out[tier]=arr;
+    }
+    return out;
+  }
+  function normType(v,nm){var s=String(v==null?'':v);return TYPES.indexOf(s)>=0?s:baseType(nm||'');}
+  function normPlan(p,fb){
+    if(!p)return null;
+    var inc=p.inc||{},idp=p.inDisp||{};
+    var q={name:p.name?String(p.name).slice(0,24):'角色',K:(p.K!=null?n(p.K):975),
+      inc:{veh:has.call(inc,'veh')?!!inc.veh:true,house:has.call(inc,'house')?!!inc.house:true,ai:has.call(inc,'ai')?!!inc.ai:true},
+      inDisp:{veh:has.call(idp,'veh')?!!idp.veh:true,house:has.call(idp,'house')?!!idp.house:true,ai:has.call(idp,'ai')?!!idp.ai:false},
+      libs:normLibs(p.libs||fb||null),chars:[]};
+    var cs=Array.isArray(p.chars)?p.chars:[];
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i],x=null;
+      if(Array.isArray(c)){var nm0=String(c[0]);x={name:nm0,type:normType(c[13],nm0),lvl:n(c[1]),disp:n(c[2]),own:n(c[3]),vt:n(c[4]),vp:n(c[5]),ht:n(c[6]),hp:n(c[7]),at:n(c[8]),ap:n(c[9]),ev:String(c[10]||''),eh:String(c[11]||''),ea:String(c[12]||'')};}
+      else if(c){var nm1=String(c.name||'');x={name:nm1,type:normType(c.type,nm1),lvl:n(c.lvl),disp:n(c.disp),own:n(c.own),vt:n(c.vt),vp:n(c.vp),ht:n(c.ht),hp:n(c.hp),at:n(c.at),ap:n(c.ap),ev:String(c.ev||''),eh:String(c.eh||''),ea:String(c.ea||'')};}
+      if(x&&x.name)q.chars.push(x);
+      if(q.chars.length>=400)break;
+    }
+    if(!q.chars.length)q.chars=baseChars();
+    return q;
+  }
+  var S={theme:'dark',plans:[defPlan('我的载灵')],act:0,tab:'talents',sort:'gain',filter:'all',q:'',libQ:'',open:null,showAll:false,panel:null,renaming:null,delIdx:null,delLibId:null};
+  function $(id){return document.getElementById(id);}
+  var root=$('zl'),tb=$('tb'),plansEl=$('plans');
+  var refs={},lastSave=null,svTimer=null,delBtn=null;
+  function activePlan(){if(S.act<0||S.act>=S.plans.length)S.act=0;return S.plans[S.act];}
+  function idxOf(lvl){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].lv===lvl)return i;return -1;}
+  function coefOf(lvl){var i=idxOf(lvl);return i<0?0:LEVELS[i].c;}
+  function netOf(P,ch){
+    var d=n(ch.disp);
+    if(P.inDisp.veh)d-=n(ch.vt);
+    if(P.inDisp.house)d-=n(ch.ht);
+    if(P.inDisp.ai)d-=n(ch.at);
+    return d;
+  }
+  function powerWith(P,ch,tier,t,p,force){
+    var net=netOf(P,ch),T=net,Pc=n(ch.own);
+    for(var k=0;k<3;k++){
+      var kk=TIERS[k],tt=n(ch[TK[kk]]),pp=n(ch[PK[kk]]);
+      if(kk===tier){tt=t;pp=p;}
+      if(P.inc[kk]||(force&&kk===tier)){T+=tt;Pc+=pp;}
+    }
+    return coefOf(ch.lvl)*T*(1+Pc/100);
+  }
+  function benefit(P,ch,tier,t,p){return powerWith(P,ch,tier,t,p,true)-powerWith(P,ch,tier,0,0,true);}
+  function calc(P,ch){
+    var li=idxOf(ch.lvl),c=li<0?0:LEVELS[li].c,nx=(li>=0&&li<LEVELS.length-1)?LEVELS[li+1]:null;
+    var net=netOf(P,ch),T=net,Pc=n(ch.own);
+    if(P.inc.veh){T+=n(ch.vt);Pc+=n(ch.vp);}
+    if(P.inc.house){T+=n(ch.ht);Pc+=n(ch.hp);}
+    if(P.inc.ai){T+=n(ch.at);Pc+=n(ch.ap);}
+    var power=c*T*(1+Pc/100);
+    var bare=c*net*(1+n(ch.own)/100);
+    var gain=power-bare;
+    var cv=benefit(P,ch,'veh',n(ch.vt),n(ch.vp));
+    var chs=benefit(P,ch,'house',n(ch.ht),n(ch.hp));
+    var ca=benefit(P,ch,'ai',n(ch.at),n(ch.ap));
+    var incT=c*(1+Pc/100),incP=c*T*0.01;
+    var cost=0,np=0,bg=0,ratio=null;
+    if(nx){cost=COSTS[li]||0;np=nx.c*(T+5)*(1+Pc/100);bg=np-power;if(cost>0)ratio=bg/cost;}
+    return {li:li,coef:c,next:nx,net:net,tt:T,tp:Pc,power:power,bare:bare,gain:gain,cv:cv,chs:chs,ca:ca,incT:incT,incP:incP,i10:incT*n(P.K)*1.10,i20:incT*n(P.K)*1.20,cost:cost,np:np,bg:bg,ratio:ratio};
+  }
+  function ctxOf(P){
+    var rs=[],maxR=0,maxGi=0,mg=-1e18;
+    for(var i=0;i<P.chars.length;i++){
+      var r=calc(P,P.chars[i]);rs.push(r);
+      if(r.ratio!=null&&r.ratio>maxR)maxR=r.ratio;
+      if(r.gain>mg){mg=r.gain;maxGi=i;}
+    }
+    return {P:P,rs:rs,maxR:maxR,maxGi:maxGi};
+  }
+  function sortName(){return S.sort==='gain'?'装备增量':S.sort==='ratio'?'突破消耗比':S.sort==='net'?'净天赋':'显示天赋';}
+  function cmpIdx(a,b,ctx){
+    var x=ctx.rs[a],y=ctx.rs[b];
+    if(S.sort==='ratio'){var ra=x.ratio==null?-1:x.ratio,rb=y.ratio==null?-1:y.ratio;return rb-ra;}
+    if(S.sort==='net')return y.net-x.net;
+    if(S.sort==='disp')return n(ctx.P.chars[b].disp)-n(ctx.P.chars[a].disp);
+    return y.gain-x.gain;
+  }
+  function getView(ctx){
+    var P=ctx.P,out=[];
+    for(var i=0;i<P.chars.length;i++){
+      var ch=P.chars[i];
+      if(S.filter!=='all'&&String(ch.lvl)!==S.filter)continue;
+      if(S.q&&ch.name.toLowerCase().indexOf(S.q)<0)continue;
+      out.push(i);
+    }
+    out.sort(function(a,b){return cmpIdx(a,b,ctx);});
+    return out;
+  }
+  function editedCount(p){
+    var c=0;
+    for(var i=0;i<p.chars.length;i++){
+      var x=p.chars[i],b=BASE[x.name];
+      if(!b){c++;continue;}
+      if(typeOf(x)!==baseType(x.name)||x.lvl!==b[1]||x.disp!==b[2]||x.own!==b[3]||x.vt!==b[4]||x.vp!==b[5]||x.ht!==b[6]||x.hp!==b[7]||x.at!==b[8]||x.ap!==b[9])c++;
+    }
+    return c;
+  }
+  function applyTierVal(P,ch,tier,t,p){
+    var tk=TK[tier],pk=PK[tier];
+    if(P.inDisp[tier])ch.disp=Math.round((n(ch.disp)+(t-n(ch[tk])))*100)/100;
+    ch[tk]=t;ch[pk]=p;
+  }
+  function findItem(P,tier,id){var lib=(P.libs&&P.libs[tier])||[];for(var i=0;i<lib.length;i++)if(lib[i].id===id)return lib[i];return null;}
+  function ownerOf(P,tier,id){for(var i=0;i<P.chars.length;i++)if(P.chars[i][EK[tier]]===id)return i;return -1;}
+  function equip(P,ti,tier,id){
+    var ch=P.chars[ti];if(!ch)return;
+    if(!id){if(ch[EK[tier]]){applyTierVal(P,ch,tier,0,0);ch[EK[tier]]='';}return;}
+    var it=findItem(P,tier,id);if(!it)return;
+    for(var j=0;j<P.chars.length;j++){
+      if(j!==ti&&P.chars[j][EK[tier]]===id){applyTierVal(P,P.chars[j],tier,0,0);P.chars[j][EK[tier]]='';}
+    }
+    applyTierVal(P,ch,tier,it.t,it.p);
+    ch[EK[tier]]=id;
+  }
+  function syncAssigned(P,tier,it){
+    for(var i=0;i<P.chars.length;i++){var ch=P.chars[i];if(ch[EK[tier]]===it.id)applyTierVal(P,ch,tier,it.t,it.p);}
+  }
+  function hungarianMax(W){
+    var n=W.length;if(!n)return [];
+    var m=W[0].length;if(!m)return [];
+    if(n>m){
+      var WT=[];for(var c=0;c<m;c++){var row=[];for(var r=0;r<n;r++)row.push(W[r][c]);WT.push(row);}
+      var rt=hungarianMax(WT),res=new Array(n).fill(-1);
+      for(var j=0;j<m;j++){var ri=rt[j];if(ri>=0)res[ri]=j;}
+      return res;
+    }
+    var INF=1e18;
+    var u=new Array(n+1).fill(0),v=new Array(m+1).fill(0),p=new Array(m+1).fill(0),way=new Array(m+1).fill(0);
+    for(var i=1;i<=n;i++){
+      p[0]=i;var j0=0;
+      var minv=new Array(m+1).fill(INF),used=new Array(m+1).fill(false);
+      do{
+        used[j0]=true;
+        var i0=p[j0],delta=INF,j1=0;
+        for(var jj=1;jj<=m;jj++)if(!used[jj]){
+          var cur=-W[i0-1][jj-1]-u[i0]-v[jj];
+          if(cur<minv[jj]){minv[jj]=cur;way[jj]=j0;}
+          if(minv[jj]<delta){delta=minv[jj];j1=jj;}
+        }
+        for(var jk=0;jk<=m;jk++){
+          if(used[jk]){u[p[jk]]+=delta;v[jk]-=delta;}
+          else minv[jk]-=delta;
+        }
+        j0=j1;
+      }while(p[j0]!==0);
+      do{var j1t=way[j0];p[j0]=p[j1t];j0=j1t;}while(j0);
+    }
+    var ans=new Array(n).fill(-1);
+    for(var j2=1;j2<=m;j2++)if(p[j2]!==0)ans[p[j2]-1]=j2-1;
+    return ans;
+  }
+  function autoMatch(tiersIn){
+    var P=activePlan(),tiers=tiersIn||TIERS.slice();
+    var i,k,tier;
+    for(k=0;k<tiers.length;k++){
+      tier=tiers[k];
+      for(i=0;i<P.chars.length;i++){
+        var ch=P.chars[i];
+        if(ch[EK[tier]])ch[EK[tier]]='';
+        if(n(ch[TK[tier]])||n(ch[PK[tier]]))applyTierVal(P,ch,tier,0,0);
+      }
+    }
+    for(k=0;k<tiers.length;k++){
+      tier=tiers[k];
+      var lib=P.libs[tier];if(!lib||!lib.length)continue;
+      var W=[];
+      for(var j=0;j<lib.length;j++){
+        var row=[];
+        for(i=0;i<P.chars.length;i++)row.push(powerWith(P,P.chars[i],tier,lib[j].t,lib[j].p,true)-powerWith(P,P.chars[i],tier,0,0,true));
+        W.push(row);
+      }
+      var res=hungarianMax(W);
+      for(j=0;j<res.length;j++){
+        if(res[j]>=0){
+          var c2=P.chars[res[j]];
+          applyTierVal(P,c2,tier,lib[j].t,lib[j].p);
+          c2[EK[tier]]=lib[j].id;
+        }
+      }
+    }
+  }
+  function levelOpts(lvl){
+    var s='';
+    for(var k=0;k<LEVELS.length;k++){var L=LEVELS[k];s+='<option value="'+L.lv+'"'+(L.lv===lvl?' selected':'')+'>'+L.lv+'</option>';}
+    return s;
+  }
+  function typeOpts(cur){
+    var s='';
+    for(var k=0;k<TYPES.length;k++){var t=TYPES[k];s+='<option value="'+t+'"'+(t===cur?' selected':'')+'>'+t+'</option>';}
+    return s;
+  }
+  function eqCell(i,ch,tier){
+    return '<td class="eqc"><div class="eq2">'
+      +'<input class="inp-sm num" type="number" step="any" data-f="'+TK[tier]+'" data-i="'+i+'" value="'+n(ch[TK[tier]])+'">'
+      +'<input class="inp-sm num" type="number" step="any" data-f="'+PK[tier]+'" data-i="'+i+'" value="'+n(ch[PK[tier]])+'">'
+      +'</div><div class="sub r-eq-'+tier+'"></div></td>';
+  }
+  function rowHTML(i,rank,ch){
+    var tp=typeOf(ch);
+    return '<tr data-i="'+i+'">'
+      +'<td class="rk">'+rank+'</td>'
+      +'<td><button class="nm '+tcls(tp)+'" type="button" data-open="'+i+'">'+esc(ch.name)+'</button></td>'
+      +'<td><select class="inp-sm tsel '+tcls(tp)+'" data-f="type" data-i="'+i+'" aria-label="人才类型">'+typeOpts(tp)+'</select></td>'
+      +'<td><select class="inp-sm" data-f="lvl" data-i="'+i+'">'+levelOpts(ch.lvl)+'</select></td>'
+      +'<td><input class="inp-sm num" type="number" step="any" data-f="disp" data-i="'+i+'" value="'+n(ch.disp)+'"></td>'
+      +'<td><input class="inp-sm num" type="number" step="any" data-f="own" data-i="'+i+'" value="'+n(ch.own)+'"></td>'
+      +eqCell(i,ch,'veh')+eqCell(i,ch,'house')+eqCell(i,ch,'ai')
+      +'<td class="num"><div class="v r-net"></div></td>'
+      +'<td class="num"><div class="v r-gain"></div><div class="sub r-gsub"></div></td>'
+      +'<td class="num"><div class="v r-bg"></div><div class="sub r-np"></div></td>'
+      +'<td class="num"><div class="v r-rt"></div><div class="sub r-cost"></div></td>'
+      +'<td class="num"><div class="mv r-it"></div></td>'
+      +'<td class="num"><div class="mv r-ip"></div></td>'
+      +'<td class="num"><div class="mv r-i10"></div></td>'
+      +'<td class="num"><div class="mv r-i20"></div></td>'
+      +'<td><button class="chev" type="button" data-open="'+i+'">'+(S.open===i?'▴':'▾')+'</button></td>'
+      +'</tr>';
+  }
+  function detailHTML(i,ch){
+    var tp=typeOf(ch);
+    var h='<tr class="drow" data-d="'+i+'"><td colspan="18"><div class="det">';
+    h+='<div class="det-head"><span class="det-title">搭配与详细数据</span>'
+      +'<input class="inp-sm nm-in '+tcls(tp)+'" type="text" maxlength="12" data-f="name" data-i="'+i+'" value="'+esc(ch.name)+'" aria-label="人才名称">'
+      +'<select class="inp-sm tsel '+tcls(tp)+'" data-f="type" data-i="'+i+'" style="width:58px" aria-label="人才类型">'+typeOpts(tp)+'</select>'
+      +'<span class="det-note">改名直接生效 · 类型可选农/商/文/娱 · 同一件装备只归一人 · 本角色独立库</span>'
+      +'<button class="zb mini" type="button" data-restore-one="'+i+'">恢复原始</button>'
+      +'<button class="zb mini warnline" type="button" data-del-talent="'+i+'">删除人才</button>'
+      +'<button class="zb mini" type="button" data-close="1">收起</button></div>';
+    h+='<div class="eq3">';
+    for(var k=0;k<3;k++){
+      var tier=TIERS[k];
+      h+='<div class="eqbox"><div class="eqhd"><span class="eqt">'+TN[tier]+'搭配</span><span class="eqg" data-eg="'+tier+'"></span></div>'
+        +'<select class="inp eqsel" data-eq="'+tier+'" data-i="'+i+'"></select>'
+        +'<div class="eqfields"><label class="eqf"><span>天赋</span><input class="inp-sm num" type="number" step="any" data-f="'+TK[tier]+'" data-i="'+i+'" value="'+n(ch[TK[tier]])+'"></label>'
+        +'<label class="eqf"><span>百分比</span><input class="inp-sm num" type="number" step="any" data-f="'+PK[tier]+'" data-i="'+i+'" value="'+n(ch[PK[tier]])+'"></label></div></div>';
+    }
+    h+='</div>';
+    var cells=[['net','净天赋'],['gain','装备增量'],['ga','突破增幅'],['np','突破后战力'],['cost','三件套'],['ratio','消耗比'],['cv','载具增量'],['ch','房子增量'],['ca','AI 增量'],['incT','+1 天赋增量'],['incP','+1% 增量'],['i10','收入 10%'],['i20','收入 20%']];
+    h+='<div class="det-res">'+cells.map(function(x){return '<div class="res"><span>'+x[1]+'</span><b class="rv" data-rv="'+x[0]+'">—</b></div>';}).join('')+'</div>';
+    h+='</div></td></tr>';
+    return h;
+  }
+  function fillEqSelect(sel,P,ch,tier,i){
+    var lib=P.libs[tier]||[],arr=[];
+    for(var k=0;k<lib.length;k++)arr.push({it:lib[k],g:benefit(P,ch,tier,lib[k].t,lib[k].p)});
+    arr.sort(function(a,b){return b.g-a.g;});
+    var h='<option value="">— 不搭配 —</option>';
+    for(k=0;k<arr.length;k++){
+      var it2=arr[k].it,ow=ownerOf(P,tier,it2.id);
+      h+='<option value="'+esc(it2.id)+'">'+esc(it2.name)+'（+'+f0(arr[k].g)+'）'+(ow>=0&&ow!==i?' · 已被'+esc(P.chars[ow].name)+'占用':'')+'</option>';
+    }
+    sel.innerHTML=h;sel.value=ch[EK[tier]]||'';
+  }
+  function cacheRefs(){
+    refs={};
+    var trs=tb.querySelectorAll('tr[data-i]');
+    for(var i=0;i<trs.length;i++){
+      var tr=trs[i],idx=+tr.getAttribute('data-i');
+      refs[idx]={tr:tr,net:tr.querySelector('.r-net'),gain:tr.querySelector('.r-gain'),gsub:tr.querySelector('.r-gsub'),bg:tr.querySelector('.r-bg'),np:tr.querySelector('.r-np'),rt:tr.querySelector('.r-rt'),cost:tr.querySelector('.r-cost'),ev:tr.querySelector('.r-eq-veh'),eh:tr.querySelector('.r-eq-house'),ea:tr.querySelector('.r-eq-ai'),it:tr.querySelector('.r-it'),ip:tr.querySelector('.r-ip'),i10:tr.querySelector('.r-i10'),i20:tr.querySelector('.r-i20')};
+    }
+  }
+  function paintRow(i,ctx){
+    var ref=refs[i];if(!ref)return;
+    var P=ctx.P,ch=P.chars[i],r=ctx.rs[i];
+    ref.net.textContent=flex(r.net);ref.net.className='v r-net'+(r.net<0?' bad':'');
+    ref.gain.textContent=sgn(r.gain);
+    ref.gain.className='v r-gain'+(i===ctx.maxGi?' hot':'');
+    ref.gsub.textContent=(i===ctx.maxGi?'▲ 最高增量':'');
+    ref.bg.textContent=r.next?sgn(r.bg):'—';
+    ref.np.textContent=r.next?('→ 战力 '+f0(r.np)):'满级';
+    ref.rt.textContent=r.ratio!=null?f2(r.ratio):'—';
+    ref.cost.textContent=r.cost?('÷ 三件套 '+f0(r.cost)):(r.next?'三件套 0':'');
+    ref.it.textContent=f2(r.incT);
+    ref.ip.textContent=f2(r.incP);
+    ref.i10.textContent=money(r.i10);
+    ref.i20.textContent=money(r.i20);
+    if(i===ctx.maxGi)ref.tr.classList.add('topgain');else ref.tr.classList.remove('topgain');
+    for(var k=0;k<3;k++){
+      var tier=TIERS[k],id=ch[EK[tier]],it=id?findItem(P,tier,id):null;
+      var el=k===0?ref.ev:k===1?ref.eh:ref.ea;
+      el.textContent=it?it.name:'';
+    }
+  }
+  function paintDetail(i,r){
+    var d=tb.querySelector('.drow');if(!d)return;
+    var P=activePlan(),ch=P.chars[i];
+    function set(k,val,cls){var el=d.querySelector('[data-rv="'+k+'"]');if(el){el.textContent=val;el.className='rv'+(cls?' '+cls:'');}}
+    set('net',flex(r.net),r.net<0?'bad':'');
+    set('gain',sgn(r.gain),'hot');
+    set('ga',r.next?sgn(r.bg):'—',r.next?'up':'');
+    set('np',r.next?f0(r.np):'—');
+    set('cost',r.cost?f0(r.cost):'—');
+    set('ratio',r.ratio!=null?f2(r.ratio):'—','hot');
+    set('cv',P.inc.veh?sgn(r.cv):'未计入',P.inc.veh?'up':'');
+    set('ch',P.inc.house?sgn(r.chs):'未计入',P.inc.house?'up':'');
+    set('ca',P.inc.ai?sgn(r.ca):'未计入',P.inc.ai?'up':'');
+    set('incT',f2(r.incT));
+    set('incP',f2(r.incP));
+    set('i10',money(r.i10));
+    set('i20',money(r.i20));
+    for(var k=0;k<3;k++){
+      var tier=TIERS[k];
+      var eg=d.querySelector('[data-eg="'+tier+'"]');
+      if(eg){var v=tier==='veh'?r.cv:tier==='house'?r.chs:r.ca;eg.textContent=P.inc[tier]?('+'+f0(v)):'未计入';eg.className='eqg'+(P.inc[tier]?'':' mut');}
+      var sel=d.querySelector('select[data-eq="'+tier+'"]');
+      if(sel&&document.activeElement!==sel)fillEqSelect(sel,P,ch,tier,i);
+      if(sel)sel.value=ch[EK[tier]]||'';
+    }
+  }
+  function gchip(label,val,cls){return '<div class="gc"><span>'+label+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+val+'</b></div>';}
+  function eqSummary(P,ch){
+    var parts=[];
+    for(var k=0;k<3;k++){
+      var tier=TIERS[k],id=ch[EK[tier]],it=id?findItem(P,tier,id):null;
+      if(it)parts.push(TN[tier]+' '+it.name);
+      else{var t=n(ch[TK[tier]]),p=n(ch[PK[tier]]);parts.push(TN[tier]+' '+(t||p?(f0(t)+'/'+f1(p)+'%'):'未搭配'));}
+    }
+    return parts.join(' · ');
+  }
+  function paintGuide(ctx){
+    var P=ctx.P,view=getView(ctx),top=view.length?view[0]:-1;
+    $('gK').textContent=S.sort==='gain'?'搭配指引 · 装备增量最高':S.sort==='ratio'?'下一步突破指引 · 消耗比最高':S.sort==='net'?'净天赋最高':'显示天赋最高';
+    $('gMeta').textContent=P.name+' · 按'+sortName()+'排序 · '+(S.filter==='all'?'全部等级':S.filter+' 级')+(S.q?' · 搜索「'+S.q+'」':'');
+    if(top<0){$('gBody').innerHTML='<div class="g-empty">当前筛选范围内没有人才。</div>';return;}
+    var ch=P.chars[top],r=ctx.rs[top],tp=typeOf(ch);
+    var cnt=0,sum=0;
+    for(var i2=0;i2<ctx.rs.length;i2++){if(P.chars[i2].lvl===ch.lvl&&ctx.rs[i2].ratio!=null){sum+=ctx.rs[i2].ratio;cnt++;}}
+    var mean=cnt?sum/cnt:0;
+    var h='<div class="g-name"><span class="'+tcls(tp)+'">'+esc(ch.name)+'</span><span class="g-lv">'+tp+'类 · '+ch.lvl+' 级'+(r.next?' → '+r.next.lv:'')+'</span></div>';
+    h+='<div class="g-chips">'
+      +gchip('装备增量','+'+f0(r.gain),'hot')
+      +gchip('净天赋',flex(r.net))
+      +gchip('消耗比',r.ratio!=null?f2(r.ratio):'—','hot')
+      +gchip('突破增幅',r.next?sgn(r.bg):'—')
+      +gchip('三件套',r.cost?f0(r.cost):'—')
+      +gchip('收入 20%',money(r.i20))
+      +'</div>';
+    var tip='搭配：'+eqSummary(P,ch)+'。装备增量 '+sgn(r.gain)+'，净天赋 '+flex(r.net)+'。';
+    if(r.next){
+      tip+='突破 '+ch.lvl+'→'+r.next.lv+'：增幅 '+sgn(r.bg)+' ÷ 三件套 '+f0(r.cost)+' = 消耗比 '+f2(r.ratio);
+      if(cnt>1)tip+='（同阶 '+cnt+' 人，均值 '+f2(mean)+'，'+(r.ratio>=mean?'高出 ':'低于 ')+f2(Math.abs(r.ratio-mean))+'）';
+      tip+='。';
+    }else tip+='已满级。';
+    tip+=' 改动显示天赋或换装，全表与下方汇总即时重算。';
+    h+='<p class="g-tip">'+esc(tip)+'</p>';
+    $('gBody').innerHTML=h;
+  }
+  function paintOv(ctx){
+    var P=ctx.P,rs=ctx.rs,i;
+    var ir=-1,ig=0;
+    for(i=0;i<rs.length;i++){
+      if(rs[i].ratio!=null&&(ir<0||rs[i].ratio>rs[ir].ratio))ir=i;
+      if(rs[i].gain>rs[ig].gain)ig=i;
+    }
+    function card(l,v,s){return '<div class="ovc"><div class="ovl">'+l+'</div><div class="ovv">'+v+'</div><div class="ovs">'+s+'</div></div>';}
+    var h='';
+    h+=card('最高装备增量','<span class="hot">+'+f0(rs[ig].gain)+'</span>','<span class="'+tcls(typeOf(P.chars[ig]))+'">'+esc(P.chars[ig].name)+'</span> · '+esc(eqSummary(P,P.chars[ig])));
+    if(ir>=0)h+=card('全表最高消耗比','<span class="hot">'+f2(rs[ir].ratio)+'</span>','<span class="'+tcls(typeOf(P.chars[ir]))+'">'+esc(P.chars[ir].name)+'</span> · 增幅 '+f0(rs[ir].bg)+' ÷ 三件套 '+f0(rs[ir].cost));
+    else h+=card('全表最高消耗比','—','暂无可突破人才');
+    var worn=0;for(i=0;i<P.chars.length;i++){if(P.chars[i].ev||P.chars[i].eh||P.chars[i].ea)worn++;}
+    h+=card('本角色装备库',P.libs.veh.length+' / '+P.libs.house.length+' / '+P.libs.ai.length,'载具 / 房子 / AI 件 · 已搭配 '+worn+' 人');
+    $('ov').innerHTML=h;
+    $('ovn').innerHTML='<span>本角色已改动 '+editedCount(P)+' / '+P.chars.length+' 人</span><span>'+esc(P.name)+' · 切换角色数据独立</span>';
+  }
+  function paintTypeSummary(ctx){
+    var P=ctx.P,agg={},i,t;
+    for(i=0;i<TYPES.length;i++){agg[TYPES[i]]={n:0,t:0,p:0,i10:0,i20:0,g:0};}
+    for(i=0;i<P.chars.length;i++){
+      var a=agg[typeOf(P.chars[i])],r=ctx.rs[i];
+      a.n++;a.t+=r.incT;a.p+=r.incP;a.i10+=r.i10;a.i20+=r.i20;a.g+=r.gain;
+    }
+    var tot={n:0,t:0,p:0,i10:0,i20:0,g:0};
+    for(i=0;i<TYPES.length;i++){var x=agg[TYPES[i]];tot.n+=x.n;tot.t+=x.t;tot.p+=x.p;tot.i10+=x.i10;tot.i20+=x.i20;tot.g+=x.g;}
+    var h='<section class="tblcard">';
+    h+='<div class="tc-head"><span class="tc-t">类型汇总 <em>农商文娱</em></span>'
+      +'<span class="tc-n">全体该类型人才合计 · 天赋 +1 的收入增量 / 百分比 +1% 的收入增量 / 收入 10% 与 20%</span></div>';
+    h+='<div class="tblwrap"><table id="sumTbl"><colgroup>'
+      +'<col style="width:78px"><col style="width:56px"><col style="width:118px"><col style="width:118px"><col style="width:96px"><col style="width:96px">'
+      +'</colgroup><thead><tr>'
+      +'<th>类型</th><th class="num">人数</th>'
+      +'<th class="num">天赋 +1<span class="th2">收入增量合计</span></th>'
+      +'<th class="num">百分比 +1%<span class="th2">收入增量合计</span></th>'
+      +'<th class="num">收入 10%<span class="th2">合计</span></th>'
+      +'<th class="num">收入 20%<span class="th2">合计</span></th>'
+      +'</tr></thead><tbody>';
+    for(i=0;i<TYPES.length;i++){
+      t=TYPES[i];var v=agg[t];
+      h+='<tr class="sumrow"><td><span class="tpname '+tcls(t)+'">'+t+'</span></td>'
+        +'<td class="num">'+v.n+'</td>'
+        +'<td class="num v">'+f2(v.t)+'</td>'
+        +'<td class="num v">'+f2(v.p)+'</td>'
+        +'<td class="num v">'+(v.n?money(v.i10):'—')+'</td>'
+        +'<td class="num v">'+(v.n?money(v.i20):'—')+'</td></tr>';
+    }
+    h+='<tr class="sumrow tot"><td>合计</td><td class="num">'+tot.n+'</td>'
+      +'<td class="num v">'+f2(tot.t)+'</td><td class="num v">'+f2(tot.p)+'</td>'
+      +'<td class="num v">'+money(tot.i10)+'</td><td class="num v">'+money(tot.i20)+'</td></tr>';
+    h+='</tbody></table></div>';
+    h+='<div class="sumfoot"><span><b>天赋 +1</b> = 该类型每人 +1 天赋带来的收入增量之和（系数 × (1 + 总%)）</span>'
+      +'<span><b>百分比 +1%</b> = 该类型每人 +1% 带来的收入增量之和（系数 × 总天赋 × 0.01）</span>'
+      +'<span><b>收入 10% / 20%</b> = 各自 × 收入系数 K × 1.10 / 1.20，与主表同口径</span></div>';
+    h+='</section>';
+    var el=$('tsum');if(el)el.innerHTML=h;
+  }
+  function paintCal(P){
+    var sws=document.querySelectorAll('.sw[data-inc]');
+    for(var i=0;i<sws.length;i++){var k=sws[i].getAttribute('data-inc'),on=!!P.inc[k];sws[i].classList.toggle('on',on);sws[i].setAttribute('aria-pressed',on?'true':'false');}
+    var cbs=document.querySelectorAll('input[data-disp]');
+    for(i=0;i<cbs.length;i++)cbs[i].checked=!!P.inDisp[cbs[i].getAttribute('data-disp')];
+    var kIn=$('kIn');if(kIn&&document.activeElement!==kIn)kIn.value=P.K;
+    var names={veh:'载具',house:'房子',ai:'AI'},on2=[];
+    for(i=0;i<3;i++){var kk=TIERS[i];if(P.inDisp[kk])on2.push(names[kk]);}
+    $('calNote').textContent='显示已含 '+(on2.length?on2.join('、'):'无')+' · 收入系数 '+f0(P.K);
+  }
+  function syncInputs(P){
+    var ae=document.activeElement,els=tb.querySelectorAll('[data-f]');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];if(el===ae)continue;
+      var idx=+el.getAttribute('data-i'),f=el.getAttribute('data-f'),ch=P.chars[idx];
+      if(!ch)continue;
+      var v=(f==='type')?typeOf(ch):ch[f];
+      if(el.tagName==='SELECT'){if(el.value!==String(v))el.value=String(v);}
+      else{
+        if(el.value===''&&v===0)continue;
+        if(parseFloat(el.value)!==v)el.value=String(v);
+      }
+    }
+  }
+  function refresh(){
+    var P=activePlan(),ctx=ctxOf(P);
+    for(var k in refs){if(has.call(refs,k))paintRow(+k,ctx);}
+    if(S.open!=null&&ctx.rs[S.open])paintDetail(S.open,ctx.rs[S.open]);
+    paintGuide(ctx);paintOv(ctx);paintTypeSummary(ctx);paintCal(P);syncInputs(P);saveTouch();
+  }
+  function renderTalent(){
+    var P=activePlan(),ctx=ctxOf(P),view=getView(ctx);
+    var list=S.showAll?view:view.slice(0,10),h='';
+    for(var k=0;k<list.length;k++){
+      var i=list[k];
+      h+=rowHTML(i,k+1,P.chars[i]);
+      if(S.open===i)h+=detailHTML(i,P.chars[i]);
+    }
+    tb.innerHTML=h;
+    cacheRefs();
+    $('tblCnt').textContent=(S.filter==='all'&&!S.q)?('共 '+view.length+' 项'):('筛选 '+view.length+' / '+P.chars.length+' 项');
+    $('btnMore').style.display=view.length>10?'':'none';
+    $('btnMore').textContent=S.showAll?'收起，仅看前 10 项':('展开全部 '+view.length+' 项');
+    refresh();
+  }
+  function libRow(P,tier,it,arr,best){
+    var opts='<option value="">— 未佩戴 —</option>';
+    for(var i=0;i<arr.length;i++){
+      var ch=P.chars[arr[i].i],cur=ch[EK[tier]]===it.id;
+      opts+='<option value="'+arr[i].i+'"'+(cur?' selected':'')+'>'+esc(ch.name)+'（+'+f0(arr[i].g)+'）</option>';
+    }
+    return '<tr data-lid="'+esc(it.id)+'" data-nm="'+esc(it.name.toLowerCase())+'">'
+      +'<td><input class="inp-sm" data-lf="name" value="'+esc(it.name)+'"></td>'
+      +'<td><input class="inp-sm num" data-lf="t" type="number" step="any" value="'+n(it.t)+'"></td>'
+      +'<td><input class="inp-sm num" data-lf="p" type="number" step="any" value="'+n(it.p)+'"></td>'
+      +'<td><select class="inp-sm lsel" data-lwho="1">'+opts+'</select></td>'
+      +'<td class="num"><div class="v '+tcls(typeOf(P.chars[best.i]))+'">'+esc(P.chars[best.i].name)+'</div><div class="sub">+'+f0(best.g)+'</div></td>'
+      +'<td><button class="lx" type="button" data-ldel="'+esc(it.id)+'">×</button></td></tr>';
+  }
+  function renderLib(){
+    var tier=S.tab,P=activePlan(),lib=P.libs[tier]||[];
+    $('libTitle').textContent=P.name+' 的'+TN[tier]+'库';
+    var worn=0;for(var i=0;i<P.chars.length;i++){if(P.chars[i][EK[tier]])worn++;}
+    $('libCnt').textContent='共 '+lib.length+' 件 · 已搭配 '+worn+' 件';
+    $('btnLibAdd').textContent='＋ 新增'+TN[tier];
+    $('libNote').textContent='这是「'+P.name+'」自己的'+TN[tier]+'库，其他角色看不到也改不到；切换角色会换成该角色自己的库。名称、天赋、百分比都能改；同一个'+TN[tier]+'只能配给一个人才，换人时原主人自动卸下。增量为该装备给该人才带来的提升（与其它已配装备共同计算）。';
+    var q=(S.libQ||'').trim().toLowerCase(),h='';
+    for(i=0;i<lib.length;i++){
+      var it=lib[i];
+      if(q&&it.name.toLowerCase().indexOf(q)<0)continue;
+      var arr=[],best={i:0,g:-1e18};
+      for(var j=0;j<P.chars.length;j++){
+        var g=benefit(P,P.chars[j],tier,it.t,it.p);
+        arr.push({i:j,g:g});
+        if(g>best.g)best={i:j,g:g};
+      }
+      arr.sort(function(a,b){return b.g-a.g;});
+      h+=libRow(P,tier,it,arr,best);
+    }
+    if(!h)h='<tr><td colspan="6"><div class="g-empty">'+(lib.length?'没有匹配的条目':'本角色的'+TN[tier]+'库还是空的，点右上角新增')+'</div></td></tr>';
+    $('libBody').innerHTML=h;
+    var lq=$('libQ');if(lq&&document.activeElement!==lq&&lq.value!==(S.libQ||''))lq.value=S.libQ||'';
+  }
+  function renderTabs(P){
+    var bs=document.querySelectorAll('#tabs .nb');
+    for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-tab')===S.tab);
+    P=P||activePlan();
+    $('cTal').textContent=P.chars.length;
+    $('cVeh').textContent=P.libs.veh.length;
+    $('cHouse').textContent=P.libs.house.length;
+    $('cAi').textContent=P.libs.ai.length;
+  }
+  function renderSort(){
+    var sgs=document.querySelectorAll('#seg .sg');
+    for(var i=0;i<sgs.length;i++)sgs[i].classList.toggle('on',sgs[i].getAttribute('data-sort')===S.sort);
+  }
+  function renderPlans(){
+    var h='';
+    for(var i=0;i<S.plans.length;i++){
+      var p=S.plans[i];
+      h+='<div class="plan'+(i===S.act?' on':'')+'">';
+      if(S.renaming===i)h+='<input class="rn-in" type="text" maxlength="24" value="'+esc(p.name)+'">';
+      else{
+        h+='<div class="plan-top"><button class="plan-name" type="button" data-plan="'+i+'">'+esc(p.name)+'</button>';
+        if(S.delIdx===i)h+='<button class="plan-op del" type="button" data-op="del2" data-p="'+i+'">确认</button>';
+        else h+='<button class="plan-op" type="button" data-op="copy" data-p="'+i+'" title="复制角色">⧉</button>'
+               +'<button class="plan-op" type="button" data-op="ren" data-p="'+i+'" title="重命名">✎</button>'
+               +'<button class="plan-op" type="button" data-op="del" data-p="'+i+'" title="删除角色">×</button>';
+        h+='</div>';
+      }
+      h+='<div class="plan-sub">'+p.chars.length+' 人 · 已改动 '+editedCount(p)+'</div></div>';
+    }
+    plansEl.innerHTML=h;
+    $('planCnt').textContent=S.plans.length+' 个角色';
+    if(S.renaming!=null){var inp=plansEl.querySelector('.rn-in');if(inp){inp.focus();inp.select();}}
+  }
+  function fillFilter(){
+    var sel=$('fLv');if(sel.options.length>1)return;
+    var seen={},h='<option value="all">全部等级</option>';
+    for(var i=0;i<RAW.length;i++)seen[RAW[i][1]]=1;
+    for(i=LEVELS.length-1;i>=0;i--)if(seen[LEVELS[i].lv])h+='<option value="'+LEVELS[i].lv+'">'+LEVELS[i].lv+' 级</option>';
+    sel.innerHTML=h;
+  }
+  function renderRef(){
+    var h='<div class="refgrid">';
+    h+='<div class="rl">等级</div>';
+    for(var i=0;i<LEVELS.length;i++)h+='<div class="rc lv">'+LEVELS[i].lv+'</div>';
+    h+='<div class="rl">系数</div>';
+    for(i=0;i<LEVELS.length;i++)h+='<div class="rc">'+LEVELS[i].c.toFixed(4)+'</div>';
+    h+='<div class="rl">三件套</div>';
+    for(i=0;i<LEVELS.length;i++){
+      if(i===0||i===LEVELS.length-1)h+='<div class="rc">—</div>';
+      else h+='<div class="rc"><input class="rci" type="number" step="1" data-cost="'+i+'" value="'+(COSTS[i]||'')+'"></div>';
+    }
+    h+='</div>';
+    $('refGrid').innerHTML=h;
+  }
+  function renderPanel(){
+    var xp=$('xpanel');
+    if(!S.panel){xp.hidden=true;xp.innerHTML='';return;}
+    xp.hidden=false;
+    var h='',text='';
+    if(S.panel==='json'){
+      text=JSON.stringify(exportObj());
+      h='<div class="xp-h"><span class="xp-t">导出 JSON · '+S.plans.length+' 个角色（各带自己的三库）</span><button class="zb mini" type="button" data-x="close">关闭</button></div>'
+        +'<p class="xp-d">含全部角色：人才、类型（农商文娱）、等级、显示天赋、装备数值、搭配关系，以及每个角色各自的载具 / 房子 / AI 装备库。复制这段文字存成 .json 即可备份，之后用「导入 JSON」恢复。</p>'
+        +'<textarea class="xp-ta" id="xpTa" readonly>'+esc(text)+'</textarea>'
+        +'<div class="xp-f"><button class="zb pri" type="button" data-x="copy">复制</button><button class="zb" type="button" data-x="dl">下载 .json</button></div>';
+    }else if(S.panel==='import'){
+      h='<div class="xp-h"><span class="xp-t">导入 JSON</span><button class="zb mini" type="button" data-x="close">关闭</button></div>'
+        +'<p class="xp-d">粘贴 JSON 文本，或选择一个 .json 文件。导入会替换当前全部角色及其各自的装备库。</p>'
+        +'<textarea class="xp-ta" id="xpTa" placeholder="在此粘贴 JSON"></textarea>'
+        +'<div class="xp-f"><input class="xp-fi" id="xpFile" type="file" accept=".json,application/json"><button class="zb pri" type="button" data-x="apply">导入并替换</button></div>';
+    }else if(S.panel==='html'){
+      text=buildHTML();
+      h='<div class="xp-h"><span class="xp-t">导出 HTML · 独立网页</span><button class="zb mini" type="button" data-x="close">关闭</button></div>'
+        +'<p class="xp-d">把当前全部角色与各自装备库一起打包的页面，双击打开即可用，离线也能改。文件较大，建议直接下载。</p>'
+        +'<textarea class="xp-ta" id="xpTa" readonly>'+esc(text)+'</textarea>'
+        +'<div class="xp-f"><button class="zb pri" type="button" data-x="copy">复制</button><button class="zb" type="button" data-x="dl">下载 .html</button></div>';
+    }else if(S.panel==='csv'){
+      text=buildCSV();
+      h='<div class="xp-h"><span class="xp-t">导出 Excel · '+(S.tab==='talents'?'人才配置全表 + 类型汇总':TN[S.tab]+'库')+'</span><button class="zb mini" type="button" data-x="close">关闭</button></div>'
+        +'<p class="xp-d">CSV 可直接用 Excel / WPS 打开，也能整段复制粘到腾讯文档。</p>'
+        +'<textarea class="xp-ta" id="xpTa" readonly>'+esc(text)+'</textarea>'
+        +'<div class="xp-f"><button class="zb pri" type="button" data-x="copy">复制</button><button class="zb" type="button" data-x="dl">下载 .csv</button></div>';
+    }
+    xp.innerHTML=h;
+  }
+  function draw(){
+    root.setAttribute('data-theme',S.theme);
+    $('btnTheme').textContent=S.theme==='dark'?'切换浅色':'切换深色';
+    renderPlans();renderTabs();renderSort();
+    var isT=S.tab==='talents';
+    $('vTal').hidden=!isT;$('vLib').hidden=isT;
+    if(isT)renderTalent();else renderLib();
+    renderPanel();
+  }
+  function saveText(){return '保存状态：'+(lastSave?('已记录 '+hms(lastSave)):'未记录');}
+  function saveTouch(){lastSave=new Date();$('sv').textContent=saveText();if(svTimer){clearTimeout(svTimer);svTimer=null;}}
+  function note(msg){$('sv').textContent=msg;if(svTimer)clearTimeout(svTimer);svTimer=setTimeout(function(){$('sv').textContent=saveText();},2600);}
+  function exportObj(){
+    var plans=[];
+    for(var i=0;i<S.plans.length;i++){
+      var p=S.plans[i],cs=[],lb={};
+      for(var j=0;j<p.chars.length;j++){var c=p.chars[j];cs.push([c.name,c.lvl,c.disp,c.own,c.vt,c.vp,c.ht,c.hp,c.at,c.ap,c.ev||'',c.eh||'',c.ea||'',typeOf(c)]);}
+      for(var t=0;t<3;t++){var tr=TIERS[t],a=[];for(j=0;j<p.libs[tr].length;j++){var it=p.libs[tr][j];a.push([it.id,it.name,it.t,it.p]);}lb[tr]=a;}
+      plans.push({name:p.name,K:p.K,inc:{veh:p.inc.veh?1:0,house:p.inc.house?1:0,ai:p.inc.ai?1:0},inDisp:{veh:p.inDisp.veh?1:0,house:p.inDisp.house?1:0,ai:p.inDisp.ai?1:0},libs:lb,chars:cs});
+    }
+    return {v:6,active:S.act,theme:S.theme,sort:S.sort,tab:S.tab,plans:plans};
+  }
+  function csvCell(v){
+    if(typeof v==='number')return String(v);
+    var s=String(v==null?'':v);
+    if(/[",\n\r]/.test(s))return '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function buildCSV(){
+    var lines=[],i,j,k;
+    if(S.tab==='talents'){
+      var P=activePlan(),ctx=ctxOf(P);
+      var order=P.chars.map(function(_,idx){return idx;});
+      order.sort(function(a,b){return cmpIdx(a,b,ctx);});
+      lines.push(['排名','人才','类型','等级','显示天赋','自身%','载具天赋','载具%','载具搭配','房子天赋','房子%','房子搭配','AI天赋','AI%','AI搭配','净天赋','装备增量','+1天赋','+1%','收入10%','收入20%','突破增幅','突破后战力','三件套','消耗比'].join(','));
+      for(k=0;k<order.length;k++){
+        var idx=order[k],c=P.chars[idx],r=ctx.rs[idx];
+        var ev=c.ev?findItem(P,'veh',c.ev):null,eh=c.eh?findItem(P,'house',c.eh):null,ea=c.ea?findItem(P,'ai',c.ea):null;
+        var row=[k+1,c.name,typeOf(c),c.lvl,c.disp,c.own,c.vt,c.vp,ev?ev.name:'',c.ht,c.hp,eh?eh.name:'',c.at,c.ap,ea?ea.name:'',round2(r.net),Math.round(r.gain),round2(r.incT),round2(r.incP),Math.round(r.i10),Math.round(r.i20),r.next?Math.round(r.bg):'',r.next?Math.round(r.np):'',r.cost||'',r.ratio!=null?round2(r.ratio):''];
+        lines.push(row.map(csvCell).join(','));
+      }
+      var agg={};
+      for(i=0;i<TYPES.length;i++)agg[TYPES[i]]={n:0,t:0,p:0,i10:0,i20:0};
+      for(i=0;i<P.chars.length;i++){var a=agg[typeOf(P.chars[i])],rr=ctx.rs[i];a.n++;a.t+=rr.incT;a.p+=rr.incP;a.i10+=rr.i10;a.i20+=rr.i20;}
+      lines.push('');
+      lines.push(['类型汇总','人数','+1天赋收入增量合计','+1%收入增量合计','收入10%合计','收入20%合计'].join(','));
+      for(i=0;i<TYPES.length;i++){var v=agg[TYPES[i]];lines.push([TYPES[i],v.n,round2(v.t),round2(v.p),Math.round(v.i10),Math.round(v.i20)].map(csvCell).join(','));}
+    }else{
+      var tier=S.tab,P2=activePlan(),lib=P2.libs[tier]||[];
+      lines.push(['序号','名称','天赋','百分比','佩戴者','最佳人选','最佳增量'].join(','));
+      for(j=0;j<lib.length;j++){
+        var it=lib[j],ow=ownerOf(P2,tier,it.id),bi=0,bgv=-1e18;
+        for(i=0;i<P2.chars.length;i++){var g=benefit(P2,P2.chars[i],tier,it.t,it.p);if(g>bgv){bgv=g;bi=i;}}
+        lines.push([j+1,it.name,it.t,it.p,ow>=0?P2.chars[ow].name:'',P2.chars[bi].name,Math.round(bgv)].map(csvCell).join(','));
+      }
+    }
+    return lines.join('\r\n');
+  }
+  function buildHTML(){
+    var clone=document.documentElement.cloneNode(true);
+    var old=clone.querySelector('#zlSeed');if(old)old.parentNode.removeChild(old);
+    var xp=clone.querySelector('#xpanel');if(xp){xp.innerHTML='';xp.setAttribute('hidden','');}
+    var s=document.createElement('script');
+    s.id='zlSeed';
+    s.textContent='window.__ZL_STATE__='+JSON.stringify(exportObj())+';';
+    var head=clone.querySelector('head');
+    if(head)head.appendChild(s);
+    return '<!doctype html>\n'+clone.outerHTML;
+  }
+  function dl(name,content,mime){
+    try{
+      var blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url;a.download=name;
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){a.remove();URL.revokeObjectURL(url);},1500);
+      return true;
+    }catch(e){return false;}
+  }
+  async function copyText(text){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true;}}catch(e){}
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;ta.style.position='absolute';ta.style.left='-9999px';
+      document.body.appendChild(ta);ta.select();
+      var ok=document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }catch(e){return false;}
+  }
+  function openPanel(mode){
+    S.panel=mode;renderPanel();
+    setTimeout(function(){var el=$('xpanel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});},30);
+  }
+  function cleanLinks(P){
+    for(var i=0;i<P.chars.length;i++){
+      var ch=P.chars[i];
+      for(var k=0;k<3;k++){var tier=TIERS[k];if(ch[EK[tier]]&&!findItem(P,tier,ch[EK[tier]]))ch[EK[tier]]='';}
+    }
+  }
+  function fixDupLinks(P){
+    for(var k=0;k<3;k++){
+      var tier=TIERS[k],seen={};
+      for(var i=0;i<P.chars.length;i++){
+        var id=P.chars[i][EK[tier]];if(!id)continue;
+        if(seen[id])P.chars[i][EK[tier]]='';else seen[id]=1;
+      }
+    }
+  }
+  function applyObj(o){
+    var arr=Array.isArray(o.plans)?o.plans:(o&&o.chars?[o]:null);
+    if(!arr||!arr.length)throw new Error('没有找到角色数据');
+    var gLibs=(o&&o.libs&&typeof o.libs==='object')?o.libs:null;
+    var ps=[];
+    for(var i=0;i<arr.length&&ps.length<20;i++){var p=normPlan(arr[i],gLibs);if(p)ps.push(p);}
+    if(!ps.length)throw new Error('没有可用的角色');
+    S.plans=ps;S.act=Math.min(Math.max(0,o.active|0),ps.length-1);
+    if(o.theme==='light'||o.theme==='dark')S.theme=o.theme;
+    if(o.sort==='gain'||o.sort==='ratio'||o.sort==='net'||o.sort==='disp')S.sort=o.sort;
+    else if(o.sort==='delta'||o.sort==='power')S.sort='gain';
+    if(o.tab==='talents'||o.tab==='veh'||o.tab==='house'||o.tab==='ai')S.tab=o.tab;
+    for(i=0;i<S.plans.length;i++){fixDupLinks(S.plans[i]);cleanLinks(S.plans[i]);}
+    S.open=null;S.showAll=false;S.filter='all';S.q='';S.libQ='';S.renaming=null;S.delIdx=null;S.delLibId=null;
+  }
+  function doImport(){
+    var ta=$('xpTa');if(!ta)return;
+    var txt=ta.value.trim();
+    if(!txt){note('请先粘贴 JSON 或选择文件');return;}
+    try{
+      var o=JSON.parse(txt);
+      applyObj(o);
+      S.panel=null;
+      draw();
+      note('已导入 '+S.plans.length+' 个角色');
+    }catch(err){note('导入失败：'+(err&&err.message?err.message:'格式不正确'));}
+  }
+  function restoreOne(i){
+    var P=activePlan(),ch=P.chars[i],b=BASE[ch.name];
+    if(!b){note('原始表里没有 '+ch.name);return;}
+    ch.lvl=b[1];ch.disp=b[2];ch.own=b[3];ch.vt=b[4];ch.vp=b[5];ch.ht=b[6];ch.hp=b[7];ch.at=b[8];ch.ap=b[9];ch.ev='';ch.eh='';ch.ea='';
+    ch.type=baseType(ch.name);
+    renderTalent();note('已恢复 '+ch.name+' 的原始数据与类型');
+  }
+  function deleteTalent(i){
+    var P=activePlan();
+    if(P.chars.length<=1){note('至少保留一位人才');return;}
+    var nm=P.chars[i].name;
+    P.chars.splice(i,1);
+    if(S.open===i)S.open=null;else if(S.open!=null&&S.open>i)S.open--;
+    renderTalent();note('已删除人才 '+nm);
+  }
+  function deleteItem(tier,id){
+    var P=activePlan(),it=findItem(P,tier,id),nm=it?it.name:'';
+    for(var i=0;i<P.chars.length;i++){var ch=P.chars[i];if(ch[EK[tier]]===id){applyTierVal(P,ch,tier,0,0);ch[EK[tier]]='';}}
+    P.libs[tier]=P.libs[tier].filter(function(x){return x.id!==id;});
+    renderTabs();renderLib();note('已删除 '+(nm||'装备'));
+  }
+  function addTalent(){
+    var P=activePlan();
+    var nm='新人才'+(P.chars.length+1);
+    P.chars.push({name:nm,type:'农',lvl:350,disp:0,own:0,vt:0,vp:0,ht:0,hp:0,at:0,ap:0,ev:'',eh:'',ea:''});
+    var i=P.chars.length-1;
+    S.q='';S.filter='all';S.showAll=true;S.open=i;
+    if($('q'))$('q').value='';
+    if($('fLv'))$('fLv').value='all';
+    renderTalent();
+    var tr=tb.querySelector('tr[data-i="'+i+'"]');if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});
+    var inp=tb.querySelector('input.nm-in');if(inp){inp.focus();inp.select();}
+    note('已新增人才：默认农类，改名字、选类型、填等级与显示天赋');
+  }
+  $('seg').addEventListener('click',function(e){
+    var b=e.target.closest('.sg');if(!b)return;
+    S.sort=b.getAttribute('data-sort');S.open=null;
+    renderSort();renderTalent();
+  });
+  $('fLv').addEventListener('change',function(){S.filter=this.value;S.open=null;renderTalent();});
+  $('q').addEventListener('input',function(){S.q=this.value.trim().toLowerCase();S.open=null;renderTalent();});
+  $('btnMore').addEventListener('click',function(){S.showAll=!S.showAll;renderTalent();});
+  $('tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.nb');if(!b)return;
+    var t=b.getAttribute('data-tab');if(t===S.tab)return;
+    S.tab=t;S.open=null;S.libQ='';
+    draw();
+  });
+  tb.addEventListener('input',function(e){
+    var el=e.target;if(el.tagName!=='INPUT')return;
+    var f=el.getAttribute('data-f');if(!f)return;
+    var i=+el.getAttribute('data-i'),ch=activePlan().chars[i];if(!ch)return;
+    if(f==='name'){ch.name=el.value.slice(0,12);refresh();return;}
+    ch[f]=n(el.value);
+    for(var k=0;k<3;k++){var tier=TIERS[k];if((f===TK[tier]||f===PK[tier])&&ch[EK[tier]])ch[EK[tier]]='';}
+    refresh();
+  });
+  tb.addEventListener('change',function(e){
+    var el=e.target;
+    if(el.tagName==='SELECT'){
+      if(el.hasAttribute('data-eq')){
+        var tier=el.getAttribute('data-eq'),i0=+el.getAttribute('data-i'),P=activePlan();
+        var id=el.value||null;
+        equip(P,i0,tier,id);
+        renderTalent();
+        var it=id?findItem(P,tier,id):null;
+        note(id&&it?('已把 '+it.name+' 配给 '+P.chars[i0].name):'已取消搭配');
+        return;
+      }
+      var f=el.getAttribute('data-f');if(!f)return;
+      var i=+el.getAttribute('data-i'),ch=activePlan().chars[i];if(!ch)return;
+      if(f==='type'){ch.type=normType(el.value,ch.name);renderTalent();note('已把 '+ch.name+' 改为「'+ch.type+'」类');return;}
+      ch[f]=Number(el.value);
+      renderTalent();
+      return;
+    }
+    if(el.tagName==='INPUT'&&el.getAttribute('data-f')){
+      var c=activePlan().chars[+el.getAttribute('data-i')];
+      if(c)el.value=String(c[el.getAttribute('data-f')]);
+    }
+  });
+  tb.addEventListener('click',function(e){
+    var t=e.target.closest('[data-open]');
+    if(t){var i=+t.getAttribute('data-open');S.open=(S.open===i?null:i);renderTalent();return;}
+    var cl=e.target.closest('[data-close]');
+    if(cl){S.open=null;renderTalent();return;}
+    var rs=e.target.closest('[data-restore-one]');
+    if(rs){restoreOne(+rs.getAttribute('data-restore-one'));return;}
+    var dt=e.target.closest('[data-del-talent]');
+    if(dt){
+      if(dt.dataset.armed==='1'){deleteTalent(+dt.getAttribute('data-del-talent'));}
+      else{dt.dataset.armed='1';dt.textContent='再点一次确认删除';}
+      return;
+    }
+  });
+  plansEl.addEventListener('click',function(e){
+    var op=e.target.closest('[data-op]');
+    if(op){
+      var i=+op.getAttribute('data-p'),act=op.getAttribute('data-op');
+      if(act==='copy'){
+        var cp=clonePlan(S.plans[i]);cp.name=(cp.name+' 副本').slice(0,24);
+        S.plans.splice(i+1,0,cp);S.act=i+1;S.open=null;S.delIdx=null;
+        draw();note('已复制角色（连同其装备库）：'+cp.name);
+      }else if(act==='ren'){S.renaming=i;S.delIdx=null;renderPlans();}
+      else if(act==='del'){
+        S.delIdx=i;renderPlans();
+        setTimeout(function(){if(S.delIdx===i){S.delIdx=null;renderPlans();}},3000);
+      }else if(act==='del2'){
+        if(S.plans.length<=1){note('至少保留一个角色');return;}
+        S.plans.splice(i,1);
+        if(S.act>i)S.act--;else if(S.act===i)S.act=Math.max(0,i-1);
+        if(S.act>=S.plans.length)S.act=S.plans.length-1;
+        S.delIdx=null;S.open=null;draw();note('已删除角色');
+      }
+      return;
+    }
+    var nm=e.target.closest('[data-plan]');
+    if(nm&&S.renaming==null){
+      var k=+nm.getAttribute('data-plan');
+      if(k!==S.act){S.act=k;S.open=null;S.delIdx=null;draw();note('已切换到「'+S.plans[k].name+'」，载入其独立人才与装备库');}
+    }
+  });
+  plansEl.addEventListener('focusout',function(e){
+    if(e.target.classList&&e.target.classList.contains('rn-in')&&S.renaming!=null){
+      var i=S.renaming,v=e.target.value.trim();
+      if(v)S.plans[i].name=v.slice(0,24);
+      S.renaming=null;renderPlans();saveTouch();
+    }
+  });
+  plansEl.addEventListener('keydown',function(e){
+    if(!e.target.classList||!e.target.classList.contains('rn-in'))return;
+    if(e.key==='Enter'){e.preventDefault();e.target.blur();}
+    else if(e.key==='Escape'){S.renaming=null;renderPlans();}
+  });
+  $('btnAdd').addEventListener('click',function(){
+    var p=defPlan('新角色 '+(S.plans.length+1));
+    S.plans.push(p);S.act=S.plans.length-1;S.open=null;S.delIdx=null;
+    draw();note('已新增角色，带一份独立的默认三库');
+  });
+  $('btnTheme').addEventListener('click',function(){
+    S.theme=S.theme==='dark'?'light':'dark';
+    root.setAttribute('data-theme',S.theme);
+    this.textContent=S.theme==='dark'?'切换浅色':'切换深色';
+  });
+  var resetArm=false,resetTimer=null;
+  $('btnReset').addEventListener('click',function(){
+    var btn=this;
+    if(!resetArm){
+      resetArm=true;btn.textContent='再点一次确认恢复';btn.classList.add('warnb');
+      resetTimer=setTimeout(function(){resetArm=false;btn.textContent='恢复当前角色原始数据';btn.classList.remove('warnb');},3000);
+      return;
+    }
+    clearTimeout(resetTimer);resetArm=false;
+    btn.textContent='恢复当前角色原始数据';btn.classList.remove('warnb');
+    var P=activePlan();
+    P.chars=baseChars();P.inc={veh:true,house:true,ai:true};P.inDisp={veh:true,house:true,ai:false};P.K=975;
+    S.open=null;renderTalent();note('已恢复 '+P.name+' 的人才原始数据与类型（装备库保持不变）');
+  });
+  $('btnSave').addEventListener('click',function(){
+    var ok=dl('载灵角色-'+stamp()+'.json',JSON.stringify(exportObj()),'application/json');
+    if(ok)note('已发起下载 载灵角色-'+stamp()+'.json');else{openPanel('json');note('浏览器不允许下载，已改为显示内容');}
+  });
+  $('btnExJson').addEventListener('click',function(){openPanel('json');});
+  $('btnImJson').addEventListener('click',function(){openPanel('import');});
+  $('btnExHtml').addEventListener('click',function(){openPanel('html');});
+  $('btnExCsv').addEventListener('click',function(){openPanel('csv');});
+  $('xpanel').addEventListener('click',function(e){
+    var b=e.target.closest('[data-x]');if(!b)return;
+    var act=b.getAttribute('data-x');
+    if(act==='close'){S.panel=null;renderPanel();return;}
+    if(act==='apply'){doImport();return;}
+    var ta=$('xpTa');if(!ta)return;
+    if(act==='copy'){copyText(ta.value).then(function(ok){note(ok?'已复制内容':'复制失败，请手动选择复制');});return;}
+    if(act==='dl'){
+      var name=S.panel==='json'?('载灵角色-'+stamp()+'.json'):S.panel==='html'?('载灵测算-'+stamp()+'.html'):('载灵测算-'+stamp()+'.csv');
+      var mime=S.panel==='json'?'application/json':S.panel==='html'?'text/html;charset=utf-8':'text/csv;charset=utf-8';
+      var content=S.panel==='csv'?('\ufeff'+ta.value):ta.value;
+      var ok2=dl(name,content,mime);
+      note(ok2?('已发起下载 '+name):'下载被拦截，请复制内容');
+    }
+  });
+  $('xpanel').addEventListener('change',function(e){
+    if(e.target.id!=='xpFile')return;
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var fr=new FileReader();
+    fr.onload=function(){var ta=$('xpTa');if(ta)ta.value=String(fr.result||'');};
+    fr.readAsText(f);
+  });
+  $('zl').addEventListener('click',function(e){
+    var sw=e.target.closest('.sw[data-inc]');
+    if(sw){var P=activePlan(),k=sw.getAttribute('data-inc');P.inc[k]=!P.inc[k];refresh();}
+  });
+  $('zl').addEventListener('change',function(e){
+    var cb=e.target;
+    if(cb&&cb.getAttribute&&cb.getAttribute('data-disp')){
+      var P=activePlan();P.inDisp[cb.getAttribute('data-disp')]=cb.checked;refresh();
+    }
+  });
+  $('zl').addEventListener('input',function(e){
+    if(e.target.id==='kIn'){activePlan().K=n(e.target.value);refresh();}
+  });
+  $('btnGauge').addEventListener('click',function(){
+    var P=activePlan();P.inc={veh:true,house:true,ai:false};P.inDisp={veh:true,house:true,ai:false};
+    refresh();note('已切到原表 G 口径（AI 不计入）');
+  });
+  $('refGrid').addEventListener('input',function(e){
+    var inp=e.target.closest('.rci');if(!inp)return;
+    COSTS[+inp.getAttribute('data-cost')]=n(inp.value);refresh();
+  });
+  $('btnAuto').addEventListener('click',function(){
+    autoMatch(['veh','house','ai']);renderTalent();note('已按 载具→房子→AI 顺序匹配本角色三库（一人一件，装备不重复）');
+  });
+  $('btnAddTalent').addEventListener('click',function(){addTalent();});
+  var unArm=false,unTimer=null;
+  $('btnUnAll').addEventListener('click',function(){
+    var btn=this;
+    if(!unArm){
+      unArm=true;btn.textContent='再点一次确认清空';btn.classList.add('warnb');
+      unTimer=setTimeout(function(){unArm=false;btn.textContent='清空搭配';btn.classList.remove('warnb');},3000);
+      return;
+    }
+    clearTimeout(unTimer);unArm=false;btn.textContent='清空搭配';btn.classList.remove('warnb');
+    var P=activePlan();
+    for(var i=0;i<P.chars.length;i++){
+      var ch=P.chars[i];
+      for(var k=0;k<3;k++){var tier=TIERS[k];ch[EK[tier]]='';applyTierVal(P,ch,tier,0,0);}
+    }
+    renderTalent();note('已清空本角色全部搭配与装备数值');
+  });
+  var libBody=$('libBody');
+  libBody.addEventListener('input',function(e){
+    var el=e.target,tr=el.closest('tr');if(!tr)return;
+    var tier=S.tab,P=activePlan(),id=tr.getAttribute('data-lid'),it=findItem(P,tier,id);if(!it)return;
+    if(el.hasAttribute('data-lf')){
+      var f=el.getAttribute('data-lf');
+      if(f==='name'){it.name=el.value;tr.setAttribute('data-nm',el.value.toLowerCase());}
+      else{it[f]=n(el.value);syncAssigned(P,tier,it);}
+    }
+  });
+  libBody.addEventListener('change',function(e){
+    var el=e.target,tr=el.closest('tr');if(!tr)return;
+    var tier=S.tab,P=activePlan(),id=tr.getAttribute('data-lid'),it=findItem(P,tier,id);
+    if(el.tagName==='SELECT'){
+      if(!it)return;
+      var who=el.value;
+      if(who===''){var ow=ownerOf(P,tier,id);if(ow>=0)equip(P,ow,tier,null);renderLib();note(it.name+' 已卸下');}
+      else{equip(P,+who,tier,id);renderLib();note('已把 '+it.name+' 配给 '+P.chars[+who].name);}
+      return;
+    }
+    if(el.hasAttribute('data-lf'))renderLib();
+  });
+  libBody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ldel]');if(!b)return;
+    var id=b.getAttribute('data-ldel'),tier=S.tab;
+    if(S.delLibId===id){S.delLibId=null;delBtn=null;deleteItem(tier,id);return;}
+    if(delBtn&&delBtn.isConnected){delBtn.textContent='×';delBtn.classList.remove('warnb');}
+    S.delLibId=id;delBtn=b;b.textContent='确认';b.classList.add('warnb');
+    setTimeout(function(){if(S.delLibId===id){S.delLibId=null;if(b.isConnected){b.textContent='×';b.classList.remove('warnb');}}},2500);
+  });
+  $('btnLibAdd').addEventListener('click',function(){
+    var tier=S.tab,P=activePlan(),lib=P.libs[tier];
+    S.libQ='';$('libQ').value='';
+    var id=tier+'-'+Date.now().toString(36);
+    lib.unshift({id:id,name:'新'+TN[tier],t:0,p:0});
+    renderTabs();renderLib();note('已在本角色'+TN[tier]+'库新增一件，改名称和数值即可');
+    setTimeout(function(){var inp=libBody.querySelector('tr input[data-lf="name"]');if(inp){inp.focus();inp.select();}},30);
+  });
+  $('libQ').addEventListener('input',function(){
+    S.libQ=this.value;
+    var q=(S.libQ||'').trim().toLowerCase();
+    var trs=libBody.querySelectorAll('tr');
+    for(var i=0;i<trs.length;i++){
+      var nm=trs[i].getAttribute('data-nm');
+      if(nm==null){trs[i].style.display='';continue;}
+      trs[i].style.display=(!q||nm.indexOf(q)>=0)?'':'none';
+    }
+  });
+  $('btnLibMatch').addEventListener('click',function(){
+    var tier=S.tab;autoMatch([tier]);renderLib();note('已按增量匹配本角色'+TN[tier]+'（一人一件，从高到低）');
+  });
+  var clearArm=false,clearTimer=null;
+  $('btnLibClear').addEventListener('click',function(){
+    var btn=this;
+    if(!clearArm){
+      clearArm=true;btn.textContent='再点一次确认卸下';btn.classList.add('warnb');
+      clearTimer=setTimeout(function(){clearArm=false;btn.textContent='卸下本层全部';btn.classList.remove('warnb');},3000);
+      return;
+    }
+    clearTimeout(clearTimer);clearArm=false;btn.textContent='卸下本层全部';btn.classList.remove('warnb');
+    var P=activePlan(),tier=S.tab;
+    for(var i=0;i<P.chars.length;i++){
+      var ch=P.chars[i];if(ch[EK[tier]]||n(ch[TK[tier]])||n(ch[PK[tier]])){ch[EK[tier]]='';applyTierVal(P,ch,tier,0,0);}
+    }
+    renderLib();note('已卸下'+TN[tier]+'并清零数值');
+  });
+  (function(){
+    var seed=null;
+    try{if(window.__ZL_STATE__&&window.__ZL_STATE__.plans)seed=window.__ZL_STATE__;}catch(e){}
+    if(seed){try{applyObj(seed);}catch(e){}}
+    renderRef();fillFilter();renderPlans();renderSort();draw();saveTouch();
+  })();
+})();
+</script><script data-tabbit-widget-diagnostics="true">
+(function(){
+  if (window.__tabbitWidgetDiagnosticsInstalled) return;
+  window.__tabbitWidgetDiagnosticsInstalled = true;
+  window.__TABBIT_WIDGET_ERRORS__ = window.__TABBIT_WIDGET_ERRORS__ || [];
+  function emit(level, args) {
+    var payload = {
+      type: "tabbit_widget_diagnostics",
+      level: level,
+      message: Array.prototype.slice.call(args || []).map(function(item) {
+        if (item && item.stack) return item.stack;
+        if (typeof item === "string") return item;
+        try { return JSON.stringify(item); } catch (_) { return String(item); }
+      }).join(" "),
+      timestamp: Date.now()
+    };
+    window.__TABBIT_WIDGET_ERRORS__.push(payload);
+    try { window.parent && window.parent.postMessage(payload, "*"); } catch (_) {}
+  }
+  var originalError = console.error;
+  console.error = function() {
+    emit("error", arguments);
+    return originalError && originalError.apply(console, arguments);
+  };
+  window.addEventListener("error", function(event) {
+    emit("error", [event.message || "Script error", event.filename || "", event.lineno || ""]);
+  });
+  window.addEventListener("unhandledrejection", function(event) {
+    emit("unhandledrejection", [event.reason || "Unhandled promise rejection"]);
+  });
+})();
+</script>

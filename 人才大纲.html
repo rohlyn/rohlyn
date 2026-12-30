@@ -1081,6 +1081,236 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
       }else{cb.dataset.arm='1';cb.textContent='再点一次确认清空';setTimeout(function(){if(cb.isConnected){cb.dataset.arm='';cb.textContent='清空当前角色分项';}},2500);}
     }
   });
+  /* 载具/房子/AI 匹配方案与排序补丁：一次性粘贴到主脚本初始化之前 */
+  if(!document.getElementById('zlMatchStyle')){
+    var zlMatchStyle=document.createElement('style');
+    zlMatchStyle.id='zlMatchStyle';
+    zlMatchStyle.textContent='.matchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.mlabel{font-size:10.5px;color:var(--tx3)}.mbtn{height:30px;padding:0 10px;border:.5px solid var(--line2);border-radius:10px;background:var(--fill);color:var(--tx);font-size:11.5px;display:inline-flex;align-items:center;gap:6px}.mbtn:hover{background:var(--fill2)}.mbtn.on{background:var(--sel);border-color:color-mix(in srgb,var(--pri) 45%,transparent);color:var(--pri)}.mbtn b{font-variant-numeric:tabular-nums;font-weight:600}';
+    document.head.appendChild(zlMatchStyle);
+  }
+
+  if(!('matchMode' in S))S.matchMode='greedy';
+
+  function zlEnsureMatchBar(){
+    var bar=$('matchBar');
+    if(!bar){
+      bar=document.createElement('div');
+      bar.className='matchbar';
+      bar.id='matchBar';
+      var noteEl=$('libNote');
+      if(noteEl&&noteEl.parentNode)noteEl.parentNode.insertBefore(bar,noteEl.nextSibling);
+    }
+    return bar;
+  }
+
+  function zlClearTier(P,tier){
+    for(var i=0;i<P.chars.length;i++){
+      var ch=P.chars[i];
+      if(ch[EK[tier]])ch[EK[tier]]='';
+      if(n(ch[TK[tier]])||n(ch[PK[tier]]))applyTierVal(P,ch,tier,0,0);
+    }
+  }
+
+  function zlGreedyMatch(P,tier,apply){
+    var lib=P.libs[tier]||[],usedI={},usedC={},total=0,pairs=[];
+    var limit=Math.min(lib.length,P.chars.length);
+    for(var step=0;step<limit;step++){
+      var bi=-1,bj=-1,bg=-1e18;
+      for(var i=0;i<lib.length;i++){
+        if(usedI[i])continue;
+        var it=lib[i];
+        for(var j=0;j<P.chars.length;j++){
+          if(usedC[j])continue;
+          var g=benefit(P,P.chars[j],tier,it.t,it.p);
+          if(g>bg){bg=g;bi=i;bj=j;}
+        }
+      }
+      if(bi<0||bj<0)break;
+      if(apply){
+        var ch=P.chars[bj],item=lib[bi];
+        applyTierVal(P,ch,tier,item.t,item.p);
+        ch[EK[tier]]=item.id;
+      }else{
+        total+=bg;
+      }
+      pairs.push({item:bi,char:bj,g:bg});
+      usedI[bi]=true;usedC[bj]=true;
+    }
+    return {total:round2(total),pairs:pairs};
+  }
+
+  function zlHungarianMatch(P,tier,apply){
+    var lib=P.libs[tier]||[],total=0,pairs=[];
+    if(!lib.length||!P.chars.length)return {total:0,pairs:pairs};
+    var W=[];
+    for(var i=0;i<lib.length;i++){
+      var row=[];
+      for(var j=0;j<P.chars.length;j++){
+        row.push(benefit(P,P.chars[j],tier,lib[i].t,lib[i].p));
+      }
+      W.push(row);
+    }
+    var res=hungarianMax(W);
+    for(i=0;i<res.length;i++){
+      var j2=res[i];
+      if(j2>=0){
+        var g=W[i][j2];
+        total+=g;
+        pairs.push({item:i,char:j2,g:g});
+        if(apply){
+          var ch=P.chars[j2],item=lib[i];
+          applyTierVal(P,ch,tier,item.t,item.p);
+          ch[EK[tier]]=item.id;
+        }
+      }
+    }
+    return {total:round2(total),pairs:pairs};
+  }
+
+  function zlRenderMatchBar(P,tier){
+    var bar=zlEnsureMatchBar();
+    if(!bar)return;
+    var CP=clonePlan(P);
+    zlClearTier(CP,tier);
+    var h=zlHungarianMatch(CP,tier,false).total;
+    var g=zlGreedyMatch(CP,tier,false).total;
+    var hOn=S.matchMode==='hungarian'?' on':'';
+    var gOn=S.matchMode==='greedy'?' on':'';
+    bar.innerHTML='<span class="mlabel">'+TN[tier]+'匹配方案（总量保留 1 位小数）</span>'
+      +'<button class="mbtn'+hOn+'" type="button" data-match-mode="hungarian"><span>全局最优 · 原匈牙利</span><b>总量 '+f1(h)+'</b></button>'
+      +'<button class="mbtn'+gOn+'" type="button" data-match-mode="greedy"><span>实际增量优先 · 逐行最高</span><b>总量 '+f1(g)+'</b></button>';
+  }
+
+  function zlDisplayRows(P,tier){
+    var lib=P.libs[tier]||[],assignedByItem={},usedChar={};
+    for(var i=0;i<P.chars.length;i++){
+      var oid=P.chars[i][EK[tier]];
+      if(oid){assignedByItem[oid]=i;usedChar[i]=true;}
+    }
+    var rows=[];
+    for(i=0;i<lib.length;i++){
+      var it=lib[i],arr=[];
+      for(var j=0;j<P.chars.length;j++){
+        arr.push({i:j,g:benefit(P,P.chars[j],tier,it.t,it.p)});
+      }
+      arr.sort(function(a,b){return b.g-a.g;});
+      var own=assignedByItem[it.id]!=null?assignedByItem[it.id]:-1;
+      var row={it:it,idx:i,arr:arr,own:own,best:null,exhausted:false,picked:false};
+      if(own>=0){
+        row.best={i:own,g:benefit(P,P.chars[own],tier,it.t,it.p),current:true};
+        row.picked=true;
+      }
+      rows.push(row);
+    }
+    while(true){
+      var bi=-1,bj=-1,bg=-1e18,bcand=null;
+      for(i=0;i<rows.length;i++){
+        var r=rows[i];
+        if(r.picked)continue;
+        var cand=null;
+        for(var k=0;k<r.arr.length;k++){
+          if(!usedChar[r.arr[k].i]){cand=r.arr[k];break;}
+        }
+        if(cand&&cand.g>bg){bg=cand.g;bi=i;bj=cand.i;bcand=cand;}
+      }
+      if(bi<0||!bcand)break;
+      rows[bi].best={i:bj,g:bg,current:false};
+      rows[bi].picked=true;
+      usedChar[bj]=true;
+    }
+    for(i=0;i<rows.length;i++)if(!rows[i].best)rows[i].exhausted=true;
+    rows.sort(function(a,b){
+      var ga=a.best?a.best.g:-1e18,gb=b.best?b.best.g:-1e18;
+      return gb-ga||n(b.it.p)-n(a.it.p)||String(a.it.name).localeCompare(String(b.it.name),'zh-CN');
+    });
+    return rows;
+  }
+
+  renderLib=function(){
+    var tier=S.tab,P=activePlan(),lib=P.libs[tier]||[];
+    $('libTitle').textContent=P.name+' 的'+TN[tier]+'库';
+    var worn=0;
+    for(var wi=0;wi<P.chars.length;wi++){if(P.chars[wi][EK[tier]])worn++;}
+    $('libCnt').textContent='共 '+lib.length+' 件 · 已搭配 '+worn+' 件';
+    $('btnLibAdd').textContent='＋ 新增'+TN[tier];
+    $('libNote').textContent='这是「'+P.name+'」自己的'+TN[tier]+'库，列表按「当前匹配人才后的实际增量」从高到低自动排序；未佩戴装备的推荐会按当前剩余最高增量逐行顺延。点击「最佳人选」即可立即搭配；名称、天赋、百分比都能改；同一个'+TN[tier]+'只能配给一个人才。';
+    zlRenderMatchBar(P,tier);
+    var rows=zlDisplayRows(P,tier),q=(S.libQ||'').trim().toLowerCase(),h='';
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i];
+      if(q&&row.it.name.toLowerCase().indexOf(q)<0)continue;
+      h+=libRow(P,tier,row.it,row.arr,row.best||{i:-1,g:0},row.exhausted);
+    }
+    if(!h)h='<tr><td colspan="6"><div style="font-size:11.5px;color:var(--tx3);padding:8px 0">'+(lib.length?'没有匹配的条目':'本角色的'+TN[tier]+'库还是空的，点右上角新增')+'</div></td></tr>';
+    $('libBody').innerHTML=h;
+    var lq=$('libQ');
+    if(lq&&document.activeElement!==lq&&lq.value!==(S.libQ||''))lq.value=S.libQ||'';
+  };
+
+  autoMatch=function(tiersIn){
+    var P=activePlan(),tiers=tiersIn||TIERS.slice();
+    for(var k=0;k<tiers.length;k++){
+      var tier=tiers[k];
+      zlClearTier(P,tier);
+      if(S.matchMode==='hungarian')zlHungarianMatch(P,tier,true);
+      else zlGreedyMatch(P,tier,true);
+    }
+  };
+
+  var zlOrigExportObj=exportObj;
+  exportObj=function(){
+    var o=zlOrigExportObj();
+    o.matchMode=S.matchMode;
+    return o;
+  };
+
+  var zlOrigApplyObj=applyObj;
+  applyObj=function(o){
+    zlOrigApplyObj(o);
+    if(o&&(o.matchMode==='hungarian'||o.matchMode==='greedy'))S.matchMode=o.matchMode;
+  };
+
+  var zlOrigBuildCSV=buildCSV;
+  buildCSV=function(){
+    var tier=S.tab;
+    if(TIERS.indexOf(tier)<0)return zlOrigBuildCSV();
+    var P=activePlan(),rows=zlDisplayRows(P,tier);
+    var lines=[['序号','名称','天赋','百分比','佩戴者','最佳人选','最佳增量','状态'].join(',')];
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i],owner=r.own>=0?P.chars[r.own].name:'';
+      var best=r.best&&r.best.i>=0?P.chars[r.best.i].name:'';
+      var gain=r.best&&r.best.i>=0?Math.round(r.best.g):'';
+      var st=r.best&&r.best.current?'已搭配':(r.exhausted?'全员已配':'推荐');
+      lines.push([i+1,r.it.name,r.it.t,r.it.p,owner,best,gain,st].map(csvCell).join(','));
+    }
+    return lines.join('\r\n');
+  };
+
+  $('zl').addEventListener('click',function(e){
+    var b=e.target.closest('[data-match-mode]');
+    if(!b)return;
+    var mode=b.getAttribute('data-match-mode');
+    S.matchMode=(mode==='hungarian'?'hungarian':'greedy');
+    var tier=S.tab,P=activePlan();
+    zlClearTier(P,tier);
+    if(S.matchMode==='hungarian')zlHungarianMatch(P,tier,true);
+    else zlGreedyMatch(P,tier,true);
+    renderTabs();renderLib();
+    note('已按「'+(S.matchMode==='hungarian'?'全局最优 · 原匈牙利':'实际增量优先 · 逐行最高')+'」匹配本角色'+TN[tier]+'库');
+  });
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('#btnLibMatch');
+    if(!b)return;
+    e.stopPropagation();
+    e.preventDefault();
+    var tier=S.tab,P=activePlan();
+    zlClearTier(P,tier);
+    if(S.matchMode==='hungarian')zlHungarianMatch(P,tier,true);
+    else zlGreedyMatch(P,tier,true);
+    renderTabs();renderLib();
+    note('已按「'+(S.matchMode==='hungarian'?'全局最优 · 原匈牙利':'实际增量优先 · 逐行最高')+'」匹配本角色'+TN[tier]+'库');
+  },true);
   (function(){
     var seed=null;
     try{if(window.__ZL_STATE__&&window.__ZL_STATE__.plans)seed=window.__ZL_STATE__;}catch(e){}

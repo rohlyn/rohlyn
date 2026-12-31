@@ -1,165 +1,1116 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<style>
-:root{
---primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;
---tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;
---destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);
---text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);
---input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;
-font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+<!doctype html>
+<html lang="zh-CN" dir="ltr"><head><style id="appStyle">
+html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}
+body{background:#221E1B}
+:root{--primary:#F3A04C;--accent:#E58522;--background:#F4F4F6;--panel-bg:#FEFDFC;--card-bg:#fff;--tooltip-bg:#454545;--success:#40B43E;--warning:#EBA400;--destructive:#E65C53;--destructive-hover:#D14B42;--primary-foreground:#fff;--text-primary:rgba(0,0,0,.8);--text-secondary:rgba(0,0,0,.5);--text-tertiary:rgba(0,0,0,.35);--intensity-4:rgba(0,0,0,.04);--intensity-6:rgba(0,0,0,.06);--intensity-8:rgba(0,0,0,.08);--intensity-20:rgba(0,0,0,.2);--input-shadow:rgba(0,0,0,.08);--radius-sm:8px;--radius-md:10px;--radius-lg:14px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--background:#232324;--panel-bg:#332D28;--card-bg:#2E2E2E;--text-primary:rgba(255,255,255,.8);--text-secondary:rgba(255,255,255,.5);--text-tertiary:rgba(255,255,255,.35);--intensity-4:rgba(255,255,255,.04);--intensity-6:rgba(255,255,255,.06);--intensity-8:rgba(255,255,255,.08);--intensity-20:rgba(255,255,255,.2);--input-shadow:rgba(0,0,0,.28)}}
+#app.dark{color-scheme:dark;--bg:#221E1B;--panel:#2A2522;--card:#332D29;--hover:#3B342F;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);--tx:#F7F1EA;--muted:rgba(247,241,234,.86);--sub:rgba(247,241,234,.72);--input:#332D29;--gold:#F3A04C;--gold-soft:rgba(243,160,76,.14);--gold-line:rgba(243,160,76,.38);--good:#40B43E;--bad:#E65C53;background:var(--bg);color:var(--tx)}
+#app.light{color-scheme:light;--bg:#F5F1EC;--panel:#FFFDF9;--card:#FFF;--hover:#F4EFE8;--line:rgba(40,30,20,.1);--line2:rgba(40,30,20,.16);--tx:#2C2621;--muted:rgba(44,38,33,.72);--sub:rgba(44,38,33,.56);--input:#FFF;--gold:#E58522;--gold-soft:rgba(229,133,34,.12);--gold-line:rgba(229,133,34,.34);--good:#40B43E;--bad:#E65C53;background:var(--bg);color:var(--tx)}
+#app{display:block;width:100%;max-width:100%;max-width:100vw;min-width:0;overflow-x:hidden;contain:inline-size}
+#app *{box-sizing:border-box}#app button,#app input,#app select{font-family:inherit;cursor:pointer}
+#app .muted{color:var(--muted)}#app .num{font-variant-numeric:tabular-nums}#app .ico{width:13px;text-align:center;display:inline-block;font-size:11px;color:var(--gold)}
+#app .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:600;font-size:11px}
+#app .sec,#app .panel,#app .card{background:var(--panel);border:.5px solid var(--line);border-radius:12px;padding:13px;min-width:0;max-width:100%;width:100%}#app .card{background:var(--card)}#app .sec{overflow:hidden}
+#app .btn{height:30px;padding:0 11px;border:.5px solid var(--line2);border-radius:7px;background:var(--card);color:var(--tx);font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#app .btn:hover{background:var(--hover);border-color:var(--gold-line)}#app .btnP{background:var(--gold);color:var(--bg);border-color:transparent;font-weight:700}
+#app .pill{height:26px;padding:0 9px;border:.5px solid var(--line2);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500}
+#app .pill:hover{background:var(--hover);color:var(--tx)}#app .pill.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line)}
+#app .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:.5px solid var(--line)}
+#app .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#app .brand .sub{color:var(--muted);font-size:11px}
+#app .tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}#app .tools .btn{height:26px;padding:0 9px;font-size:11px}
+#app .toolState{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}#app .toolState .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+#app .grid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:12px;margin-top:12px;align-items:start;width:100%;max-width:100%}
+#app .side,#app .main{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%;width:100%}#app .side .panel,#app .side .sec{border-radius:12px;padding:13px;min-width:0}
+#app .pTitle{font-size:12px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#app .pTitle em{color:var(--gold);font-weight:600;font-style:normal}
+#app .groupLabel{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--sub);letter-spacing:.06em;margin:12px 0 8px}#app .groupLabel::after{content:"";flex:1;height:.5px;background:var(--line)}
+#app .roleList{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
+#app .rolePill{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:var(--card);color:var(--tx);text-align:left;font-size:12px;font-weight:600}
+#app .rolePill:hover{background:var(--hover)}#app .rolePill.on{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
+#app .rolePill .rName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rolePill .rActs{display:inline-flex;gap:2px;opacity:0;flex:none}#app .rolePill:hover .rActs{opacity:1}
+#app .rolePill .rAct{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;padding:0}
+#app .rolePill .rAct:hover{color:var(--gold);background:var(--card)}
+#app .pillCol{display:flex;flex-direction:column;gap:5px}#app .pillRow{display:flex;flex-wrap:wrap;gap:5px}#app .pillRow .pill{flex:1;min-width:0}
+#app #jobPills .pill:first-child{flex:0 0 100%}
+#app .wideBtn{width:100%;height:32px;font-size:12px;margin-top:6px}
+#app .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}#app .fld label{font-size:11px;color:var(--muted);line-height:1.35}
+#app .fld input{width:100%;height:32px;border:.5px solid var(--line2);border-radius:8px;background:var(--input);color:var(--tx);padding:0 9px;font-size:12px;outline:none}
+#app .fld input:focus{border-color:var(--gold)}
+#app .goalGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}#app .goalGrid .fld{margin-bottom:0}
+#app .note{font-size:10px;color:var(--muted);line-height:1.6;padding-top:9px;margin-top:9px;border-top:.5px solid var(--line)}
+#app .secTitle{font-size:14px;font-weight:600;margin:0 0 10px}#app .secTitle em{color:var(--gold);font-style:normal}
+#app .tblHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}#app .tblHead .secTitle{margin:0}
+#app .thead{background:var(--panel);color:var(--tx);border-bottom:0}
+#app .tblCard{padding:0;overflow-x:auto;max-width:100%;width:100%;border-radius:12px;background:var(--card);contain:inline-size;-webkit-overflow-scrolling:touch}
+#app .tblCard table{display:table;width:100%;min-width:1342px;border-collapse:collapse;table-layout:fixed;font-size:11px;color:var(--tx)}
+#app .tblCard th,#app .tblCard td{padding:6px 5px;text-align:center;vertical-align:middle;white-space:nowrap;border:0!important;color:var(--tx)}
+#app .tblCard tr{color:var(--tx)!important}
+#app .tblCard th.grpth{background:var(--panel);color:var(--gold)!important;text-align:center;font-weight:600}
+#app .tblCard td.pos{color:var(--gold)!important}#app .tblCard td.neg{color:var(--bad)!important}
+#app .tblCard .inp,#app .tblCard .sel{width:100%!important;max-width:100%;color:var(--tx)}
+#app .inp{height:26px;border:.5px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 5px;font-size:11px;font-variant-numeric:tabular-nums;text-align:center;outline:none}
+#app .inp::placeholder{color:var(--sub)}#app .inp:focus,#app .sel:focus{border-color:var(--gold)}
+#app .sel{height:26px;border:.5px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 2px;font-size:11px;outline:none}
+#app #overview{grid-template-columns:repeat(4,minmax(140px,1fr));gap:8px}
+#app .kpi{padding:10px 12px;border-radius:10px;background:var(--card);border:.5px solid var(--line);min-height:76px;color:var(--tx)}
+#app .kpi .kt{font-size:11px;color:var(--muted)}#app .kpi .kn{font-size:13px;font-weight:600;margin-top:4px}#app .kpi .ks{font-size:11px;color:var(--muted);margin-top:4px}
+#app tr.row{border-top:0}#app tr.row:hover td{background:var(--hover)}
+#app tr.grp td{background:var(--panel);border:0!important;font-size:11px;font-weight:600;padding:6px 8px;color:var(--tx)!important;text-align:left}
+#app tr.grp td span.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#app .del{border:0;background:transparent;color:var(--muted);font-size:13px}#app .del:hover{color:var(--bad)}
+#app .pos{color:var(--gold)}#app .neg{color:var(--bad)}
+#app .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;cursor:pointer;border:1px solid var(--line)}
+#app #guideBody{color:var(--tx)}#app .guideItem{cursor:pointer}#app .guideItem.active>*{color:var(--gold)}
+@media(max-width:900px){#app .grid{grid-template-columns:1fr}#app .top{flex-direction:column;align-items:stretch}#app .tools{justify-content:flex-start}}
+#app #rows tr{display:table-row}#app #rows tr>td{display:table-cell}
+#app tr.row.pinned>td{background:var(--gold-soft)!important;box-shadow:inset 0 1.5px 0 var(--gold),inset 0 -1.5px 0 var(--gold)}
+/* ===== 统一补丁：溢出兜底 + 横线 + 档位自适应 + 标题行三分区 ===== */
+#app{box-sizing:border-box!important;display:block!important;width:100%!important;max-width:100vw!important;min-width:0!important;overflow-x:hidden!important;contain:inline-size!important}
+#app .grid{grid-template-columns:252px minmax(0,1fr)!important;width:100%!important;max-width:100%!important}
+#app .side,#app .main,#app .sec,#app .panel,#app .card{min-width:0!important;max-width:100%!important;width:100%!important}
+#app .tblCard{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;contain:inline-size!important;-webkit-overflow-scrolling:touch}
+#app .tblCard table{width:100%!important;min-width:1342px!important;table-layout:fixed!important}
+@media(max-width:900px){#app .grid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* 横线 */
+#app .tblCard th,#app .tblCard td{border-bottom:.5px solid var(--line)!important}
+#app .tblCard thead tr:last-child th{border-bottom:1px solid var(--line2)!important}
+#app tr.grp td{border-top:1px solid var(--line2)!important;border-bottom:.5px solid var(--line)!important}
+#app .tblCard tbody tr.row:last-child td{border-bottom:0!important}
+
+/* 单元格与下拉自适应，保证「档」完整显示 */
+#app .tblCard td{padding:6px 3px!important}
+#app .tblCard .sel{width:100%!important;max-width:100%;padding:0 1px;font-size:10px}
+#app .tblCard .selB{min-width:40px}
+#app .tblCard .inp.w110{width:100%!important;min-width:0}
+
+/* 标题行三分区背景：第一行只有 9 个合并 th，分区是第 6/7/8 个 */
+#app .tblCard thead tr:first-child th.grpth{border-top:2px solid var(--gold-line)!important}
+#app .tblCard thead tr:first-child th.grpth:nth-child(6){background:rgba(243,160,76,.12)!important}
+#app .tblCard thead tr:first-child th.grpth:nth-child(7){background:rgba(243,160,76,.22)!important}
+#app .tblCard thead tr:first-child th.grpth:nth-child(8){background:rgba(243,160,76,.34)!important}
+
+/* 分区起点竖线：标题 6/7/8 对齐次级表头与数据行 6/11/16 列 */
+#app .tblCard thead tr:first-child th:nth-child(6),
+#app .tblCard thead tr:first-child th:nth-child(7),
+#app .tblCard thead tr:first-child th:nth-child(8),
+#app .tblCard thead tr:nth-child(2) th:nth-child(6),
+#app .tblCard thead tr:nth-child(2) th:nth-child(11),
+#app .tblCard thead tr:nth-child(2) th:nth-child(16),
+#app .tblCard tbody tr.row td:nth-child(6),
+#app .tblCard tbody tr.row td:nth-child(11),
+#app .tblCard tbody tr.row td:nth-child(16){border-left:1px solid var(--line2)!important}
+
+
+/* ===== 正文整体放大一档（不缩放页面，仅调字号） ===== */
+#app{font-size:16px!important;line-height:1.5!important}
+#app .brand .sub{font-size:12px!important}
+#app .secTitle{font-size:17px!important}
+#app .pTitle{font-size:13px!important}
+#app .groupLabel{font-size:11px!important}
+#app .note{font-size:11px!important}
+#app .btn{font-size:13px!important}
+#app .tools .btn{font-size:12px!important}
+#app .pill{font-size:12px!important}
+#app .kpi .kt,#app .kpi .ks{font-size:12px!important}
+#app .kpi .kn{font-size:15px!important}
+#app #guideBody{font-size:13px!important}
+#app .guideItem{font-size:13px!important}
+
+/* 表格同步加宽，防止窄列裁字 */
+#app .tblCard table{min-width:1620px!important;font-size:12px!important}
+#app .tblCard thead tr:first-child{font-size:12px!important;line-height:1.2!important}
+#app .tblCard thead tr:nth-child(2){font-size:11px!important;line-height:1.2!important}
+#app .tblCard th,#app .tblCard td{font-size:12px!important}
+#app .tblCard td{padding:8px 4px!important}
+#app .inp,#app .sel{font-size:13px!important;height:28px!important}
+#app .tblCard .sel{font-size:11px!important;height:28px!important}
+
+/* ===== 四职业荧光透明配色：农/歌绿 · 商/舞红 · 文/演蓝 · 娱/艺紫 ===== */
+#app .job0{--jc:#3CFF8E;--jbg:rgba(60,255,142,.10);--jb:rgba(60,255,142,.55);--jg:rgba(60,255,142,.36)}
+#app .job1{--jc:#FF4D6D;--jbg:rgba(255,77,109,.10);--jb:rgba(255,77,109,.55);--jg:rgba(255,77,109,.36)}
+#app .job2{--jc:#33C6FF;--jbg:rgba(51,198,255,.10);--jb:rgba(51,198,255,.55);--jg:rgba(51,198,255,.36)}
+#app .job3{--jc:#C77DFF;--jbg:rgba(199,125,255,.10);--jb:rgba(199,125,255,.55);--jg:rgba(199,125,255,.36)}
+
+/* 职业单元格本身不亮，荧光只落在下拉框范围 */
+#app tr.row td.jobCell{background:transparent!important;box-shadow:none!important}
+#app tr.row td.jobCell .sel{
+  background:var(--jbg)!important;
+  border:1px solid var(--jb)!important;
+  border-radius:6px!important;
+  color:var(--jc)!important;
+  font-weight:700!important;
+  text-shadow:0 0 6px var(--jg)!important;
+  box-shadow:0 0 8px var(--jg),inset 0 0 5px var(--jg)!important;
 }
-*{box-sizing:border-box}
-button,input,select{font-family:inherit}
+#app tr.row td.jobCell .sel:focus{
+  background:var(--jbg)!important;
+  border-color:var(--jc)!important;
+  box-shadow:0 0 0 2px var(--jg),0 0 10px var(--jg)!important;
+}
+
+#app #app .sel option,#app .sel option{background:var(--input)!important;color:var(--tx)!important}
+
+/* 职业筛选按钮同步上色 */
+#app #jobPills .pill[class*="job"]{
+  color:var(--jc)!important;
+  border-color:var(--jb)!important;
+  background:var(--jbg)!important;
+  font-weight:600!important;
+}
+#app #jobPills .pill[class*="job"].on{
+  box-shadow:0 0 8px var(--jg)!important;
+  text-shadow:0 0 5px var(--jg)!important;
+}
+
+/* 职业持平指引中的职业名 */
+#app .jobTxt{color:var(--jc)!important;text-shadow:0 0 6px var(--jg)!important;font-weight:700!important}
+
 </style>
-<div id="app" class="dark" style="width:100%;padding:14px;border-radius:14px;font-size:13px;line-height:1.45;transition:background .2s,color .2s;">
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:3px;">
-      <span style="font-size:17px;font-weight:600;letter-spacing:.02em;"><i class="fa-solid fa-microphone" style="color:var(--gold);margin-right:8px;"></i>艺人职业 · 加点测算</span>
+
+<title>艺人职业 · 加点测算（金紫蓝三栏版）</title><script type="application/json" id="snapData">{
+  "ver": 2,
+  "updatedAt": "2026-12-31T18:53:01.531Z",
+  "currentRole": "默认角色",
+  "roles": {
+    "默认角色": {
+      "artists": [
+        {
+          "id": "a1",
+          "name": "白素贞",
+          "job": "农/歌",
+          "color": 0,
+          "p": [
+            {
+              "n": "3",
+              "cost": "137",
+              "bonus": "10%"
+            },
+            {
+              "cost": "775",
+              "income": "8820",
+              "bonus": "20%"
+            },
+            {
+              "cost": "10000",
+              "income": "8820",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "name": "阿诗玛",
+          "job": "农/歌",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "182",
+              "bonus": "10%"
+            },
+            {
+              "cost": "728",
+              "income": "8217",
+              "bonus": "20%"
+            },
+            {
+              "cost": "10000",
+              "income": "8217",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "name": "吕销售",
+          "job": "农/歌",
+          "color": 1,
+          "p": [
+            {
+              "n": "3",
+              "cost": "137",
+              "bonus": "10%"
+            },
+            {
+              "cost": "1475",
+              "income": "16900",
+              "bonus": "20%"
+            },
+            {
+              "cost": "1400",
+              "income": "16900",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a4",
+          "name": "云雪晴",
+          "job": "农/歌",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "91",
+              "bonus": "10%"
+            },
+            {
+              "cost": "152",
+              "income": "1990",
+              "bonus": "20%"
+            },
+            {
+              "cost": "10000",
+              "income": "1990",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a5",
+          "name": "丫蛋儿",
+          "job": "农/歌",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "91",
+              "bonus": "10%"
+            },
+            {
+              "cost": "368",
+              "income": "4873",
+              "bonus": "20%"
+            },
+            {
+              "cost": "10000",
+              "income": "4873",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a6",
+          "name": "艺术生",
+          "job": "农/歌",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "91",
+              "bonus": "10%"
+            },
+            {
+              "cost": "206",
+              "income": "2589",
+              "bonus": "20%"
+            },
+            {
+              "cost": "10000",
+              "income": "2589",
+              "bonus": "20%"
+            }
+          ]
+        },
+        {
+          "id": "a7",
+          "name": "新娘子",
+          "job": "商/舞",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "155.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "946.0",
+              "income": "12400",
+              "bonus": "10%"
+            },
+            {
+              "cost": "940.0",
+              "income": "12400",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a8",
+          "name": "聂小倩",
+          "job": "商/舞",
+          "color": 0,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "712.0",
+              "income": "8599",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a9",
+          "name": "舞狮少女",
+          "job": "商/舞",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "155.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "927.0",
+              "income": "12800",
+              "bonus": "10%"
+            },
+            {
+              "cost": "940.0",
+              "income": "12800",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a10",
+          "name": "程程",
+          "job": "商/舞",
+          "color": 0,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "127.0",
+              "income": "1614",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a11",
+          "name": "若楠",
+          "job": "商/舞",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "388.0",
+              "income": "4946",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a12",
+          "name": "桂芸",
+          "job": "商/舞",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "248.0",
+              "income": "3202",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a13",
+          "name": "机车女郎",
+          "job": "商/舞",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "113.0",
+              "income": "1474",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a14",
+          "name": "马教练",
+          "job": "商/舞",
+          "color": 1,
+          "p": [
+            {
+              "n": "1",
+              "cost": "39.3",
+              "bonus": "10%"
+            },
+            {
+              "cost": "142.0",
+              "income": "1817",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a15",
+          "name": "青青",
+          "job": "商/舞",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "199.0",
+              "income": "2578",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a16",
+          "name": "校园歌手",
+          "job": "商/舞",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "77.5",
+              "bonus": "10%"
+            },
+            {
+              "cost": "175.0",
+              "income": "2212",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a17",
+          "name": "童心",
+          "job": "文/演",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "115.2",
+              "bonus": "10%"
+            },
+            {
+              "cost": "1115.0",
+              "income": "20274",
+              "bonus": "10%"
+            },
+            {
+              "cost": "1200.0",
+              "income": "20274",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a18",
+          "name": "红衣",
+          "job": "文/演",
+          "color": 0,
+          "p": [
+            {
+              "n": "3",
+              "cost": "86.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "626.0",
+              "income": "11336",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a19",
+          "name": "淑珍",
+          "job": "文/演",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "115.2",
+              "bonus": "10%"
+            },
+            {
+              "cost": "546.0",
+              "income": "9897",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a20",
+          "name": "甜心",
+          "job": "文/演",
+          "color": 0,
+          "p": [
+            {
+              "n": "3",
+              "cost": "86.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "163.0",
+              "income": "2958",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a21",
+          "name": "百灵鸟",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "3",
+              "cost": "86.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "388.0",
+              "income": "6966",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a22",
+          "name": "厂花",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "58.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "109.0",
+              "income": "1940",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a23",
+          "name": "思敏",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "58.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "157.0",
+              "income": "2790",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a24",
+          "name": "苏秘书",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "3",
+              "cost": "86.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "378.0",
+              "income": "6858",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a25",
+          "name": "兰心",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "3",
+              "cost": "86.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "233.0",
+              "income": "4166",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a26",
+          "name": "小芳",
+          "job": "文/演",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "58.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "96.2",
+              "income": "1758",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a27",
+          "name": "紫霞",
+          "job": "娱/艺",
+          "color": 0,
+          "p": [
+            {
+              "n": "3",
+              "cost": "98.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "1575.0",
+              "income": "24416",
+              "bonus": "10%"
+            },
+            {
+              "cost": "1600.0",
+              "income": "24416",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a28",
+          "name": "古丽",
+          "job": "娱/艺",
+          "color": 0,
+          "p": [
+            {
+              "n": "4",
+              "cost": "132.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "668.0",
+              "income": "10472",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a29",
+          "name": "海燕",
+          "job": "娱/艺",
+          "color": 0,
+          "p": [
+            {
+              "n": "5",
+              "cost": "164.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "640.0",
+              "income": "10028",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a30",
+          "name": "玉兰",
+          "job": "娱/艺",
+          "color": 1,
+          "p": [
+            {
+              "n": "2",
+              "cost": "65.3",
+              "bonus": "10%"
+            },
+            {
+              "cost": "330.0",
+              "income": "5188",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a31",
+          "name": "杜鹃",
+          "job": "娱/艺",
+          "color": 1,
+          "p": [
+            {
+              "n": "3",
+              "cost": "98.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "304.0",
+              "income": "4774",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a32",
+          "name": "歌婷",
+          "job": "娱/艺",
+          "color": 1,
+          "p": [
+            {
+              "n": "1",
+              "cost": "33.0",
+              "bonus": "10%"
+            },
+            {
+              "cost": "142.0",
+              "income": "2110",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a33",
+          "name": "邻家女孩",
+          "job": "娱/艺",
+          "color": 2,
+          "p": [
+            {
+              "n": "2",
+              "cost": "65.3",
+              "bonus": "10%"
+            },
+            {
+              "cost": "152.0",
+              "income": "2398",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        },
+        {
+          "id": "a1798739974572758",
+          "name": "阿雅",
+          "job": "文/演",
+          "color": 1,
+          "p": [
+            {
+              "n": "5",
+              "cost": "",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            },
+            {
+              "cost": "",
+              "income": "",
+              "bonus": "10%"
+            }
+          ]
+        }
+      ],
+      "ratio": {
+        "农/歌": 9,
+        "商/舞": 13.69,
+        "文/演": 18.51,
+        "娱/艺": 16.26
+      },
+      "base": 449
+    }
+  }
+}</script><script id="capData">window.__CAP__=10;</script></head><body><div id="app" class="dark" style="display:block;width:100%;min-width:0;padding:14px;border-radius:14px;font-size:13px;line-height:1.45;">
+  <div class="top">
+    <div class="brand">
+      <span style="font-size:17px;font-weight:600;letter-spacing:.02em;"><span class="ico" style="font-size:14px;">♪</span>艺人职业 · 加点测算</span>
+      <span class="sub">按金 / 紫 / 蓝三栏排列 · 人数、消耗、收入、档位均可改 · 三个项目区列序统一
+</span>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-      <span id="saveStatus" class="muted" style="font-size:11px;"></span>
-      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-        <button id="saveFileBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-floppy-disk ico"></i>保存到文件</button>
-        <button id="exportExcelBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-excel ico"></i>导出 Excel</button>
-        <button id="exportHtmlBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-code ico"></i>HTML 快照</button>
-        <button id="exportJsonBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-export ico"></i>导出 JSON</button>
-        <button id="importBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-file-import ico"></i>导入 JSON</button>
-        <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
-        <button id="themeBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-sun ico"></i>切换浅色</button>
+    <div class="tools">
+      <span class="toolState"><span class="dot"></span><span id="saveStatus">已恢复上次保存 · 1 个角色 · 34 条艺人</span></span>
+      <button id="saveFileBtn" class="btn" type="button"><span class="ico">▣</span>保存到文件</button>
+      <button id="exportExcelBtn" class="btn" type="button"><span class="ico">▤</span>导出 Excel</button>
+      <button id="exportHtmlBtn" class="btn" type="button"><span class="ico">◈</span>HTML 快照</button>
+      <button id="exportJsonBtn" class="btn" type="button"><span class="ico">⤓</span>导出 JSON</button>
+      <button id="importBtn" class="btn" type="button"><span class="ico">⤒</span>导入 JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
+      <button id="addRoleBtn" class="btn btnP" type="button">＋ 新增角色</button>
+      <button id="themeBtn" class="btn" type="button"><span class="ico">☀</span>切换浅色</button>
+    </div>
+  </div>
+  <div class="grid">
+    <aside class="side">
+      <div class="panel">
+        <div class="pTitle"><span>角色数据</span><em id="roleCount">1 个角色</em></div>
+        <div id="rolePills" class="roleList"><div class="rolePill on" data-idx="0"><span class="rName">默认角色</span><span class="rActs"><button type="button" class="rAct" data-act="copyOne" title="复制角色">⧉</button><button type="button" class="rAct" data-act="renameOne" title="重命名">✎</button><button type="button" class="rAct" data-act="delOne" title="删除角色">×</button></span></div></div>
       </div>
-    </div>
-  </div>
-
-  <div class="panel" style="border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span class="muted" style="font-size:11px;min-width:48px;">角色数据</span>
-      <div id="rolePills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      <div style="margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-        <button id="addRoleBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-user-plus ico"></i>新增角色</button>
-        <button id="copyRoleBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-clone ico"></i>复制角色</button>
-        <button id="renameRoleBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-pen ico"></i>重命名</button>
-        <button id="delRoleBtn" class="btn" type="button" style="height:26px;padding:0 9px;font-size:11px;"><i class="fa-solid fa-trash ico"></i>删除角色</button>
-        <span id="roleCount" class="muted" style="font-size:11px;margin-left:2px;"></span>
+      <div class="panel">
+        <div class="pTitle"><span>排序指标</span><em>筛选</em></div>
+        <div id="sortPills" class="pillCol"><button type="button" class="pill on">默认名单</button><button type="button" class="pill">需加消耗</button><button type="button" class="pill">消耗比高→低</button><button type="button" class="pill">消耗比低→高</button></div>
+        <div class="groupLabel">职业筛选</div>
+        <div id="jobPills" class="pillRow"><button type="button" class="pill">全部</button><button type="button" class="pill on job0">农/歌</button><button type="button" class="pill job1">商/舞</button><button type="button" class="pill job2">文/演</button><button type="button" class="pill job3">娱/艺</button></div>
+        <div class="groupLabel">颜色筛选 · 金紫蓝</div>
+        <div id="colorPills" class="pillRow"><button type="button" class="pill on">全色</button><button type="button" class="pill">金色</button><button type="button" class="pill">紫色</button><button type="button" class="pill">蓝色</button></div>
+        <div class="groupLabel">一次性操作</div>
+        <button id="addArtistBtn" class="btn btnP wideBtn" type="button">＋ 新增艺人</button>
+        <button id="resetBtn" class="btn wideBtn" type="button">恢复当前角色初始</button>
       </div>
-    </div>
-  </div>
-
-  <div class="panel" style="border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span class="muted" style="font-size:11px;min-width:48px;">职业筛选</span>
-      <div id="jobPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      <button id="addArtistBtn" class="btn" type="button" style="margin-left:auto;height:26px;padding:0 10px;font-size:11px;"><i class="fa-solid fa-plus ico"></i>新增艺人</button>
-      <button id="resetBtn" class="btn" type="button" style="height:26px;padding:0 10px;font-size:11px;"><i class="fa-solid fa-rotate-left ico"></i>恢复当前角色初始</button>
-    </div>
-  </div>
-
-  <div class="card" style="border-radius:10px;padding:14px 16px;margin-bottom:12px;">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <span class="badge" style="font-size:11px;"><i class="fa-solid fa-star ico"></i>职业持平指引</span>
-      <span id="guideScope" class="muted" style="font-size:11px;"></span>
-    </div>
-    <div id="guideBody" style="font-size:12px;"></div>
-  </div>
-
-  <div style="font-size:12px;font-weight:600;margin-bottom:8px;"><i class="fa-solid fa-chart-simple ico"></i>当前概览</div>
-  <div id="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px;"></div>
-
-  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-    <div style="font-size:12px;font-weight:600;"><i class="fa-solid fa-table-list ico"></i>艺人职业加点计划 <span id="countLabel" class="muted" style="font-weight:400;font-size:11px;"></span></div>
-    <span class="muted" style="font-size:11px;">消耗、收入、收入档位均可直接修改 · 净收入=显示收入÷加成系数</span>
-  </div>
-  <div class="card" style="border-radius:10px;overflow:hidden;">
-    <div style="overflow-x:auto;">
-      <table style="width:100%;min-width:1120px;border-collapse:collapse;table-layout:fixed;font-size:12px;">
-        <colgroup><col style="width:34px;"><col style="width:120px;"><col style="width:84px;"><col style="width:72px;"><col style="width:84px;"><col style="width:84px;"><col style="width:64px;"><col style="width:82px;"><col style="width:84px;"><col style="width:84px;"><col style="width:64px;"><col style="width:82px;"><col style="width:84px;"><col style="width:84px;"><col style="width:64px;"><col style="width:82px;"><col style="width:94px;"><col style="width:40px;"></colgroup>
-        <thead>
-          <tr class="thead" style="font-size:11px;text-align:left;font-weight:500;">
-            <th style="padding:9px 6px;">#</th>
-            <th style="padding:9px 6px;">艺人</th>
-            <th style="padding:9px 6px;">职业</th>
-            <th style="padding:9px 6px;">颜色</th>
-            <th style="padding:9px 6px;">想唱就唱 消耗</th>
-            <th style="padding:9px 6px;">收入</th>
-            <th style="padding:9px 6px;">档</th>
-            <th style="padding:9px 6px;">消耗比</th>
-            <th style="padding:9px 6px;">唱得响亮 消耗</th>
-            <th style="padding:9px 6px;">收入</th>
-            <th style="padding:9px 6px;">档</th>
-            <th style="padding:9px 6px;">消耗比</th>
-            <th style="padding:9px 6px;">歌透纱窗 消耗</th>
-            <th style="padding:9px 6px;">收入</th>
-            <th style="padding:9px 6px;">档</th>
-            <th style="padding:9px 6px;">消耗比</th>
-            <th style="padding:9px 6px;">需加消耗合计</th>
-            <th style="padding:9px 6px;"></th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
+      <div class="sec">
+        <h3 class="secTitle">本轮<em>加点目标</em> · 分职业独立</h3>
+        <div class="goalGrid">
+          <div class="fld"><label>农/歌 加点目标</label><input id="goal_0" type="number" step="0.0001" min="0.01" value="11.66"></div>
+          <div class="fld"><label>商/舞 加点目标</label><input id="goal_1" type="number" step="0.0001" min="0.01" value="13.69"></div>
+          <div class="fld"><label>文/演 加点目标</label><input id="goal_2" type="number" step="0.0001" min="0.01" value="18.51"></div>
+          <div class="fld"><label>娱/艺 加点目标</label><input id="goal_3" type="number" step="0.0001" min="0.01" value="16.26"></div>
+        </div>
+        <div class="groupLabel">5000 战力基准显示收入</div>
+        <div class="fld"><label>按当前加成采集，每人</label><input id="goalBase" type="number" step="0.01" min="0" value="530.5"></div>
+        <div class="groupLabel">当前加成 · 切换算基准净收入</div>
+        <div style="display:flex;gap:6px;"><button class="btn btnP" type="button" data-bonus="10" style="flex:1;">10% 加成</button><button class="btn" type="button" data-bonus="20" style="flex:1;">20% 加成</button></div>
+        <div id="baseNetBox" class="kpi" style="margin-top:8px;min-height:0;"><div class="kt">基准净收入 · 10% 加成</div><div class="kn num" style="color:var(--gold);">408</div><div class="ks">449 ÷ 1.1 · 每人净收入</div></div>
+        <div class="note">基准净收入 = 5000 战力基准显示收入 ÷ 当前加成系数（10% 档 ÷1.1、20% 档 ÷1.2）；想唱就唱净收入 = 人数 × 基准净收入，显示收入 = 人数 × 5000 战力基准显示收入；净收入 = 显示收入 ÷ 当前加成系数；目标值 = 显示收入 ÷ 该职业加点目标；加点量 = 目标值 − 当前消耗，<span class="pos">橙色</span>=还可加点，<span class="neg">红色</span>=已超目标。四个职业独立测算，互不相干。</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="sec">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge"><span class="ico">★</span>职业持平指引</span>
+          <span id="guideScope" class="muted" style="font-size:11px;">默认角色 · 全色 · 农/歌 · 默认名单 · 目标 9 / 14 / 19 / 16 · 基准 449</span>
+        </div>
+        <div id="guideBody" style="font-size:12px;color:var(--tx);"><div style="margin-bottom:8px;">想唱就唱按本轮加点目标拉平、唱得响亮/歌透纱窗按同职业同项目最低消耗比拉平，点任意一条跳到对应行并持续高亮：</div><div class="guideItem" data-pin="a3" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">1</span><b><span class="jobTxt job0">农/歌</span> · 吕销售 · 歌透纱窗</b><span>当前比 <b class="num">10.1</b></span><span>目标比 <b class="num">0.2</b></span><span style="color:var(--gold);">需加消耗 <b class="num">83525</b></span></div><div class="guideItem" data-pin="a1" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">2</span><b><span class="jobTxt job0">农/歌</span> · 白素贞 · 歌透纱窗</b><span>当前比 <b class="num">0.7</b></span><span>目标比 <b class="num">0.2</b></span><span style="color:var(--gold);">需加消耗 <b class="num">34322</b></span></div><div class="guideItem" data-pin="a2" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">3</span><b><span class="jobTxt job0">农/歌</span> · 阿诗玛 · 歌透纱窗</b><span>当前比 <b class="num">0.7</b></span><span>目标比 <b class="num">0.2</b></span><span style="color:var(--gold);">需加消耗 <b class="num">31291</b></span></div><div class="guideItem" data-pin="a5" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">4</span><b><span class="jobTxt job0">农/歌</span> · 丫蛋儿 · 歌透纱窗</b><span>当前比 <b class="num">0.4</b></span><span>目标比 <b class="num">0.2</b></span><span style="color:var(--gold);">需加消耗 <b class="num">14487</b></span></div><div class="guideItem" data-pin="a6" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">5</span><b><span class="jobTxt job0">农/歌</span> · 艺术生 · 歌透纱窗</b><span>当前比 <b class="num">0.2</b></span><span>目标比 <b class="num">0.2</b></span><span style="color:var(--gold);">需加消耗 <b class="num">3010</b></span></div><div class="guideItem" data-pin="a5" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">6</span><b><span class="jobTxt job0">农/歌</span> · 丫蛋儿 · 唱得响亮</b><span>当前比 <b class="num">11.0</b></span><span>目标比 <b class="num">9.4</b></span><span style="color:var(--gold);">需加消耗 <b class="num">64</b></span></div></div>
+      </div>
+      <div class="sec">
+        <h3 class="secTitle">当前<em>概览</em></h3>
+        <div id="overview" style="display:grid;gap:8px;"><div class="kpi"><div class="kt">本轮加点目标（分职业）</div><div class="kn num" style="color:var(--gold);">9 / 14 / 19 / 16</div><div class="ks">农/歌 / 商/舞 / 文/演 / 娱/艺，独立测算</div></div><div class="kpi"><div class="kt">5000 战力基准收入</div><div class="kn num" style="color:var(--gold);">449</div><div class="ks">想唱就唱显示收入 = 人数 × 基准</div></div><div class="kpi"><div class="kt">当前筛选合计加点</div><div class="kn num" style="color:var(--gold);">166845</div><div class="ks">6 位艺人 · 三项加总</div></div><div class="kpi"><div class="kt">已填消耗项</div><div class="kn num" style="color:var(--gold);">76 / 102</div><div class="ks">含自动联动目标值</div></div></div>
+      </div>
+      <div class="sec">
+        <div class="tblHead">
+          <h3 class="secTitle" style="margin:0;">艺人职业<em>加点计划</em> <span id="countLabel" class="muted" style="font-weight:400;font-size:11px;">共 6 位艺人</span></h3>
+          <span class="muted" style="font-size:11px;">按金 / 紫 / 蓝三栏排列 · 人数、消耗、收入、档位均可改 · 显示收入自动联动</span>
+        </div>
+        <div class="card tblCard">
+  <table>
+    <colgroup>
+      <col style="width:2.5%;"><col style="width:7.4%;"><col style="width:5.3%;"><col style="width:2.5%;"><col style="width:3.3%;">
+      <col style="width:5.1%;"><col style="width:7.5%;"><col style="width:5.1%;"><col style="width:5.3%;"><col style="width:4.9%;">
+      <col style="width:5.1%;"><col style="width:5.3%;"><col style="width:4.1%;"><col style="width:4.9%;"><col style="width:4.9%;">
+      <col style="width:5.1%;"><col style="width:5.3%;"><col style="width:4.1%;"><col style="width:4.9%;"><col style="width:4.9%;">
+      <col style="width:2.5%;">
+    </colgroup>
+            <thead>
+              <tr class="thead" style="font-size:11px;font-weight:500;">
+                <th style="padding:8px 5px;">#</th><th style="padding:8px 5px;">艺人</th><th style="padding:8px 5px;">职业</th><th style="padding:8px 5px;">颜色</th><th style="padding:8px 5px;">人数</th>
+                <th class="grpth" colspan="5">想唱就唱 · 人数×基准收入</th>
+                <th class="grpth" colspan="5">唱得响亮</th><th class="grpth" colspan="5">歌透纱窗</th>
+                <th style="padding:8px 5px;"></th>
+              </tr>
+              <tr class="thead" style="font-size:10px;font-weight:500;">
+                <th></th><th></th><th></th><th></th><th></th>
+                <th style="padding:6px 5px;">消耗</th><th style="padding:6px 5px;">显示收入</th><th style="padding:6px 5px;">净收入</th><th style="padding:6px 5px;">净消耗比</th><th style="padding:6px 5px;">目标值</th>
+                <th style="padding:6px 5px;">消耗</th><th style="padding:6px 5px;">收入</th><th style="padding:6px 5px;">档</th><th style="padding:6px 5px;">消耗比</th><th style="padding:6px 5px;">目标值</th>
+                <th style="padding:6px 5px;">消耗</th><th style="padding:6px 5px;">收入</th><th style="padding:6px 5px;">档</th><th style="padding:6px 5px;">消耗比</th><th style="padding:6px 5px;">目标值</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"><tr class="grp"><td colspan="21"><span class="dot" style="background:#E8B84B"></span>金色 · 2 位</td></tr><tr class="row" id="row-a1" data-id="a1"><td class="num">1</td><td><input class="inp w110" data-f="name" value="白素贞"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#E8B84B" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="3" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="137" placeholder="消耗"></td><td class="num">1347</td><td class="num">1225</td><td class="num">8.9</td><td class="num">150</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="775" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="8820" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">9.5</td><td class="num">781</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="10000" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="8820" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">0.7</td><td class="num">44322</td><td><button class="del" data-del="a1" type="button" title="删除艺人">×</button></td></tr><tr class="row" id="row-a2" data-id="a2"><td class="num">2</td><td><input class="inp w110" data-f="name" value="阿诗玛"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#E8B84B" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="4" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="182" placeholder="消耗"></td><td class="num">1796</td><td class="num">1633</td><td class="num">9.0</td><td class="num">200</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="728" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="8217" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">9.4</td><td class="num">728</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="10000" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="8217" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">0.7</td><td class="num">41291</td><td><button class="del" data-del="a2" type="button" title="删除艺人">×</button></td></tr><tr class="grp"><td colspan="21"><span class="dot" style="background:#B481BB"></span>紫色 · 2 位</td></tr><tr class="row" id="row-a3" data-id="a3"><td class="num">3</td><td><input class="inp w110" data-f="name" value="吕销售"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#B481BB" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="3" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="137" placeholder="消耗"></td><td class="num">1347</td><td class="num">1225</td><td class="num">8.9</td><td class="num">150</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="1475" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="16900" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">9.5</td><td class="num">1497</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="1400" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="16900" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">10.1</td><td class="num">84925</td><td><button class="del" data-del="a3" type="button" title="删除艺人">×</button></td></tr><tr class="row" id="row-a4" data-id="a4"><td class="num">4</td><td><input class="inp w110" data-f="name" value="云雪晴"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#B481BB" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="2" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="91" placeholder="消耗"></td><td class="num">898</td><td class="num">816</td><td class="num">9.0</td><td class="num">100</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="152" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="1990" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">10.9</td><td class="num">176</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="10000" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="1990" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">0.2</td><td class="num">10000</td><td><button class="del" data-del="a4" type="button" title="删除艺人">×</button></td></tr><tr class="grp"><td colspan="21"><span class="dot" style="background:#58B2DC"></span>蓝色 · 2 位</td></tr><tr class="row" id="row-a5" data-id="a5"><td class="num">5</td><td><input class="inp w110" data-f="name" value="丫蛋儿"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#58B2DC" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="2" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="91" placeholder="消耗"></td><td class="num">898</td><td class="num">816</td><td class="num">9.0</td><td class="num">100</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="368" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="4873" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">11.0</td><td class="num">432</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="10000" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="4873" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">0.4</td><td class="num">24487</td><td><button class="del" data-del="a5" type="button" title="删除艺人">×</button></td></tr><tr class="row" id="row-a6" data-id="a6"><td class="num">6</td><td><input class="inp w110" data-f="name" value="艺术生"></td><td class="jobCell job0"><select class="sel" data-f="job"><option value="农/歌" selected="">农/歌</option><option value="商/舞">商/舞</option><option value="文/演">文/演</option><option value="娱/艺">娱/艺</option></select></td><td><span class="cdot" data-act="color" style="background:#58B2DC" title="点击切换颜色"></span></td><td><input class="inp w48" data-pi="0" data-f="n" type="number" min="1" step="1" value="2" placeholder="人数"></td><td><input class="inp" data-pi="0" data-f="cost" type="number" step="any" value="91" placeholder="消耗"></td><td class="num">898</td><td class="num">816</td><td class="num">9.0</td><td class="num">100</td><td><input class="inp" data-pi="1" data-f="cost" type="number" step="any" value="206" placeholder="消耗"></td><td><input class="inp" data-pi="1" data-f="income" type="number" step="any" value="2589" placeholder="收入"></td><td><select class="sel selB" data-pi="1" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">10.5</td><td class="num">229</td><td><input class="inp" data-pi="2" data-f="cost" type="number" step="any" value="10000" placeholder="消耗"></td><td><input class="inp" data-pi="2" data-f="income" type="number" step="any" value="2589" placeholder="收入"></td><td><select class="sel selB" data-pi="2" data-f="bonus"><option value="10%">10%</option><option value="20%" selected="">20%</option></select></td><td class="num">0.2</td><td class="num">13010</td><td><button class="del" data-del="a6" type="button" title="删除艺人">×</button></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </div>
 </div>
-<style>
-#app.dark{--bg:#151519;--panel:#1d1d22;--card:#222228;--line:#31313a;--line2:#3d3d47;--tx:#ece7de;--muted:#9d978e;--sub:#6f6a63;--input:#2a2a32;--hover:#2d2d35;--gold:#e6b872;--gold-soft:rgba(230,184,114,.13);--gold-line:rgba(230,184,114,.35);--green:#76bf8b;background:var(--bg);color:var(--tx)}
-#app.light{--bg:#f3f0e9;--panel:#faf8f3;--card:#ffffff;--line:#e4dfd5;--line2:#d6d0c4;--tx:#2b2722;--muted:#706a61;--sub:#9a9388;--input:#f7f4ed;--hover:#efeae0;--gold:#a87628;--gold-soft:rgba(168,118,40,.11);--gold-line:rgba(168,118,40,.3);--green:#358453;background:var(--bg);color:var(--tx)}
-#app .muted{color:var(--muted)}
-#app .ico{width:13px;text-align:center;display:inline-block;font-size:11px}
-#app .tag .ico,#app .badge .ico{width:12px;font-size:10px}
-#app .panel{background:var(--panel);border:1px solid var(--line)}
-#app .card{background:var(--card);border:1px solid var(--line)}
-#app .thead{background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line2)}
-#app .btn{height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--tx);font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,border-color .15s}
-#app .btn:hover{background:var(--hover);border-color:var(--gold-line)}
-#app .pill{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--muted);font-size:11px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
-#app .pill:hover{background:var(--hover);color:var(--tx)}
-#app .pill.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line)}
-#app .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:600}
-#app .inp{height:26px;width:76px;border:1px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 5px;font-size:11px;font-variant-numeric:tabular-nums;outline:none}
-#app .inp:focus{border-color:var(--gold-line)}
-#app .sel{height:26px;width:66px;border:1px solid var(--line2);border-radius:6px;background:var(--input);color:var(--tx);padding:0 3px;font-size:11px;outline:none}
-#app .name-inp{width:110px}
-#app tr.row{border-top:1px solid var(--line)}
-#app tr.row:hover{background:var(--hover)}
-#app tr.top{background:var(--gold-soft)}
-#app .kpi{padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
-#app .num{font-variant-numeric:tabular-nums}
-#app .del{border:0;background:transparent;color:var(--muted);font-size:13px}
-#app .del:hover{color:var(--destructive)}
-</style>
-<script>
-const JOBS=["农/歌","商/舞","文/演","娱/艺"];
-const RARITIES=["金","紫","蓝"];
-const PROJECTS=["想唱就唱","唱得响亮","歌透纱窗"];
-const JOB_COUNTS=[6,10,11,7];
-const DEFAULT_ROLE="默认角色";
-const STORAGE_KEY="artist_job_roles_v1";
-const IDB_NAME="artist_job_file_handle";
-const state={dark:true,job:"全部"};
-function emptyItem(){return {cost:"",income:"",bonus:"20%"};}
-function seedArtists(){
-  let n=0,out=[];
-  JOBS.forEach((j,ji)=>{
-    for(let i=0;i<JOB_COUNTS[ji];i++){
-      n++;
-      out.push({id:"a"+n,name:"艺人"+n,job:j,rarity:RARITIES[i%3],items:[emptyItem(),emptyItem(),emptyItem()]});
-    }
-  });
-  return out;
-}
-let roles={[DEFAULT_ROLE]:{artists:seedArtists()}};
-let currentRole=DEFAULT_ROLE;
-let fileHandle=null,fileSupported=typeof window.showSaveFilePicker==="function";
-const statusEl=document.getElementById("saveStatus");
+<script id="appScript">
+(function(){
+const JOBS=["农/歌","商/舞","文/演","娱/艺"],JOB_COUNTS=[6,10,11,7],CNAMES=["金色","紫色","蓝色"],CHEX=["#E8B84B","#B481BB","#58B2DC"];
+const NAMES=["紫霞仙子","童心","新娘子","聂小倩","舞狮少女","古丽","红衣教主","淑珍","白素贞","阿诗玛","海燕","甜心教主","程程","吕销售","阿雅","若楠","玉兰","杜鹃","桂芸","厂花","百灵鸟","云雪晴","思敏","苏秘书","歌婷","机车女郎","兰心","马教练","丫蛋儿","青青","小芳","艺术生","邻家女孩","校园歌手"];
+const SORTS=[["default","默认名单"],["add","需加消耗"],["ratioHigh","消耗比高→低"],["ratioLow","消耗比低→高"]];
+const COLORS=[["all","全色"],["0","金色"],["1","紫色"],["2","蓝色"]];
+const DEFAULT_ROLE="默认角色",STORAGE_KEY="artist_job_roles_v4",IDB_NAME="artist_job_file_handle_v4";
+const state={dark:true,job:"全部",color:"all",sort:"default",bonus:10,pinId:null};
+function emptyP(){return {cost:"",income:"",bonus:"10%"};}
+const ARTIST_DATA=[
+["白素贞","农/歌",3,"137.0",["775.0","8820"],["",""]],["阿诗玛","农/歌",4,"182.0",["728.0","8217"],["",""]],
+["吕销售","农/歌",3,"137.0",["1475.0","16900"],["1400.0","16900"]],["云雪晴","农/歌",2,"91.0",["152.0","1990"],["",""]],
+["丫蛋儿","农/歌",2,"91.0",["368.0","4873"],["",""]],["艺术生","农/歌",2,"91.0",["206.0","2589"],["",""]],
+["新娘子","商/舞",4,"155.0",["946.0","12400"],["940.0","12400"]],["聂小倩","商/舞",2,"77.5",["712.0","8599"],["",""]],
+["舞狮少女","商/舞",4,"155.0",["927.0","12800"],["940.0","12800"]],["程程","商/舞",2,"77.5",["127.0","1614"],["",""]],
+["若楠","商/舞",2,"77.5",["388.0","4946"],["",""]],["桂芸","商/舞",2,"77.5",["248.0","3202"],["",""]],
+["机车女郎","商/舞",2,"77.5",["113.0","1474"],["",""]],["马教练","商/舞",1,"39.3",["142.0","1817"],["",""]],
+["青青","商/舞",2,"77.5",["199.0","2578"],["",""]],["校园歌手","商/舞",2,"77.5",["175.0","2212"],["",""]],
+["童心","文/演",4,"115.2",["1115.0","20274"],["1200.0","20274"]],["红衣","文/演",3,"86.0",["626.0","11336"],["",""]],
+["淑珍","文/演",4,"115.2",["546.0","9897"],["",""]],["甜心","文/演",3,"86.0",["163.0","2958"],["",""]],
+["百灵鸟","文/演",3,"86.0",["388.0","6966"],["",""]],["厂花","文/演",2,"58.0",["109.0","1940"],["",""]],
+["思敏","文/演",2,"58.0",["157.0","2790"],["",""]],["苏秘书","文/演",3,"86.0",["378.0","6858"],["",""]],
+["兰心","文/演",3,"86.0",["233.0","4166"],["",""]],["小芳","文/演",2,"58.0",["96.2","1758"],["",""]],
+["紫霞","娱/艺",3,"98.0",["1575.0","24416"],["1600.0","24416"]],["古丽","娱/艺",4,"132.0",["668.0","10472"],["",""]],
+["海燕","娱/艺",5,"164.0",["640.0","10028"],["",""]],["玉兰","娱/艺",2,"65.3",["330.0","5188"],["",""]],
+["杜鹃","娱/艺",3,"98.0",["304.0","4774"],["",""]],["歌婷","娱/艺",1,"33.0",["142.0","2110"],["",""]],
+["邻家女孩","娱/艺",2,"65.3",["152.0","2398"],["",""]],["丫蛋儿","农/歌",2,"91.0",["712.0","8599"],["",""]]
+];
+function jobRatios(){return {"农/歌":11.66,"商/舞":13.69,"文/演":18.51,"娱/艺":16.26};}
+function getRatio(u,job){return (u.ratio&&typeof u.ratio==="object")?(Number(u.ratio[job])||11.66):(Number(u.ratio)||20);}
+function seedArtists(){return ARTIST_DATA.map((r,i)=>({id:"a"+(i+1),name:r[0],job:r[1],color:i<13?0:i<28?1:2,
+  p:[{n:r[2],cost:r[3],bonus:"10%"},{cost:r[4][0],income:r[4][1],bonus:"10%"},{cost:r[5][0],income:r[5][1],bonus:"10%"}]}));}
+function cloneA(a){return {id:a.id,name:a.name,job:a.job,color:a.color,p:a.p.map(x=>Object.assign({},x))};}
+function makeRole(name,src){return {name:name,artists:src?src.artists.map(cloneA):seedArtists(),ratio:src&&src.ratio!==undefined?(src.ratio&&typeof src.ratio==="object"?Object.assign({},src.ratio):src.ratio):jobRatios(),base:src&&src.base!==undefined?src.base:530.5};}
+let roles={[DEFAULT_ROLE]:makeRole(DEFAULT_ROLE)},currentRole=DEFAULT_ROLE,fileHandle=null;
+const fileSupported=typeof window.showSaveFilePicker==="function";
+const el=id=>document.getElementById(id),statusEl=el("saveStatus");
 function timeNow(){return new Date().toTimeString().slice(0,8);}
 function setStatus(t){if(statusEl)statusEl.textContent=t;}
-function cur(){return (roles[currentRole]&&roles[currentRole])||{artists:[]};}
-function payload(){return JSON.stringify({version:1,updatedAt:new Date().toISOString(),currentRole:currentRole,roles:roles},null,2);}
+function cur(){return roles[currentRole]||makeRole(currentRole);}
+function payload(){return JSON.stringify({ver:2,updatedAt:new Date().toISOString(),currentRole:currentRole,roles:Object.fromEntries(Object.entries(roles).map(([k,v])=>[k,{artists:v.artists,ratio:v.ratio,base:v.base}]))},null,2);}
 function saveLocal(){try{localStorage.setItem(STORAGE_KEY,payload());}catch(e){}}
-function resumeStatus(){
-  if(fileHandle)setStatus("自动保存 · "+currentRole+" · 已关联 "+fileHandle.name+" · "+timeNow());
-  else if(fileSupported)setStatus("自动保存 · "+currentRole+" · 未关联文件，请点「保存到文件」");
-  else setStatus("自动保存 · "+currentRole+" · 本机浏览器（可用 HTML 快照留存）");
-}
+function resumeStatus(){if(fileHandle)setStatus("自动保存 · "+currentRole+" · 已关联 "+fileHandle.name+" · "+timeNow());else setStatus("自动保存 · "+currentRole+" · 本机浏览器（可用 HTML 快照留存）");}
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore("handles");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
 async function idbSetHandle(h){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction("handles","readwrite");tx.objectStore("handles").put(h,"costFile");tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}catch(e){}}
 async function idbGetHandle(){try{const db=await idbOpen();const h=await new Promise((res,rej)=>{const tx=db.transaction("handles","readonly");const req=tx.objectStore("handles").get("costFile");req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});db.close();return h||null;}catch(e){return null;}}
@@ -168,184 +1119,169 @@ async function autoSave(){saveLocal();if(fileHandle)return await writeFile();res
 function num(v){const n=Number(v);return n>0?n:null;}
 function divisor(b){return b==="10%"?1.1:1.2;}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function metrics(a){return a.items.map(it=>{const c=num(it.cost),inc=num(it.income);if(c===null||inc===null)return {c:c,inc:inc,net:null,ratio:null,add:null,targetCost:null};const net=inc/divisor(it.bonus);return {c:c,inc:inc,net:net,ratio:net/c,add:null,targetCost:null};});}
-function calcForArtists(artists){
-  const targets={};JOBS.forEach(j=>{targets[j]=[null,null,null];});
-  artists.forEach(a=>{const ms=metrics(a);PROJECTS.forEach((p,pi)=>{const r=ms[pi].ratio;if(r!==null&&(targets[a.job][pi]===null||r<targets[a.job][pi]))targets[a.job][pi]=r;});});
-  const adds={};
-  artists.forEach(a=>{
-    const ms=metrics(a);adds[a.id]=[0,0,0];
-    PROJECTS.forEach((p,pi)=>{
-      const t=targets[a.job][pi],m=ms[pi];
-      if(t===null||m.net===null||m.c===null||m.ratio<=t+1e-12)return;
-      const targetCost=m.net/t,add=Math.max(0,targetCost-m.c);
-      adds[a.id][pi]=add;m.targetCost=targetCost;m.add=add;
-    });
-  });
-  return {targets:targets,adds:adds};
+function fmt(v,d){if(d===undefined)d=0;return v===null||!Number.isFinite(v)?"—":Number(v).toFixed(d);}
+function metrics(a){const u=cur(),T=getRatio(u,a.job),B=Number(u.base)||530.5;
+    const gd=divisor(state.bonus===20?"20%":"10%"),baseNet=B/gd,p0=a.p[0],net0=(num(p0.n)||0)*baseNet,show=net0*gd,c0=num(p0.cost),tgt0=T>0?show/T:null,delta0=(tgt0!==null&&c0!==null)?tgt0-c0:null;
+
+  return [{c:c0,show:show,net:net0,ratio:c0?net0/c0:null,target:tgt0,delta:delta0,add:delta0>0?delta0:0},...[1,2].map(pi=>{const it=a.p[pi],c=num(it.cost),inc=num(it.income),net=inc===null?null:inc/divisor(it.bonus),r=(c&&net!==null)?net/c:null;return {c:c,inc:inc,net:net,ratio:r,add:0,target:null};})];
 }
-function calcTargets(){return calcForArtists(cur().artists);}
-function cleanRoleName(raw){return String(raw||"").trim().replace(/[\r\n]+/g," ").slice(0,40);}
-function normalizeData(p){
-  if(!p||typeof p!=="object")return null;
-  let srcRoles=null,cr=p.currentRole;
-  if(p.roles&&typeof p.roles==="object")srcRoles=p.roles;
-  else if(p.artists&&Array.isArray(p.artists)){srcRoles={[DEFAULT_ROLE]:{artists:p.artists}};cr=DEFAULT_ROLE;}
-  if(!srcRoles)return null;
-  const out={};
-  for(const [name,obj] of Object.entries(srcRoles)){
-    const nm=cleanRoleName(name)||"未命名角色";
-    const list=(obj&&obj.artists)||(Array.isArray(obj)?obj:[]);
-    out[nm]={artists:list.map((a,i)=>({
-      id:String(a&&a.id||("r"+i)),
-      name:String(a&&a.name||("艺人"+(i+1))),
-      job:JOBS.includes(a&&a.job)?a.job:JOBS[0],
-      rarity:RARITIES.includes(a&&a.rarity)?a.rarity:"紫",
-      items:[0,1,2].map(k=>{const it=a&&a.items&&a.items[k]||{};return {cost:it.cost==null?"":String(it.cost),income:it.income==null?"":String(it.income),bonus:it.bonus==="10%"?"10%":"20%"};})
-    }))};
-  }
-  if(!Object.keys(out).length)out={[DEFAULT_ROLE]:{artists:seedArtists()}};
-  const c=cleanRoleName(cr);
-  return {roles:out,currentRole:c&&out[c]?c:Object.keys(out)[0]};
+function calcFor(artists){const ms=artists.map(metrics),targets={};JOBS.forEach(j=>targets[j]=[null,null,null]);
+  artists.forEach((a,i)=>{for(let pi=1;pi<3;pi++){const r=ms[i][pi].ratio;if(r!==null&&(targets[a.job][pi]===null||r<targets[a.job][pi]))targets[a.job][pi]=r;}});
+  const adds={};artists.forEach((a,i)=>{adds[a.id]=[ms[i][0].add,0,0];for(let pi=1;pi<3;pi++){const t=targets[a.job][pi],m=ms[i][pi];if(t===null||m.net===null||m.c===null)continue;
+if(m.ratio<=t+1e-12){m.target=m.c;continue;}
+adds[a.id][pi]=Math.max(0,m.net/t-m.c);m.target=m.c+adds[a.id][pi];}});
+  return {targets:targets,adds:adds,ms:ms};
 }
-function loadInitial(){
-  let snap=null;try{snap=window.__ARTIST_JOB_SNAPSHOT__||null;}catch(e){}
-  let data=normalizeData(snap);
-  if(!data){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)data=normalizeData(JSON.parse(raw));}catch(e){}}
-  if(data){roles=data.roles;currentRole=data.currentRole;saveLocal();return Object.values(roles).reduce((s,r)=>s+(r.artists||[]).length,0);}
-  return 0;
+function normalizeData(p){if(!p||typeof p!=="object")return null;let src=p.roles&&typeof p.roles==="object"?p.roles:(p.artists?{[DEFAULT_ROLE]:p}:null);if(!src)return null;const out={};
+  for(const [name,obj] of Object.entries(src)){const nm=String(name||"未命名角色").trim().slice(0,40)||"未命名角色";const list=(obj&&obj.artists)||(Array.isArray(obj)?obj:[]);
+    const ratio=(obj&&obj.ratio&&typeof obj.ratio==="object")?Object.assign(jobRatios(),obj.ratio):(Number(obj&&obj.ratio)>0?Object.assign(jobRatios(),Object.fromEntries(JOBS.map(j=>[j,Number(obj.ratio)]))):jobRatios());
+    out[nm]={ratio:ratio,base:Number(obj&&obj.base)>0?Number(obj.base):530.5,artists:list.map((a,i)=>({id:String(a&&a.id||("a"+(i+1))),name:String(a&&a.name||("艺人"+(i+1))),job:JOBS.includes(a&&a.job)?a.job:JOBS[0],color:a&&a.color!==undefined?Number(a.color):(a&&a.rarity==="紫"?1:a&&a.rarity==="蓝"?2:a&&a.rarity==="金"?0:(i<13?0:i<28?1:2)),p:[0,1,2].map(k=>{const it=(a&&(a.p?a.p[k]:a.items&&a.items[k]))||{};return k===0?{n:it.n===undefined?5:String(it.n),cost:it.cost===undefined?"":String(it.cost),bonus:it.bonus==="10%"?"10%":"20%"}:{cost:it.cost===undefined?"":String(it.cost),income:it.income===undefined?"":String(it.income),bonus:it.bonus==="10%"?"10%":"20%"};})}))};}
+  if(!Object.keys(out).length)out={[DEFAULT_ROLE]:makeRole(DEFAULT_ROLE)};const cr=String(p.currentRole||"").trim();return {roles:out,currentRole:cr&&out[cr]?cr:Object.keys(out)[0]};
 }
+function loadInitial(){let snap=null;try{const sd=document.getElementById("snapData");if(sd&&sd.textContent)snap=JSON.parse(sd.textContent);}catch(e){}try{if(!snap)snap=window.__ARTIST_JOB_SNAPSHOT__||null;}catch(e){}let data=normalizeData(snap);if(!data){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)data=normalizeData(JSON.parse(raw));}catch(e){}}if(!data){try{const raw=localStorage.getItem("artist_job_roles_v1");if(raw)data=normalizeData(JSON.parse(raw));}catch(e){}}if(data){roles=data.roles;currentRole=data.currentRole;saveLocal();return Object.values(roles).reduce((s,r)=>s+r.artists.length,0);}return 0;}
 function pill(label,active,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.className="pill"+(active?" on":"");b.addEventListener("click",fn);return b;}
-function renderRolePills(){
-  const names=Object.keys(roles);
-  document.getElementById("rolePills").replaceChildren(...names.map(name=>pill(name,name===currentRole,()=>{currentRole=name;render();autoSave();setStatus("已切换角色："+currentRole+" · "+timeNow());})));
-  document.getElementById("roleCount").textContent=names.length+" 个角色";
-}
+function selOpts(list,val){return list.map(x=>'<option value="'+x+'"'+(x===val?" selected":"")+'>'+x+'</option>').join("");}
+function renderRolePills(){const names=Object.keys(roles);el("rolePills").replaceChildren(...names.map((name,i)=>{const row=document.createElement("div");row.className="rolePill"+(name===currentRole?" on":"");row.dataset.idx=i;const lab=document.createElement("span");lab.className="rName";lab.textContent=name;const acts=document.createElement("span");acts.className="rActs";acts.innerHTML='<button type="button" class="rAct" data-act="copyOne" title="复制角色">⧉</button><button type="button" class="rAct" data-act="renameOne" title="重命名">✎</button><button type="button" class="rAct" data-act="delOne" title="删除角色">×</button>';row.append(lab,acts);return row;}));el("roleCount").textContent=names.length+" 个角色";}
+function cleanName(s){return String(s||"").trim().replace(/[\r\n]+/g," ").slice(0,40);}
 function render(){
-  const app=document.getElementById("app");app.className=state.dark?"dark":"light";
-  document.getElementById("themeBtn").innerHTML=state.dark?'<i class="fa-solid fa-sun ico"></i>切换浅色':'<i class="fa-solid fa-moon ico"></i>切换深色';
+  const app=el("app");app.className=state.dark?"dark":"light";
+  el("themeBtn").innerHTML=state.dark?'<span class="ico">☀</span>切换浅色':'<span class="ico">☾</span>切换深色';
+  const u=cur();
+  JOBS.forEach((j,i)=>{const g=el("goal_"+i);if(g&&document.activeElement!==g)g.value=getRatio(u,j);});
+  if(document.activeElement!==el("goalBase"))el("goalBase").value=u.base;
+  const bc=divisor(state.bonus===20?"20%":"10%"),bn=(Number(u.base)||0)/bc;
+  el("baseNetBox").innerHTML='<div class="kt">基准净收入 · '+state.bonus+'% 加成</div><div class="kn num" style="color:var(--gold);">'+fmt(bn,0)+'</div><div class="ks">'+fmt(u.base,0)+' ÷ '+bc.toFixed(1)+' · 每人净收入</div>';
+  app.querySelectorAll('[data-bonus]').forEach(btn=>btn.classList.toggle("btnP",Number(btn.dataset.bonus)===state.bonus));
   renderRolePills();
-  document.getElementById("jobPills").replaceChildren(...["全部",...JOBS].map(j=>pill(j,state.job===j,()=>{state.job=j;render();})));
-  const {targets,adds}=calcTargets();
-  const all=cur().artists;
-  const shown=all.filter(a=>state.job==="全部"||a.job===state.job);
-  const actions=[];
-  shown.forEach(a=>{const ms=metrics(a);PROJECTS.forEach((p,pi)=>{const add=adds[a.id][pi];if(add>0.0001)actions.push({job:a.job,project:p,name:a.name,add:add,ratio:ms[pi].ratio,target:targets[a.job][pi]});});});
-  actions.sort((a,b)=>b.add-a.add);
-  document.getElementById("guideScope").textContent=currentRole+" · "+state.job+" · 同职业同项目消耗比持平";
-  document.getElementById("guideBody").innerHTML=actions.length
-    ? `<div style="margin-bottom:8px;">按各职业各项目的最低消耗比拉平，优先处理差值最大的：</div>`+actions.slice(0,6).map((x,i)=>`<div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">${i+1}</span><b>${esc(x.job)} · ${esc(x.name)} · ${esc(x.project)}</b><span>当前比 <b class="num">${x.ratio.toFixed(4)}</b></span><span>目标比 <b class="num">${x.target.toFixed(4)}</b></span><span style="color:var(--gold);">需加消耗 <b class="num">${Math.round(x.add).toLocaleString()}</b></span></div>`).join("")
-    : `<div>当前筛选下没有需要加点的项，或消耗与收入还没填齐。</div>`;
+  el("sortPills").replaceChildren(...SORTS.map(([k,l])=>pill(l,state.sort===k,()=>{state.sort=k;render();})));
+  el("colorPills").replaceChildren(...COLORS.map(([k,l])=>pill(l,state.color===k,()=>{state.color=k;render();})));
+  el("jobPills").replaceChildren(...["全部",...JOBS].map((j,i)=>{const p=pill(j,state.job===j,()=>{state.job=j;render();});if(i>0)p.classList.add("job"+(i-1));return p;}));
+  const all=u.artists,{targets,adds,ms:allMs}=calcFor(all);
+const msById={};all.forEach((a,i)=>msById[a.id]=allMs[i]);
 
-  document.getElementById("overview").innerHTML=JOBS.map(j=>{
-    const t=targets[j],filled=t.filter(x=>x!==null).length;
-    return `<div class="kpi"><div class="muted" style="font-size:11px;">${j} 持平目标</div><div style="font-size:13px;font-weight:600;margin-top:3px;" class="num">${t.map(x=>x===null?"—":x.toFixed(3)).join(" / ")}</div><div class="muted" style="font-size:11px;">已录入 ${filled} / 3 项</div></div>`;
-  }).join("");
-
-  document.getElementById("countLabel").textContent="共 "+shown.length+" 位艺人";
-  document.getElementById("rows").innerHTML=shown.map((a,idx)=>{
-    const ms=metrics(a),tot=(adds[a.id]||[0,0,0]).reduce((s,x)=>s+x,0);
-    const cell=(pi)=>{
-      const it=a.items[pi],m=ms[pi];
-      return `<td style="padding:8px 6px;"><input class="inp" data-id="${a.id}" data-pi="${pi}" data-f="cost" type="number" min="1" step="1" value="${esc(it.cost)}" placeholder="消耗"></td>`+
-        `<td style="padding:8px 6px;"><input class="inp" data-id="${a.id}" data-pi="${pi}" data-f="income" type="number" min="1" step="1" value="${esc(it.income)}" placeholder="收入"></td>`+
-        `<td style="padding:8px 6px;"><select class="sel" data-id="${a.id}" data-pi="${pi}" data-f="bonus"><option value="10%"${it.bonus==="10%"?" selected":""}>10%</option><option value="20%"${it.bonus==="20%"?" selected":""}>20%</option></select></td>`+
-        `<td style="padding:8px 6px;" class="num">${m.ratio===null?"—":m.ratio.toFixed(4)}${m.add>0.0001?`<div style="font-size:10px;color:var(--gold);">+${Math.round(m.add)}</div>`:""}</td>`;
-    };
-    return `<tr class="row${tot>0.0001?" top":""}">`+
-      `<td style="padding:8px 6px;color:var(--muted);" class="num">${idx+1}</td>`+
-      `<td style="padding:8px 6px;"><input class="inp name-inp" data-id="${a.id}" data-f="name" value="${esc(a.name)}"></td>`+
-      `<td style="padding:8px 6px;"><select class="sel" style="width:74px;" data-id="${a.id}" data-f="job">${JOBS.map(j=>`<option value="${j}"${a.job===j?" selected":""}>${j}</option>`).join("")}</select></td>`+
-      `<td style="padding:8px 6px;"><select class="sel" style="width:52px;" data-id="${a.id}" data-f="rarity">${RARITIES.map(r=>`<option value="${r}"${a.rarity===r?" selected":""}>${r}</option>`).join("")}</select></td>`+
-      cell(0)+cell(1)+cell(2)+
-      `<td style="padding:8px 6px;color:var(--gold);" class="num">${tot>0.0001?Math.round(tot).toLocaleString():"—"}</td>`+
-      `<td style="padding:8px 6px;"><button class="del" data-del="${a.id}" type="button" title="删除艺人"><i class="fa-solid fa-trash ico"></i></button></td></tr>`;
-  }).join("");
-}
-function download(name,content,type){const blob=(content instanceof Blob)?content:new Blob([content],{type:type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function crc32(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xedb88320&-(c&1));}return (c^0xffffffff)>>>0;}
-function zipStore(files){
-  const enc=new TextEncoder(),chunks=[],centrals=[];let offset=0;
-  files.forEach(f=>{
-    const name=enc.encode(f.name),data=typeof f.data==="string"?enc.encode(f.data):f.data,crc=crc32(data);
-    const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
-    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
-    lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
-    lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
-    lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);lh.set(name,30);
-    chunks.push(lh,data);
-    const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
-    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
-    cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
-    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
-    cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
-    cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
-    ch.set(name,46);centrals.push(ch);
-    offset+=lh.length+data.length;
-  });
-  const centralSize=centrals.reduce((s,c)=>s+c.length,0);
-  const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
-  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
-  ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
-  ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
-  return new Blob([...chunks,...centrals,eocd],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-}
-function exportExcel(){
-  const cols=["角色","职业","颜色","艺人","项目","升级消耗","显示收入","收入档位","净收入(公式)","消耗比(公式)","目标消耗","需加消耗"];
-  const cell=(ref,v,inline)=>inline?`<c r="${ref}" t="inlineStr"><is><t>${esc(v)}</t></is></c>`:`<c r="${ref}"><v>${v}</v></c>`;
-  const formula=(ref,f,v)=>`<c r="${ref}"><f>${esc(f)}</f><v>${v}</v></c>`;
-  let rows=`<row r="1">`+cols.map((h,i)=>cell(String.fromCharCode(65+i)+"1",h,true)).join("")+`</row>`,r=1;
-  Object.keys(roles).forEach(role=>{
-    const {targets,adds}=calcForArtists(roles[role].artists);
-    roles[role].artists.forEach(a=>{
-      const ms=metrics(a);
-      PROJECTS.forEach((p,pi)=>{
-        const it=a.items[pi],c=num(it.cost),inc=num(it.income),m=ms[pi];
-        r++;
-        rows+=`<row r="${r}">`+
-          cell("A"+r,role,true)+cell("B"+r,a.job,true)+cell("C"+r,a.rarity,true)+cell("D"+r,a.name,true)+cell("E"+r,p,true)+
-          cell("F"+r,c===null?"":c,false)+cell("G"+r,inc===null?"":inc,false)+cell("H"+r,it.bonus,true)+
-          formula("I"+r,`G${r}/${divisor(it.bonus)}`,m.net===null?"":m.net.toFixed(2))+
-          formula("J"+r,`I${r}/F${r}`,m.ratio===null?"":m.ratio.toFixed(6))+
-          cell("K"+r,m.targetCost===null?"":m.targetCost.toFixed(2),false)+
-          cell("L"+r,(adds[a.id]&&adds[a.id][pi]>0.0001)?adds[a.id][pi].toFixed(2):"",false)+
-          `</row>`;
-      });
+  let shown=all.filter(a=>(state.job==="全部"||a.job===state.job)&&(state.color==="all"||String(a.color)===state.color));
+  const total=a=>adds[a.id].reduce((s,x)=>s+x,0);
+  if(state.sort==="add")shown=shown.slice().sort((a,b)=>total(b)-total(a));
+  else if(state.sort==="ratioHigh"||state.sort==="ratioLow"){
+    const avg=a=>{const m=metrics(a).filter(x=>x.ratio!==null);return m.length?m.reduce((s,x)=>s+x.ratio,0)/m.length:null;};
+    shown=shown.slice().sort((a,b)=>{const ra=avg(a),rb=avg(b);if(ra===null&&rb===null)return 0;if(ra===null)return 1;if(rb===null)return -1;return state.sort==="ratioHigh"?rb-ra:ra-rb;});
+  }
+  const guide=[];shown.forEach(a=>{const m=metrics(a);[0,1,2].forEach(pi=>{const add=adds[a.id][pi];
+    if(add>0.0001)guide.push({id:a.id,job:a.job,name:a.name,proj:["想唱就唱","唱得响亮","歌透纱窗"][pi],add:add,ratio:pi===0?m[0].ratio:m[pi].ratio,target:pi===0?(m[0].target?(m[0].net/m[0].target):null):targets[a.job][pi]});});});
+  guide.sort((a,b)=>b.add-a.add);
+  const ratioText=JOBS.map(j=>fmt(getRatio(u,j),0)).join(" / ");
+  el("guideScope").textContent=currentRole+" · "+COLORS.find(c=>c[0]===state.color)[1]+" · "+state.job+" · "+SORTS.find(s=>s[0]===state.sort)[1]+" · 目标 "+ratioText+" · 基准 "+fmt(u.base,0);
+    el("guideBody").innerHTML=guide.length
+    ?'<div style="margin-bottom:8px;">想唱就唱按本轮加点目标拉平、唱得响亮/歌透纱窗按同职业同项目最低消耗比拉平，点任意一条跳到对应行并持续高亮：</div>'
+      +guide.slice(0,6).map((x,i)=>'<div class="guideItem'+(state.pinId===x.id?' active':'')+'" data-pin="'+esc(x.id)+'" style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line);"><span class="num" style="min-width:18px;color:var(--muted);">'+(i+1)+'</span><b><span class="jobTxt job'+JOBS.indexOf(x.job)+'">'+esc(x.job)+'</span> · '+esc(x.name)+' · '+esc(x.proj)+'</b><span>当前比 <b class="num">'+fmt(x.ratio,1)+'</b></span><span>目标比 <b class="num">'+fmt(x.target,1)+'</b></span><span style="color:var(--gold);">需加消耗 <b class="num">'+fmt(x.add,0)+'</b></span></div>').join("")
+    :'<div>当前筛选下没有需要加点的项，或消耗与收入还没填齐。</div>';
+  const sumAdd=shown.reduce((s,a)=>s+total(a),0),filled=all.reduce((s,a)=>s+(num(a.p[0].cost)?1:0)+(num(a.p[1].cost)?1:0)+(num(a.p[2].cost)?1:0),0);
+  el("overview").innerHTML=[
+    ["本轮加点目标（分职业）",ratioText,"农/歌 / 商/舞 / 文/演 / 娱/艺，独立测算"],
+    ["5000 战力基准收入",fmt(u.base,0),"想唱就唱显示收入 = 人数 × 基准"],
+    ["当前筛选合计加点",fmt(sumAdd,0),shown.length+" 位艺人 · 三项加总"],
+    ["已填消耗项",filled+" / "+(all.length*3),"含自动联动目标值"]
+  ].map(m=>'<div class="kpi"><div class="kt">'+m[0]+'</div><div class="kn num" style="color:var(--gold);">'+esc(m[1])+'</div><div class="ks">'+esc(m[2])+'</div></div>').join("");
+  el("countLabel").textContent="共 "+shown.length+" 位艺人";
+  const sel=(pi,val)=>'<select class="sel selB" data-pi="'+pi+'" data-f="bonus">'+selOpts(["10%","20%"],val)+'</select>';
+  const inp=(pi,f,val,w)=>'<input class="inp'+(w?" "+w:"")+'" data-pi="'+pi+'" data-f="'+f+'" type="number" '+(f==="n"?'min="1" step="1"':'step="any"')+' value="'+esc(val)+'" placeholder="'+(f==="n"?"人数":f==="cost"?"消耗":"收入")+'">';
+  const groups=state.color==="all"?[0,1,2]:[Number(state.color)];let html="",rank=0;
+  groups.forEach(ci=>{
+    const grp=shown.filter(a=>a.color===ci);if(!grp.length)return;
+    html+='<tr class="grp"><td colspan="21"><span class="dot" style="background:'+CHEX[ci]+'"></span>'+CNAMES[ci]+' · '+grp.length+' 位</td></tr>';
+    grp.forEach(a=>{
+      rank++;const m=msById[a.id]||metrics(a);
+      const cell12=pi=>{const x=m[pi],it=a.p[pi];return '<td>'+inp(pi,"cost",it.cost)+'</td><td>'+inp(pi,"income",it.income)+'</td><td>'+sel(pi,it.bonus)+'</td><td class="num">'+fmt(x.ratio,1)+'</td><td class="num">'+fmt(x.target,0)+'</td>';};
+      html+='<tr class="row'+(state.pinId===a.id?' pinned':'')+'" id="row-'+esc(a.id)+'" data-id="'+esc(a.id)+'">'+
+        '<td class="num">'+rank+'</td>'+
+        '<td><input class="inp w110" data-f="name" value="'+esc(a.name)+'"></td>'+
+        '<td class="jobCell job'+JOBS.indexOf(a.job)+'"><select class="sel" data-f="job">'+selOpts(JOBS,a.job)+'</select></td>'+
+        '<td><span class="cdot" data-act="color" style="background:'+CHEX[ci]+'" title="点击切换颜色"></span></td>'+
+        '<td>'+inp(0,"n",a.p[0].n,"w48")+'</td>'+
+        '<td>'+inp(0,"cost",a.p[0].cost)+'</td>'+
+        '<td class="num">'+fmt(m[0].show,0)+'</td>'+
+        '<td class="num">'+fmt(m[0].net,0)+'</td>'+
+        '<td class="num">'+fmt(m[0].ratio,1)+'</td>'+
+        '<td class="num">'+fmt(m[0].target,0)+'</td>'+
+        cell12(1)+cell12(2)+
+        '<td><button class="del" data-del="'+esc(a.id)+'" type="button" title="删除艺人">×</button></td></tr>';
     });
   });
-  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows}</sheetData></worksheet>`;
-  const types=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
-  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
-  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="艺人职业" sheetId="1" r:id="rId1"/></sheets></workbook>`;
-  const wbRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
-  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>`;
-  download("艺人职业-加点测算-多角色.xlsx",zipStore([{name:"[Content_Types].xml",data:types},{name:"_rels/.rels",data:rels},{name:"xl/workbook.xml",data:wb},{name:"xl/_rels/workbook.xml.rels",data:wbRels},{name:"xl/styles.xml",data:styles},{name:"xl/worksheets/sheet1.xml",data:sheet}]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  setStatus("已导出 Excel（含净收入与消耗比公式）· "+timeNow());
+  el("rows").innerHTML=html;
+
 }
-function exportHtmlSnapshot(){const clone=document.documentElement.cloneNode(true);clone.querySelectorAll("script[data-tabbit-widget-diagnostics]").forEach(n=>n.remove());const st=clone.querySelector("#saveStatus");if(st)st.textContent="";const inject=document.createElement("script");const safe=payload().replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");inject.textContent="window.__ARTIST_JOB_SNAPSHOT__="+safe+";";clone.querySelector("head").insertBefore(inject,clone.querySelector("head").firstChild);download("艺人职业-加点测算-多角色快照.html","<!doctype html>\n"+clone.outerHTML,"text/html;charset=utf-8");setStatus("已导出 HTML 快照（含全部角色，离线可用）· "+timeNow());}
-document.getElementById("rows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;cur().artists=cur().artists.filter(a=>a.id!==b.dataset.del);autoSave();render();setStatus("已删除艺人 · "+timeNow());});
-document.getElementById("rows").addEventListener("change",e=>{
-  const t=e.target;if(!t.dataset||!t.dataset.id)return;
-  const a=cur().artists.find(x=>x.id===t.dataset.id);if(!a)return;
-  if(t.dataset.pi===undefined){
-    if(t.dataset.f==="name")a.name=t.value;
-    else if(t.dataset.f==="job"&&JOBS.includes(t.value))a.job=t.value;
-    else if(t.dataset.f==="rarity"&&RARITIES.includes(t.value))a.rarity=t.value;
-  }else{const pi=Number(t.dataset.pi);if(a.items[pi])a.items[pi][t.dataset.f]=t.value;}
+function download(name,content,type){const blob=(content instanceof Blob)?content:new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function exportExcel(){
+    const head=["角色","颜色","艺人","职业","人数","想唱就唱消耗","想唱就唱显示收入","想唱就唱净收入","想唱就唱净消耗比","想唱就唱目标值","唱得响亮消耗","唱得响亮收入","唱得响亮档","唱得响亮消耗比","唱得响亮目标值","歌透纱窗消耗","歌透纱窗收入","歌透纱窗档","歌透纱窗消耗比","歌透纱窗目标值"];
+  const c=v=>'<td>'+esc(v)+'</td>';let rows='<tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr>';
+  const all=cur().artists,{ms}=calcFor(all);
+  all.forEach((a,idx)=>{const m=ms[idx];rows+='<tr>'+[currentRole,CNAMES[a.color],a.name,a.job,a.p[0].n,a.p[0].cost,fmt(m[0].show,0),fmt(m[0].net,0),fmt(m[0].ratio,1),fmt(m[0].target,0),a.p[1].cost,a.p[1].income,a.p[1].bonus,fmt(m[1].ratio,1),fmt(m[1].target,0),a.p[2].cost,a.p[2].income,a.p[2].bonus,fmt(m[2].ratio,1),fmt(m[2].target,0)].map(c).join("")+'</tr>';});
+
+
+  const blob='\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><'+'/head><'+'body><'+'table border="1">'+rows+'<'+'/table><'+'/body><'+'/html>';
+  download("艺人职业-加点测算-多角色.xls",blob,"application/vnd.ms-excel;charset=utf-8");setStatus("已导出 Excel · "+timeNow());
+}
+function exportHtmlSnapshot(){try{
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("script[data-tabbit-widget-diagnostics]").forEach(n=>n.remove());
+  let head=clone.querySelector("head");if(!head){head=document.createElement("head");clone.insertBefore(head,clone.firstChild);}
+  let title=head.querySelector("title");if(!title){title=document.createElement("title");head.appendChild(title);}title.textContent="艺人职业 · 加点测算（金紫蓝三栏版）";
+  clone.querySelectorAll("#snapData,#capData").forEach(n=>n.remove());
+  const sd=document.createElement("script");sd.type="application/json";sd.id="snapData";sd.textContent=payload().replace(/</g,"\\u003c");
+  const cd=document.createElement("script");cd.id="capData";cd.textContent="window.__CAP__="+(state.bonus===20?20:10)+";";
+  head.appendChild(sd);head.appendChild(cd);
+  download("艺人职业-加点测算-多角色侧栏版.html","<!doctype html>\n"+clone.outerHTML,"text/html;charset=utf-8");
+  setStatus("已导出 HTML 快照（含全部角色，离线可用）· "+timeNow());
+}catch(err){setStatus("导出失败："+(err&&err.message||err));}}
+el("rolePills").addEventListener("click",e=>{const row=e.target.closest(".rolePill");if(!row)return;const names=Object.keys(roles),name=names[Number(row.dataset.idx)],b=e.target.closest("[data-act]");
+  if(b){e.stopPropagation();currentRole=name;const a=b.dataset.act;
+    if(a==="copyOne"){let n=cleanName(prompt("复制当前角色为",name+" 副本"));if(!n)return;while(roles[n]){n=cleanName(prompt("角色已存在，换一个名称",n+" 2"));if(!n)return;}roles[n]=makeRole(n,cur());currentRole=n;render();autoSave();setStatus("已复制为："+currentRole+" · "+timeNow());}
+    else if(a==="renameOne"){const old=name;let n=cleanName(prompt("重命名当前角色",old));if(!n||n===old)return;if(roles[n]){alert("角色名已存在");return;}const tmp={};Object.keys(roles).forEach(k=>{tmp[k===old?n:k]=roles[k];});roles=tmp;currentRole=n;render();autoSave();setStatus("已重命名为："+currentRole+" · "+timeNow());}
+    else if(a==="delOne"){if(Object.keys(roles).length<=1){alert("至少保留一个角色");return;}if(!confirm("删除角色「"+name+"」及其独立数据？"))return;delete roles[name];currentRole=Object.keys(roles)[0];render();autoSave();setStatus("已删除角色，当前："+currentRole+" · "+timeNow());}
+    return;}
+  currentRole=name;render();autoSave();setStatus("已切换角色："+currentRole+" · "+timeNow());
+});
+el("rows").addEventListener("click",e=>{const del=e.target.closest("[data-del]"),color=e.target.closest('[data-act="color"]');
+  if(del){cur().artists=cur().artists.filter(a=>a.id!==del.dataset.del);autoSave();render();setStatus("已删除艺人 · "+timeNow());return;}
+  if(color){const tr=color.closest("tr.row");if(!tr)return;const a=cur().artists.find(x=>x.id===tr.dataset.id);if(a){a.color=(a.color+1)%3;autoSave();render();setStatus("已切换 "+a.name+" 为"+CNAMES[a.color]+" · "+timeNow());}}
+});
+el("rows").addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.f)return;const tr=t.closest("tr.row");if(!tr)return;const a=cur().artists.find(x=>x.id===tr.dataset.id);if(!a)return;
+  if(t.dataset.pi===undefined){if(t.dataset.f==="name")a.name=t.value;else if(t.dataset.f==="job"&&JOBS.includes(t.value))a.job=t.value;}
+  else{const pi=Number(t.dataset.pi);if(a.p[pi])a.p[pi][t.dataset.f]=t.value;}
   autoSave();render();setStatus("已保存 · "+timeNow());
 });
-document.getElementById("themeBtn").addEventListener("click",()=>{state.dark=!state.dark;render();});
-document.getElementById("addArtistBtn").addEventListener("click",()=>{const name=cleanRoleName(prompt("新增艺人名称","新艺人"+(cur().artists.length+1)));if(!name)return;cur().artists.push({id:"a"+Date.now()+Math.floor(Math.random()*1000),name:name,job:state.job==="全部"?JOBS[0]:state.job,rarity:"紫",items:[emptyItem(),emptyItem(),emptyItem()]});autoSave();render();setStatus("已新增艺人 · "+timeNow());});
-document.getElementById("resetBtn").addEventListener("click",()=>{cur().artists=seedArtists();autoSave();render();setStatus("已恢复 "+currentRole+" 初始名单 · "+timeNow());});
-document.getElementById("addRoleBtn").addEventListener("click",()=>{let name=cleanRoleName(prompt("新增角色名称","角色"+(Object.keys(roles).length+1)));if(!name)return;while(roles[name]){name=cleanRoleName(prompt("角色已存在，换一个名称",name+" 2"));if(!name)return;}roles[name]={artists:seedArtists()};currentRole=name;render();autoSave();setStatus("已新增角色："+currentRole+" · 数据独立 · "+timeNow());});
-document.getElementById("copyRoleBtn").addEventListener("click",()=>{let name=cleanRoleName(prompt("复制当前角色为",currentRole+" 副本"));if(!name)return;while(roles[name]){name=cleanRoleName(prompt("角色已存在，换一个名称",name+" 2"));if(!name)return;}roles[name]={artists:JSON.parse(JSON.stringify(cur().artists))};currentRole=name;render();autoSave();setStatus("已复制为："+currentRole+" · 数据独立 · "+timeNow());});
-document.getElementById("renameRoleBtn").addEventListener("click",()=>{const old=currentRole;let name=cleanRoleName(prompt("重命名当前角色",old));if(!name||name===old)return;if(roles[name]){alert("角色名已存在");return;}roles[name]=roles[old];delete roles[old];currentRole=name;render();autoSave();setStatus("已重命名为："+currentRole+" · "+timeNow());});
-document.getElementById("delRoleBtn").addEventListener("click",()=>{if(Object.keys(roles).length<=1){alert("至少保留一个角色");return;}if(!confirm("删除角色「"+currentRole+"」及其独立数据？"))return;delete roles[currentRole];currentRole=Object.keys(roles)[0];render();autoSave();setStatus("已删除角色，当前："+currentRole+" · "+timeNow());});
-document.getElementById("saveFileBtn").addEventListener("click",async()=>{if(!fileSupported){download("艺人职业-多角色.json",payload(),"application/json;charset=utf-8");setStatus("当前环境不支持关联文件，已下载 JSON 备份 · 可用 HTML 快照");return;}try{fileHandle=await window.showSaveFilePicker({suggestedName:"艺人职业-多角色.json",types:[{description:"JSON 数据文件",accept:{"application/json":[".json"]}}]});await idbSetHandle(fileHandle);await writeFile();}catch(err){if(err&&err.name==="AbortError")setStatus("已取消关联文件");else setStatus("关联文件失败，请点「导出 JSON」备份");}});
-document.getElementById("exportExcelBtn").addEventListener("click",exportExcel);
-document.getElementById("exportHtmlBtn").addEventListener("click",exportHtmlSnapshot);
-document.getElementById("exportJsonBtn").addEventListener("click",()=>{download("艺人职业-多角色.json",payload(),"application/json;charset=utf-8");setStatus("已导出全角色 JSON 备份 · "+timeNow());});
-document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=normalizeData(JSON.parse(String(reader.result)));if(!data){setStatus("导入失败，请确认是 JSON 备份文件");return;}const restore=confirm("导入角色数据：点「确定」恢复全部角色，点「取消」合并到现有角色库");if(restore){roles=data.roles;currentRole=data.currentRole;}else{for(const [name,obj] of Object.entries(data.roles)){if(!roles[name])roles[name]={artists:[]};const ids=new Set(roles[name].artists.map(a=>a.id));obj.artists.forEach(a=>{if(!ids.has(a.id))roles[name].artists.push(a);});}if(data.currentRole&&roles[data.currentRole])currentRole=data.currentRole;}render();autoSave();setStatus("已导入 "+Object.keys(data.roles).length+" 个角色 · "+timeNow());}catch(err){setStatus("导入失败，请确认是 JSON 备份文件");}};reader.readAsText(file);e.target.value="";});
-(async function init(){const n=loadInitial();render();const saved=await idbGetHandle();if(saved){try{const perm=await saved.queryPermission({mode:"readwrite"});if(perm==="granted"){fileHandle=saved;setStatus("自动保存 · "+currentRole+" · 已关联 "+saved.name+" · "+timeNow());return;}}catch(e){}}resumeStatus();if(n)setStatus("已恢复上次保存 · "+Object.keys(roles).length+" 个角色 · "+n+" 条艺人");})();
+JOBS.forEach((j,i)=>{el("goal_"+i).addEventListener("input",e=>{const v=Number(e.target.value);if(Number.isFinite(v)&&v>0){const u=cur();if(!u.ratio||typeof u.ratio!=="object")u.ratio=jobRatios();u.ratio[j]=v;autoSave();render();}});});
+el("goalBase").addEventListener("input",e=>{cur().base=Number(e.target.value)||0;autoSave();render();});
+el("app").addEventListener("click",e=>{
+  const g=e.target.closest("[data-pin]");
+  if(g){state.pinId=g.dataset.pin;render();const r=el("row-"+state.pinId);if(r)r.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const b=e.target.closest("[data-bonus]");if(b){state.bonus=Number(b.dataset.bonus);render();}
+});
+el("themeBtn").addEventListener("click",()=>{state.dark=!state.dark;render();});
+el("addArtistBtn").addEventListener("click",()=>{const name=cleanName(prompt("新增艺人名称",NAMES[cur().artists.length]||"新艺人"+(cur().artists.length+1)));if(!name)return;cur().artists.push({id:"a"+Date.now()+Math.floor(Math.random()*1000),name:name,job:state.job==="全部"?JOBS[0]:state.job,color:state.color==="all"?0:Number(state.color),p:[{n:5,cost:"",bonus:"10%"},emptyP(),emptyP()]});autoSave();render();setStatus("已新增艺人 · "+timeNow());});
+el("resetBtn").addEventListener("click",()=>{const nm=currentRole;roles[nm]=makeRole(nm);autoSave();render();setStatus("已恢复 "+nm+" 初始名单 · "+timeNow());});
+el("addRoleBtn").addEventListener("click",()=>{let name=cleanName(prompt("新增角色名称","角色"+(Object.keys(roles).length+1)));if(!name)return;while(roles[name]){name=cleanName(prompt("角色已存在，换一个名称",name+" 2"));if(!name)return;}roles[name]=makeRole(name);currentRole=name;render();autoSave();setStatus("已新增角色："+currentRole+" · "+timeNow());});
+el("saveFileBtn").addEventListener("click",async()=>{if(!fileSupported){download("艺人职业-多角色.json",payload(),"application/json;charset=utf-8");setStatus("已下载 JSON 备份 · 可用 HTML 快照");return;}
+  try{fileHandle=await window.showSaveFilePicker({suggestedName:"艺人职业-多角色.json",types:[{description:"JSON 数据文件",accept:{"application/json":[".json"]}}]});await idbSetHandle(fileHandle);await writeFile();}catch(err){setStatus(err&&err.name==="AbortError"?"已取消关联文件":"关联文件失败，请点「导出 JSON」备份");}});
+el("exportExcelBtn").addEventListener("click",exportExcel);
+el("exportHtmlBtn").addEventListener("click",exportHtmlSnapshot);
+el("exportJsonBtn").addEventListener("click",()=>{download("艺人职业-多角色.json",payload(),"application/json;charset=utf-8");setStatus("已导出全角色 JSON 备份 · "+timeNow());});
+el("importBtn").addEventListener("click",()=>el("importFile").click());
+el("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=normalizeData(JSON.parse(String(reader.result)));if(!data){setStatus("导入失败，请确认是 JSON 备份文件");return;}
+  const restore=confirm("导入角色数据：点「确定」恢复全部角色，点「取消」合并到现有角色库");
+  if(restore){roles=data.roles;currentRole=data.currentRole;}
+  else{for(const [name,obj] of Object.entries(data.roles)){if(!roles[name])roles[name]=makeRole(name);else{roles[name].ratio=obj.ratio;roles[name].base=obj.base;const ids=new Set(roles[name].artists.map(a=>a.id));obj.artists.forEach(a=>{if(!ids.has(a.id))roles[name].artists.push(a);});}}
+  if(data.currentRole&&roles[data.currentRole])currentRole=data.currentRole;}
+  render();autoSave();setStatus("已导入 "+Object.keys(data.roles).length+" 个角色 · "+timeNow());}
+  catch(err){setStatus("导入失败，请确认是 JSON 备份文件");}};reader.readAsText(file);e.target.value="";});
+(async function init(){
+  if(window.__CAP__)state.bonus=Number(window.__CAP__)===20?20:10;
+  const n=loadInitial();render();
+  const saved=await idbGetHandle();
+  if(saved){try{const perm=await saved.queryPermission({mode:"readwrite"});if(perm==="granted"){fileHandle=saved;setStatus("自动保存 · "+currentRole+" · 已关联 "+saved.name+" · "+timeNow());return;}}catch(e){}}
+  resumeStatus();
+  if(n)setStatus("已恢复上次保存 · "+Object.keys(roles).length+" 个角色 · "+n+" 条艺人");
+})();
+})();
 </script>
+</body></html>

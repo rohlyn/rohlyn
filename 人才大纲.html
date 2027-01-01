@@ -1997,4 +1997,31 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
   opacity:1 !important;
 }
 </style>
+<script>
+(function(){
+  var olds=document.querySelectorAll('.zl-home,#btnHome');
+  for(var i=0;i<olds.length;i++)olds[i].remove();
+
+  var oldStyle=document.getElementById('zlHomeFinal');
+  if(oldStyle)oldStyle.remove();
+
+  if(!document.getElementById('zlHomeTopStyle')){
+    var st=document.createElement('style');
+    st.id='zlHomeTopStyle';
+    st.textContent='.btn-home-top{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-decoration:none!important;white-space:nowrap!important}';
+    document.head.appendChild(st);
+  }
+
+  var save=document.getElementById('btnSave');
+  if(!save)return;
+
+  var a=document.createElement('a');
+  a.id='btnHome';
+  a.className='zb pri btn-home-top';
+  a.href='https://hhhhhh.de5.net';
+  a.title='返回主页';
+  a.textContent='主页';
+  save.parentNode.insertBefore(a,save);
+})();
+</script>
 </body></html>

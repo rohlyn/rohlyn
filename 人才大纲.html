@@ -492,7 +492,7 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
     $('ov').innerHTML=h;
     $('ovn').innerHTML='<span>本角色已改动 '+editedCount(P)+' / '+P.chars.length+' 人</span><span>'+esc(P.name)+' · 切换角色数据独立</span>';
   }
-  function paintTypeSummary(ctx){
+    function paintTypeSummary(ctx){
     var P=ctx.P,agg={},i,t;
     for(i=0;i<TYPES.length;i++)agg[TYPES[i]]={n:0,t:0,p:0,i10:0,i20:0};
     for(i=0;i<P.chars.length;i++){var a=agg[typeOf(P.chars[i])],r=ctx.rs[i];a.n++;a.t+=r.incT;a.p+=r.incP;a.i10+=r.i10;a.i20+=r.i20;}
@@ -500,21 +500,40 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
     for(i=0;i<TYPES.length;i++){var x=agg[TYPES[i]];tot.n+=x.n;tot.t+=x.t;tot.p+=x.p;tot.i10+=x.i10;tot.i20+=x.i20;}
     var h='<section class="tblcard"><div class="tc-head"><span class="tc-t">类型汇总 <em>农商文娱</em></span><span class="tc-n">全体该类型人才合计 · 天赋 +1 / 百分比 +1% / 收入 10% 与 20%</span></div>';
     h+='<div class="tblwrap"><table id="sumTbl"><colgroup><col style="width:78px"><col style="width:56px"><col style="width:118px"><col style="width:118px"><col style="width:96px"><col style="width:96px"></colgroup><thead><tr><th>类型</th><th class="num">人数</th><th class="num">天赋 +1<span class="th2">收入增量合计</span></th><th class="num">百分比 +1%<span class="th2">收入增量合计</span></th><th class="num">收入 10%<span class="th2">合计</span></th><th class="num">收入 20%<span class="th2">合计</span></th></tr></thead><tbody>';
-    for(i=0;i<TYPES.length;i++){t=TYPES[i];var v=agg[t];h+='<tr class="sumrow"><td><span class="tpname '+tcls(t)+'">'+t+'</span></td><td class="num">'+v.n+'</td><td class="num v">'+f2(v.t)+'</td><td class="num v">'+f2(v.p)+'</td><td class="num v">'+(v.n?income(v.i10):'—')+'</td><td class="num v">'+(v.n?income(v.i20):'—')+'</td></tr>';}
-    h+='<tr class="sumrow tot"><td>合计</td><td class="num">'+tot.n+'</td><td class="num v">'+f2(tot.t)+'</td><td class="num v">'+f2(tot.p)+'</td><td class="num v">'+income(tot.i10)+'</td><td class="num v">'+income(tot.i20)+'</td></tr></tbody></table></div>';
+    for(i=0;i<TYPES.length;i++){t=TYPES[i];var v=agg[t];h+='<tr class="sumrow"><td><span class="tpname '+tcls(t)+'">'+t+'</span></td><td class="num">'+v.n+'</td><td class="num v">'+f2(v.t)+'</td><td class="num v">'+f2(v.p)+'</td><td class="num v">'+(v.n&&P.B10?income(v.i10):'—')+'</td><td class="num v">'+(v.n&&P.B20?income(v.i20):'—')+'</td></tr>';}
+    h+='<tr class="sumrow tot"><td>合计</td><td class="num">'+tot.n+'</td><td class="num v">'+f2(tot.t)+'</td><td class="num v">'+f2(tot.p)+'</td><td class="num v">'+(P.B10?income(tot.i10):'—')+'</td><td class="num v">'+(P.B20?income(tot.i20):'—')+'</td></tr></tbody></table></div>';
     h+='<div class="sumfoot"><span><b>天赋 +1</b> = 系数 × (1 + 总%)</span><span><b>百分比 +1%</b> = 系数 × 总天赋 × 0.01</span><span><b>收入 10%</b> = +1天赋增量 × 10000/5000 × 10%档5000战力实测基准</span><span><b>收入 20%</b> = +1天赋增量 × 10000/5000 × 20%档5000战力实测基准</span></div></section>';
     $('tsum').innerHTML=h;
   }
-  function paintCal(P){
+    function paintCal(P){
     var sws=document.querySelectorAll('.sw[data-inc]');
-    for(var i=0;i<sws.length;i++){var k=sws[i].getAttribute('data-inc'),on=!!P.inc[k];sws[i].classList.toggle('on',on);sws[i].setAttribute('aria-pressed',on?'true':'false');}
+    for(var i=0;i<sws.length;i++){
+      var k=sws[i].getAttribute('data-inc'),on=!!P.inc[k];
+      sws[i].classList.toggle('on',on);
+      sws[i].setAttribute('aria-pressed',on?'true':'false');
+    }
     var cbs=document.querySelectorAll('input[data-disp]');
     for(i=0;i<cbs.length;i++)cbs[i].checked=!!P.inDisp[cbs[i].getAttribute('data-disp')];
-    var kIn=$('kIn');if(kIn&&document.activeElement!==kIn)kIn.value=P.K;
+
+    var mode=(P.revMode==='20'?'20':'10');
+    var modes=document.querySelectorAll('[data-revmode]');
+    for(i=0;i<modes.length;i++){
+      var onMode=(modes[i].getAttribute('data-revmode')===mode);
+      modes[i].classList.toggle('on',onMode);
+      modes[i].setAttribute('aria-pressed',onMode?'true':'false');
+    }
+
+    var b10=n(P.B10!=null?P.B10:(P.K!=null?P.K:0));
+    var b20=n(P.B20!=null?P.B20:0);
+    var b10In=$('b10In'),b20In=$('b20In');
+    if(b10In&&document.activeElement!==b10In)b10In.value=(P.B10!=null?b10:'');
+    if(b20In&&document.activeElement!==b20In)b20In.value=(b20?b20:'');
+
     var names={veh:'载具',house:'房子',ai:'AI'},on2=[];
     for(i=0;i<3;i++){var kk=TIERS[i];if(P.inDisp[kk])on2.push(names[kk]);}
-    $('calNote').textContent='显示已含 '+(on2.length?on2.join('、'):'无')+' · 10%基准收入 '+f0(P.K);
+    $('calNote').textContent='显示已含 '+(on2.length?on2.join('、'):'无')+' · 卡片显示 '+mode+'%档 · 基准 10%档 '+flex(b10)+' / 20%档 '+(b20?flex(b20):'未填');
   }
+
   function syncInputs(P){
     var ae=document.activeElement,els=tb.querySelectorAll('[data-f]');
     for(var i=0;i<els.length;i++){
@@ -736,12 +755,12 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
       for(k=0;k<order.length;k++){
         var idx=order[k],c2=P2.chars[idx],r=ctx.rs[idx];
         var ev=c2.ev?findItem(P2,'veh',c2.ev):null,eh=c2.eh?findItem(P2,'house',c2.eh):null,ea=c2.ea?findItem(P2,'ai',c2.ea):null;
-        lines.push([k+1,c2.name,typeOf(c2),c2.lvl,c2.disp,c2.own,c2.vt,c2.vp,ev?ev.name:'',c2.ht,c2.hp,eh?eh.name:'',c2.at,c2.ap,ea?ea.name:'',round2(r.net),Math.round(r.gain),round2(r.incT),round2(r.incP),Math.round(r.i10),Math.round(r.i20),r.next?Math.round(r.bg):'',r.next?Math.round(r.np):'',r.cost||'',r.ratio!=null?round2(r.ratio):''].map(csvCell).join(','));
+        lines.push([k+1,c2.name,typeOf(c2),c2.lvl,c2.disp,c2.own,c2.vt,c2.vp,ev?ev.name:'',c2.ht,c2.hp,eh?eh.name:'',c2.at,c2.ap,ea?ea.name:'',round2(r.net),Math.round(r.gain),round2(r.incT),round2(r.incP),P2.B10?Math.round(r.i10):'',P2.B20?Math.round(r.i20):'',r.next?Math.round(r.bg):'',r.next?Math.round(r.np):'',r.cost||'',r.ratio!=null?round2(r.ratio):''].map(csvCell).join(','));
       }
       var agg={};for(i=0;i<TYPES.length;i++)agg[TYPES[i]]={n:0,t:0,p:0,i10:0,i20:0};
       for(i=0;i<P2.chars.length;i++){var a2=agg[typeOf(P2.chars[i])],rr=ctx.rs[i];a2.n++;a2.t+=rr.incT;a2.p+=rr.incP;a2.i10+=rr.i10;a2.i20+=rr.i20;}
       lines.push('');lines.push(['类型汇总','人数','+1天赋收入增量合计','+1%收入增量合计','收入10%合计','收入20%合计'].join(','));
-      for(i=0;i<TYPES.length;i++){var v=agg[TYPES[i]];lines.push([TYPES[i],v.n,round2(v.t),round2(v.p),Math.round(v.i10),Math.round(v.i20)].map(csvCell).join(','));}
+      for(i=0;i<TYPES.length;i++){var v=agg[TYPES[i]];lines.push([TYPES[i],v.n,round2(v.t),round2(v.p),P2.B10?Math.round(v.i10):'',P2.B20?Math.round(v.i20):''].map(csvCell).join(','));}
     }else{
       var tier=S.tab,P3=activePlan(),lib=P3.libs[tier]||[];
       lines.push(['序号','名称','天赋','百分比','佩戴者','最佳人选','最佳增量'].join(','));
@@ -914,7 +933,7 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
     clearTimeout(resetTimer);resetArm=false;
     btn.textContent='恢复当前角色原始数据';btn.classList.remove('warnb');
     var P=activePlan();
-    P.chars=baseChars();P.inc={veh:true,house:true,ai:true};P.inDisp={veh:true,house:true,ai:true};P.K=450;
+    P.chars=baseChars();P.inc={veh:true,house:true,ai:true};P.inDisp={veh:true,house:true,ai:true};
     S.open=null;renderTalent();note('已恢复 '+P.name+' 的人才原始数据与类型（装备库保持不变）');
   });
   $('btnSave').addEventListener('click',function(){
@@ -947,7 +966,9 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
     fr.onload=function(){var ta=$('xpTa');if(ta)ta.value=String(fr.result||'');};
     fr.readAsText(f);
   });
-  $('zl').addEventListener('click',function(e){
+    $('zl').addEventListener('click',function(e){
+    var rm=e.target.closest('[data-revmode]');
+    if(rm){var Pm=activePlan();Pm.revMode=rm.getAttribute('data-revmode');refresh();return;}
     var sw=e.target.closest('.sw[data-inc]');
     if(sw){var P=activePlan(),k=sw.getAttribute('data-inc');P.inc[k]=!P.inc[k];refresh();}
   });
@@ -958,7 +979,9 @@ thead th{font-weight:500;font-size:10.5px;color:var(--tx2);text-align:left;paddi
     }
   });
   $('zl').addEventListener('input',function(e){
-    if(e.target.id==='kIn'){activePlan().K=n(e.target.value);refresh();}
+        if(e.target.id==='b10In'){activePlan().B10=n(e.target.value);activePlan().K=activePlan().B10;refresh();}
+    else if(e.target.id==='b20In'){activePlan().B20=n(e.target.value);if(activePlan().revMode==='20')activePlan().K=activePlan().B20;refresh();}
+    else if(e.target.id==='kIn'){activePlan().B10=n(e.target.value);activePlan().K=activePlan().B10;refresh();}
   });
   $('refGrid').addEventListener('input',function(e){
     var inp=e.target.closest('.rci');if(!inp)return;
